@@ -26,7 +26,8 @@ Game ném mũ Noel 3D. Xmas game by THE NULL.
 ## Cập nhật game
 
 ```bash
-# sửa src/game.html, rồi dựng lại bản công khai ra gốc repo
+# Tự động: sửa src/game.html (kể cả sửa trực tiếp trên GitHub) là GitHub Actions tự dựng lại index.html,
+# rồi Vercel và GitHub Pages tự cập nhật. Muốn dựng tay trên máy:
 python3 src/public-src/build.py index.html
 git add -A && git commit -m "Cập nhật game" && git push
 ```
