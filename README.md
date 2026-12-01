@@ -2,7 +2,9 @@
 
 Game ném mũ Noel 3D. Xmas game by THE NULL.
 
-**Chơi ngay:** https://tracuerboo-lgtm.github.io/go-hat/
+**Chơi ngay:** https://gohatorgohome-null-xmas.vercel.app
+
+(Link dự phòng: https://tracuerboo-lgtm.github.io/go-hat/)
 
 Đặt tên + mã PIN 4 số để lưu kỷ lục, mũ, map và hòm vé. Nhập lại đúng tên + PIN ở máy khác là chơi tiếp.
 

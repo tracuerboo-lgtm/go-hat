@@ -21,7 +21,7 @@ def rep(old, new, count=1):
 rep('<meta charset="utf-8">\n', '<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n')
 rep('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 # link previews (Messenger, Zalo, Facebook) and the home-screen icon
-SITE = 'https://tracuerboo-lgtm.github.io/go-hat/'
+SITE = 'https://gohatorgohome-null-xmas.vercel.app/'
 rep('<title>Go Hat or Go Home</title>\n', '''<title>Go Hat or Go Home</title>
 <meta name="description" content="Ném mũ Noel lên logo, cứu ông già Noel, nhận vé thưởng. Xmas game by THE NULL.">
 <meta property="og:type" content="website">
