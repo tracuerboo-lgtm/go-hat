@@ -22,7 +22,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Go Hat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<!-- auto-build test -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&family=Lilita+One&family=Cinzel+Decorative:wght@900&family=Great+Vibes&family=Abril+Fatface&family=Oswald:wght@700&display=swap">
@@ -2347,7 +2346,7 @@ function checkUnlocks() {
   for (const sk of SKINS) if (sk.need && game.score >= sk.need && !skinUnlocked(sk)) {
     store.set('nem-mu-skin-' + sk.id, '1'); unlockQ.push(sk); shout('unlock', { skin: sk.id });
   }
-  if (game.tut == null && game.score >= TIX_AT && !game.ticketGiven) {
+  if (game.tut == null && !game.ticketGiven && myTickets().length < TIX_MAX && game.score >= tixNeed()) {
     game.ticketGiven = true;   // one ticket per game at most
     earnTicket().then(t => { if (t) { unlockQ.push({ ticket: t.no, at: t.at }); shout('ticket'); if (!unlockBusy) showUnlock(); } });
   }
@@ -2669,7 +2668,8 @@ renderBoards();
 
 // ---------- "Vé của tôi": a ticket box per player name, at most 2 tickets, one for a game of 50+ points ----------
 // kept on this device and in the artifact's db (tickets/<user id>); only the owner can read everyone's boxes
-const TIX_AT = 50, TIX_MAX = 2;
+const TIX_AT = [50, 80], TIX_MAX = 2;   // points needed in one game for the 1st and the 2nd ticket
+const tixNeed = () => TIX_AT[Math.min(myTickets().length, TIX_AT.length - 1)];
 const tixKey = n => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 18);
 let tixBoxes = (() => { try { const v = JSON.parse(store.get('nem-mu-tix') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
 let tixRemoteReady = false;
@@ -2805,7 +2805,7 @@ function openTix(from) {
     });
     if (tix.length < TIX_MAX) {
       const e = document.createElement('div'); e.className = 'tixempty'; e.innerHTML = '<span class="slot">🎟</span>';
-      e.append(!db || !uid ? 'Vào game bằng tên + mã PIN để nhận vé.' : tixSoldOut ? 'Đã phát hết 20 vé (số 01–20). Hẹn bạn lần sau nhé!' : tix.length ? 'Còn 1 chỗ trống. Đạt 50 điểm trong một ván để nhận thêm vé.' : 'Chưa có vé. Đạt 50 điểm trong một ván để nhận vé (tối đa 2 vé).');
+      e.append(!db || !uid ? 'Vào game bằng tên + mã PIN để nhận vé.' : tixSoldOut ? 'Đã phát hết 20 vé (số 01–20). Hẹn bạn lần sau nhé!' : tix.length ? 'Còn 1 chỗ trống. Đạt 80 điểm trong một ván để nhận vé thứ 2.' : 'Chưa có vé. Đạt 50 điểm trong một ván để nhận vé đầu tiên, vé thứ 2 cần 80 điểm.');
       list.append(e);
     } else {
       const e = document.createElement('div'); e.className = 'tixhead'; e.textContent = 'Hòm vé đã đầy 2/2. Giữ vé để nhận thưởng nhé!'; list.append(e);
