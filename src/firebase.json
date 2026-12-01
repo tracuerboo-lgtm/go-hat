@@ -1,0 +1,8 @@
+{
+  "firestore": { "rules": "public-src/firestore.rules" },
+  "hosting": {
+    "public": "public",
+    "ignore": ["firestore.rules", "**/.*"],
+    "headers": [{ "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}

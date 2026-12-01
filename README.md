@@ -1,3 +1,39 @@
 # Go Hat or Go Home
 
-Xmas game by THE NULL. Chơi tại: https://tracuerboo-lgtm.github.io/go-hat/
+Game ném mũ Noel 3D. Xmas game by THE NULL.
+
+**Chơi ngay:** https://tracuerboo-lgtm.github.io/go-hat/
+
+Đặt tên + mã PIN 4 số để lưu kỷ lục, mũ, map và hòm vé. Nhập lại đúng tên + PIN ở máy khác là chơi tiếp.
+
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `index.html` | Bản game công khai đang chạy (được dựng từ `src/`, đừng sửa tay) |
+| `og.jpg`, `icon-*.png`, `favicon.png`, `manifest.webmanifest` | Ảnh xem trước khi gửi link, icon màn hình chính |
+| `src/game.html` | Mã nguồn game gốc (bản chạy trên claude.ai) |
+| `src/public-src/build.py` | Dựng bản công khai: thêm đăng nhập tên + PIN, nối Firebase |
+| `src/public-src/firebase-shim.js` | Lớp nối Firebase (Firestore + đăng nhập ẩn danh) |
+| `src/public-src/firestore.rules` | Luật bảo mật Firestore (dán vào Firebase console → Firestore → Rules) |
+| `src/public-src/firebase-config.json` | Config Firebase của project `go-hat-or-go-home` (công khai, không phải mật khẩu) |
+| `src/public-src/thumbnail.html` | File thiết kế thumbnail |
+| `src/backup/` | Các bản sao lưu game qua từng phiên bản |
+| `src/design/` | Ảnh thiết kế (thumbnail, vé, phương án giao diện) |
+
+## Cập nhật game
+
+```bash
+# sửa src/game.html, rồi dựng lại bản công khai ra gốc repo
+python3 src/public-src/build.py index.html
+git add -A && git commit -m "Cập nhật game" && git push
+```
+
+GitHub Pages tự cập nhật link sau 1–2 phút.
+
+## Dữ liệu người chơi
+
+Firebase console → Firestore → Data:
+- `scores`: bảng xếp hạng
+- `ticketNo`: số vé 01–20 đã phát và người giữ
+- `tickets`: hòm vé của từng người chơi

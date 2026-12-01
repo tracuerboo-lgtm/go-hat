@@ -1,0 +1,60 @@
+rules_version = '2';
+// Go Hat or Go Home: public build.
+// A player is a name + 4-digit PIN. secrets/{pid} holds the PIN hash (nobody can read it);
+// players/{pid}/devices/{authUid} marks a device that proved the PIN. Only those devices write that player's data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function member(pid) { return signedIn() && exists(/databases/$(database)/documents/players/$(pid)/devices/$(request.auth.uid)); }
+
+    match /secrets/{pid} {
+      allow create: if signedIn() && pid.matches('p_[0-9a-f]{24}')
+        && request.resource.data.keys().hasOnly(['h', 'at']) && request.resource.data.h is string && request.resource.data.h.size() == 64;
+      allow read, update, delete: if false;
+    }
+    match /players/{pid}/devices/{dev} {
+      allow get: if signedIn() && request.auth.uid == dev;
+      allow create: if signedIn() && request.auth.uid == dev
+        && request.resource.data.keys().hasOnly(['h', 'at'])
+        && request.resource.data.h == getAfter(/databases/$(database)/documents/secrets/$(pid)).data.h;
+      allow list, update, delete: if false;
+    }
+
+    // leaderboard: everyone reads; only the player's own devices write, the record never goes down
+    match /scores/{pid} {
+      allow read: if true;
+      allow create, update: if member(pid)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 18
+        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 5000
+        && (resource == null || request.resource.data.best >= resource.data.best);
+      allow delete: if false;
+    }
+
+    // ticket box: private to the player (the owner sees every box in the Firebase console)
+    match /tickets/{pid} {
+      allow read, write: if member(pid);
+    }
+
+    // ticket numbers 01-20: each can be created exactly once, never changed or taken over
+    match /ticketNo/{slot} {
+      allow read: if true;
+      allow create: if slot.matches('n(0[1-9]|1[0-9]|20)') && member(request.resource.data.uid)
+        && request.resource.data.no is int && request.resource.data.no >= 1 && request.resource.data.no <= 20;
+      allow update, delete: if false;
+    }
+
+    // who is online now, and the big moments feed
+    match /presence/{dev} {
+      allow read: if true;
+      allow delete: if signedIn() && request.auth.uid == dev;
+      allow create, update: if signedIn() && request.auth.uid == dev
+        && request.resource.data.keys().hasOnly(['name', 'st', 'sc', 'map', 'pid', 't']) && request.resource.data.name.size() <= 18;
+    }
+    match /moments/{m} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['topic', 'data', 'by', 'at']) && request.resource.data.data.keys().size() <= 6;
+      allow update, delete: if false;
+    }
+  }
+}

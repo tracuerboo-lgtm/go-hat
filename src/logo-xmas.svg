@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="360 470 580 940" width="580" height="940">
+  <title>Logo Xmas</title>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="0.45" stop-color="#8d939b"/>
+      <stop offset="1" stop-color="#d9dde2"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2c30"/>
+      <stop offset="0.5" stop-color="#0c0d0f"/>
+      <stop offset="1" stop-color="#26282c"/>
+    </linearGradient>
+    <linearGradient id="velvet" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#f0202c"/>
+      <stop offset="0.55" stop-color="#c50a17"/>
+      <stop offset="1" stop-color="#7c050d"/>
+    </linearGradient>
+    <linearGradient id="brimShade" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#f1eef5"/>
+      <stop offset="1" stop-color="#cfc8d8"/>
+    </linearGradient>
+    <radialGradient id="pom" cx="0.38" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.7" stop-color="#eeeaf2"/>
+      <stop offset="1" stop-color="#c9c2d3"/>
+    </radialGradient>
+    <filter id="fur" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- Glass tube: outer frame + slash, drawn as layered strokes -->
+  <g fill="none" stroke-linejoin="round">
+    <g id="frame">
+      <path d="M561 728H575A125 125 0 0 1 700 853V1201A125 125 0 0 1 575 1326H561A125 125 0 0 1 436 1201V853A125 125 0 0 1 561 728Z" stroke="url(#rim)" stroke-width="66"/>
+      <path d="M561 728H575A125 125 0 0 1 700 853V1201A125 125 0 0 1 575 1326H561A125 125 0 0 1 436 1201V853A125 125 0 0 1 561 728Z" stroke="url(#core)" stroke-opacity="0.92" stroke-width="60"/>
+      <path d="M561 728H575A125 125 0 0 1 700 853V1201A125 125 0 0 1 575 1326H561A125 125 0 0 1 436 1201V853A125 125 0 0 1 561 728Z" stroke="#ffffff" stroke-opacity="0.07" stroke-width="34"/>
+      <path d="M561 728H575A125 125 0 0 1 700 853V1201A125 125 0 0 1 575 1326H561A125 125 0 0 1 436 1201V853A125 125 0 0 1 561 728Z" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.5" transform="translate(-7 -6)"/>
+    </g>
+    <g id="slash" stroke-linecap="butt">
+      <path d="M706 670L430 1384" stroke="url(#rim)" stroke-width="64"/>
+      <path d="M706 670L430 1384" stroke="url(#core)" stroke-opacity="0.92" stroke-width="58"/>
+      <path d="M706 670L430 1384" stroke="#ffffff" stroke-opacity="0.07" stroke-width="32"/>
+      <path d="M706 670L430 1384" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.5" transform="translate(-7 -3)"/>
+    </g>
+  </g>
+
+  <!-- Santa hat -->
+  <g id="hat">
+    <path d="M515 660C525 585 600 515 700 500C770 490 830 520 852 585C870 640 872 700 866 760L842 762C838 712 826 668 806 640C808 690 806 740 800 790Z" fill="url(#velvet)"/>
+    <path d="M770 522C812 545 836 592 843 652C830 612 806 578 768 562Z" fill="#4a0207" opacity="0.55"/>
+    <path d="M640 520C690 505 740 505 770 520C730 520 690 530 650 548Z" fill="#ff5a63" opacity="0.35"/>
+    <path filter="url(#fur)" d="M503 628C540 585 620 585 700 615C750 635 790 665 808 700C814 740 810 790 796 822C770 838 735 832 700 815C630 780 560 740 510 705C494 690 492 655 503 628Z" fill="url(#brimShade)"/>
+    <circle filter="url(#fur)" cx="856" cy="778" r="48" fill="url(#pom)"/>
+  </g>
+</svg>

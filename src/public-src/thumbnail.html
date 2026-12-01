@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Be+Vietnam+Pro:wght@800;900&display=swap">
+<style>
+html,body{margin:0}
+.c{position:relative;width:1024px;height:1024px;overflow:hidden;font-family:'Lilita One',sans-serif;
+ background:radial-gradient(ellipse 80% 60% at 50% 38%,#1f2d66 0%,#121a45 45%,#060920 100%)}
+.aur{position:absolute;inset:0;background:
+ radial-gradient(ellipse 60% 18% at 30% 22%,rgba(60,255,180,.16),transparent 70%),
+ radial-gradient(ellipse 55% 14% at 72% 16%,rgba(140,110,255,.18),transparent 70%),
+ radial-gradient(ellipse 40% 10% at 55% 28%,rgba(60,230,200,.1),transparent 70%);filter:blur(6px)}
+.moon{position:absolute;left:96px;top:110px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe8,#f3e3b0 70%);box-shadow:0 0 60px 20px rgba(255,240,190,.35)}
+.moon::after{content:"";position:absolute;left:30px;top:28px;width:22px;height:22px;border-radius:50%;background:rgba(200,180,120,.35);box-shadow:34px 30px 0 -4px rgba(200,180,120,.3),10px 50px 0 -7px rgba(200,180,120,.25)}
+svg.scene{position:absolute;inset:0}
+.title{position:absolute;left:0;right:0;top:338px;display:grid;justify-items:center;isolation:isolate}
+.gt-big{position:relative;font-size:238px;line-height:.9;letter-spacing:.02em;display:inline-block}
+.gt-big::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:0;white-space:pre;color:#fff;-webkit-text-stroke:.12em #fff;
+ text-shadow:0 .027em 0 #e8e2ee,0 .054em 0 #c4102a,0 .081em 0 #a50c22,0 .108em 0 #8a0d1c,0 .135em 0 #6e0a16,0 .22em .24em rgba(0,0,0,.5)}
+.gt-fill{position:relative;z-index:1;color:transparent;-webkit-background-clip:text;background-clip:text;
+ background-image:radial-gradient(ellipse 120% 55% at 50% 0%,rgba(255,255,255,.7) 0 38%,transparent 40%),linear-gradient(180deg,#ff8a96 0%,#ff3b4e 38%,#e01a30 62%,#b80d22 100%)}
+.minihat{position:absolute;z-index:2;width:.7em;right:-.28em;top:-.33em;transform:rotate(16deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.gt-ribbon{position:relative;z-index:0;margin-top:.42em;background:linear-gradient(180deg,#34a565 0%,#1f7a46 55%,#135a33 100%);color:#fff;outline:4px dashed rgba(255,255,255,.5);outline-offset:-12px;
+ text-shadow:0 5px 0 #0c3f23;font-size:84px;padding:.16em 1.1em .2em;letter-spacing:.06em;box-shadow:0 9px 0 #0c3f23,0 22px 34px rgba(0,0,0,.4)}
+.gt-ribbon::before,.gt-ribbon::after{content:"";position:absolute;top:.35em;border:.7em solid #11522e;z-index:-1}
+.gt-ribbon::before{left:-1em;border-left-color:transparent}.gt-ribbon::after{right:-1em;border-right-color:transparent}
+.credit{position:absolute;left:0;right:0;top:262px;text-align:center;font:900 26px/1 'Be Vietnam Pro';letter-spacing:.32em;color:#ffe3a0;text-shadow:0 0 18px rgba(255,170,60,.7),0 2px 0 rgba(0,0,0,.4)}
+.credit b{color:#ff5a6a}
+</style></head><body><div class="c">
+<div class="aur"></div><div class="moon"></div>
+<svg class="scene" viewBox="0 0 1024 1024">
+ <defs>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffe6a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d6f2"/><stop offset="1" stop-color="#7f93c8"/></linearGradient>
+  <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffcf6b" stop-opacity="0"/><stop offset="1" stop-color="#ffd970" stop-opacity=".95"/></linearGradient>
+  <g id="tree"><path d="M0-120L-34-60h16L-48 0h20L-62 56h124L28 0h20L18-60h16Z" fill="#0f3a2e"/><path d="M0-120L-34-60h16L-48 0h20L-62 56h40L-10-20-24-60Z" fill="#14503d" opacity=".6"/><path d="M-30-58c14 6 44 6 60 0M-44 2c22 8 66 8 88 0" stroke="#e8f1ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/><rect x="-9" y="56" width="18" height="22" fill="#3a2418"/></g>
+  <g id="flake"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><line x1="0" y1="-9" x2="0" y2="9"/><line x1="-7.8" y1="-4.5" x2="7.8" y2="4.5"/><line x1="-7.8" y1="4.5" x2="7.8" y2="-4.5"/></g></g>
+ </defs>
+ <!-- stars -->
+ <g fill="#fff">
+  <circle cx="300" cy="80" r="2.2" opacity=".8"/><circle cx="420" cy="150" r="1.6" opacity=".7"/><circle cx="610" cy="70" r="2.4"/><circle cx="760" cy="140" r="1.8" opacity=".8"/>
+  <circle cx="900" cy="90" r="2.2"/><circle cx="960" cy="230" r="1.5" opacity=".7"/><circle cx="60" cy="300" r="1.8" opacity=".7"/><circle cx="250" cy="230" r="1.4" opacity=".6"/>
+  <circle cx="530" cy="210" r="1.5" opacity=".6"/><circle cx="850" cy="300" r="1.7" opacity=".6"/>
+  <path d="M700 60l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#fff6c8"/><path d="M180 60l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff6c8"/>
+ </g>
+ <!-- far hills + trees -->
+ <path d="M0 800 Q180 730 360 780 T720 760 T1024 770 V1024 H0Z" fill="#16244f"/>
+ <use href="#tree" transform="translate(70 760) scale(1.05)"/><use href="#tree" transform="translate(160 790) scale(.8)"/>
+ <use href="#tree" transform="translate(880 750) scale(1.15)"/><use href="#tree" transform="translate(960 790) scale(.85)"/><use href="#tree" transform="translate(790 800) scale(.7)"/>
+ <path d="M0 880 Q260 830 512 870 T1024 860 V1024 H0Z" fill="url(#snowg)"/>
+ <!-- gifts -->
+ <g transform="translate(110 860)"><rect x="0" y="0" width="92" height="74" rx="6" fill="#e3162c"/><rect x="38" y="0" width="16" height="74" fill="#ffd23f"/><rect x="-6" y="-14" width="104" height="22" rx="5" fill="#c8102e"/><rect x="38" y="-14" width="16" height="22" fill="#ffd23f"/><path d="M46-14c-22-26-44-10-20 0M46-14c22-26 44-10 20 0" stroke="#ffd23f" stroke-width="8" fill="none"/></g>
+ <g transform="translate(215 900)"><rect x="0" y="0" width="64" height="50" rx="5" fill="#2f8a4f"/><rect x="26" y="0" width="12" height="50" fill="#fff"/><rect x="-4" y="-10" width="72" height="16" rx="4" fill="#24713f"/><rect x="26" y="-10" width="12" height="16" fill="#fff"/></g>
+ <g transform="translate(800 880)"><rect x="0" y="0" width="80" height="62" rx="6" fill="#3b6fd8"/><rect x="33" y="0" width="14" height="62" fill="#ffd23f"/><rect x="-5" y="-12" width="90" height="18" rx="5" fill="#2f5bb8"/><rect x="33" y="-12" width="14" height="18" fill="#ffd23f"/><path d="M40-12c-18-22-38-8-16 0M40-12c18-22 38-8 16 0" stroke="#ffd23f" stroke-width="7" fill="none"/></g>
+ <!-- candy canes -->
+ <g transform="translate(905 960) rotate(8)"><path d="M0 0V-120a26 26 0 0 1 52 0v12" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 0V-120a26 26 0 0 1 52 0v12" stroke="#e3162c" stroke-width="16" fill="none" stroke-dasharray="14 14" stroke-linecap="butt"/></g>
+ <g transform="translate(300 975) rotate(-10) scale(.8)"><path d="M0 0V-120a26 26 0 0 1 52 0v12" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 0V-120a26 26 0 0 1 52 0v12" stroke="#e3162c" stroke-width="16" fill="none" stroke-dasharray="14 14"/></g>
+ <!-- flying hat with a comet trail -->
+ <path d="M470 980 Q560 820 690 800" stroke="url(#trail)" stroke-width="14" fill="none" stroke-linecap="round"/>
+ <g fill="#ffe7a0"><circle cx="520" cy="900" r="4"/><circle cx="575" cy="850" r="5"/><circle cx="630" cy="815" r="3.5"/><path d="M548 876l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g>
+ <circle cx="700" cy="800" r="40" fill="url(#glow)"/>
+ <g transform="translate(705 792) rotate(-24) scale(1.5)"><path d="M6 30C8 14 22 4 36 4c10 0 18 8 18 18v10h-6c0-6-2-12-6-16l2 16Z" fill="#d0142a" transform="translate(-28 -30)"/><rect x="-26" y="-3" width="42" height="12" rx="6" fill="#f2eef6"/><circle cx="23" cy="5" r="6" fill="#f2eef6"/></g>
+ <!-- snowflakes -->
+ <g id="flakes"></g>
+</svg>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 62% at 50% 45%,transparent 40%,rgba(3,5,18,.55) 100%)"></div>
+<div class="credit">✦ XMAS GAME BY <b>THE NULL</b> ✦</div>
+<div class="title">
+ <span class="gt-big" data-t="GO HAT"><span class="gt-fill">GO HAT</span><svg class="minihat" viewBox="0 0 60 44"><path d="M6 30C8 14 22 4 36 4c10 0 18 8 18 18v10h-6c0-6-2-12-6-16l2 16Z" fill="#d0142a"/><rect x="2" y="27" width="42" height="12" rx="6" fill="#f2eef6"/><circle cx="51" cy="35" r="6" fill="#f2eef6"/></svg></span>
+ <span class="gt-ribbon">or Go Home</span>
+</div>
+</div>
+<script>
+const fl=document.getElementById('flakes');let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<46;i++){const x=r()*1024,y=r()*900,k=.4+r()*1.1;if(y>300&&y<760&&x>90&&x<940&&r()<.75)continue;
+ fl.insertAdjacentHTML('beforeend',r()<.45?`<use href="#flake" transform="translate(${x} ${y}) scale(${k}) rotate(${r()*60})" opacity="${.5+r()*.5}"/>`:`<circle cx="${x}" cy="${y}" r="${2+k*3}" fill="#fff" opacity="${.45+r()*.5}"/>`);}
+</script></body></html>
