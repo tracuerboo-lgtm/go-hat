@@ -10,6 +10,8 @@
   body{display:flex;flex-direction:column;align-items:center;justify-content:center}
   .dev{font:bold 9px/18px monospace;letter-spacing:1.5px;color:#6a5f90;height:18px;text-transform:uppercase;white-space:nowrap;pointer-events:none}
   canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
+  #nmok{position:fixed;display:none;box-sizing:border-box;font-family:monospace;font-weight:bold;background:#1f7a4c;color:#fff;border:2px solid #5cffb0;border-radius:0;padding:0;cursor:pointer;touch-action:manipulation}
+  #nmok:active{background:#2fa86c}
   #nm{position:fixed;display:none;box-sizing:border-box;text-align:center;text-transform:uppercase;font-family:monospace;font-weight:bold;
       background:#120c26;color:#5cffb0;border:2px solid #5cffb0;outline:none;border-radius:0;padding:0;user-select:text;-webkit-user-select:text}
 </style>
@@ -18,7 +20,7 @@
 <div class="dev">DEVELOPED BY THE NULL</div>
 <canvas id="c" width="180" height="320"></canvas>
 <div class="dev">DEVELOPED BY THE NULL</div>
-<input id="nm" maxlength="12" placeholder="TEN" autocomplete="off" spellcheck="false">
+<input id="nm" maxlength="12" placeholder="TEN" autocomplete="off" spellcheck="false"><button id="nmok" type="button">OK</button>
 <script>
 (()=>{
 const W=180,H=320,HZ=205;
@@ -483,7 +485,7 @@ const ICE=sprite(['...ggg...','...ggg...','..bbbbb..','.bwbbbbb.','bwwbbbbbb','b
 
 function logoPos(){
   const sw=Math.sin(wtime*.6*(1+level*.15))*(8+level*2), bob=Math.sin(wtime*.9)*3;
-  return {x:Math.round(W/2-LW/2+sw-tx*.3),y:Math.round(138-LH/2+bob-ty*.3)};
+  return {x:Math.round(W/2-LW/2+sw-tx*.3),y:Math.round((state==='title'?166:138)-LH/2+bob-ty*.3)};
 }
 function reset(){buildLogo();ammo=wp().mag;reloading=0;combo=0;particles.length=0;tracers.length=0;floaters.length=0;bombs.length=0;bombT=220;warnT=0;pendingBombs=0}
 function checkUnlocks(){const nu=WORDER.filter(k=>!isOpen(k)&&wallet>=WP[k].unlock);
@@ -694,7 +696,7 @@ cv.addEventListener('pointerdown',e=>{
     if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}
     const pl=listProfiles().slice(0,9);
     for(let i=0;i<pl.length;i++)if(inR(p,10+(i%3)*54,224+((i/3)|0)*13,52,11)){inp.value=pl[i];sfx.ok();goSelect();return}
-    goSelect();return}
+    return}
   if(state==='over'){if(stateT>40)goSelect();return}
   if(state==='quests'||state==='lb'){panelTap(p);return}
   if(state==='select'){selDown={x:p.x,y:p.y,sy:scrollY,moved:false};return}
@@ -746,6 +748,8 @@ function selectTap(p){
     }
 const up=()=>{fire=false;if(selDown){const d=selDown;selDown=null;if(!d.moved&&state==='select')selectTap({x:d.x,y:d.y})}};
 addEventListener('pointerup',up);addEventListener('pointercancel',()=>{fire=false;selDown=null});
+const okb=document.getElementById('nmok');
+okb.addEventListener('click',()=>{audio();inp.blur();if(state==='title')goSelect()});
 inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){audio();inp.blur();if(state==='title')goSelect()}});
 inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'')});
 addEventListener('keydown',e=>{
@@ -1123,8 +1127,8 @@ function hud(){
     text(r.r,3,y,i===0?'#ffd84a':col);text(r.n,11,y,col);rtext(r.s,81,y,me?'#5cffb0':'#9a8bd0')});
   const sec=Math.max(0,Math.ceil(tl/60));
   if(state==='play'||state==='boom'||state==='intro'){const lowT=sec<=10&&((time*3)|0)%2;rtext('TIME '+sec,W-3,3,lowT?'#ff5a5a':'#fff')}
-  rtext('LV '+level,W-3,10,'#ffd84a');
-  for(let i=0;i<maxLives;i++)ctx.drawImage(i<lives?HEART:HEART0,W-9-i*9,18);
+  if(state!=='title'){rtext('LV '+level,W-3,10,'#ffd84a');
+  for(let i=0;i<maxLives;i++)ctx.drawImage(i<lives?HEART:HEART0,W-9-i*9,18)}
   if(state==='play'||state==='boom'||state==='intro'){
     // ammo + weapon
     const w=wp();text(w.name,3,H-30,w.col.d);
@@ -1372,9 +1376,11 @@ function step(){
   for(const f of floaters){f.y-=.5;f.l--}for(let i=floaters.length-1;i>=0;i--)if(floaters[i].l<=0)floaters.splice(i,1);
   if(state==='boom'&&stateT>150){level++;reset();state='play'}
   if(state==='title'){const r=cv.getBoundingClientRect(),k=r.height/H;
-    inp.style.display='block';inp.style.width=(110*k)+'px';inp.style.height=(14*k)+'px';
-    inp.style.left=(r.left+r.width/2-55*k)+'px';inp.style.top=(r.top+196*k)+'px';inp.style.fontSize=(8*k)+'px'}
-  else if(inp.style.display!=='none')inp.style.display='none';
+    inp.style.display='block';inp.style.width=(104*k)+'px';inp.style.height=(14*k)+'px';
+    inp.style.left=(r.left+12*k)+'px';inp.style.top=(r.top+196*k)+'px';inp.style.fontSize=(8*k)+'px';
+    okb.style.display='block';okb.style.width=(48*k)+'px';okb.style.height=(14*k)+'px';
+    okb.style.left=(r.left+120*k)+'px';okb.style.top=(r.top+196*k)+'px';okb.style.fontSize=(8*k)+'px'}
+  else if(inp.style.display!=='none'){inp.style.display='none';okb.style.display='none'}
 }
 function draw(){
   ctx.save();
@@ -1427,7 +1433,7 @@ function draw(){
       pl.forEach((nm,i)=>{const x=10+(i%3)*54,y=224+((i/3)|0)*13,cur_=nm===PROF;
         R(x,y,52,11,cur_?'#1f7a4c':'#1c1530');ctx.strokeStyle=cur_?'#5cffb0':'#3a2f60';ctx.strokeRect(x+.5,y+.5,51,10);
         text(nm,x+26-tw(nm)/2,y+3,cur_?'#fff':'#c9c2e8')})}}
-    if(((time*2)|0)%2)ctext('CHAM DE VAO CHON SUNG',266,'#ffd84a',1);
+    if(((time*2)|0)%2)ctext('NHAP TEN ROI BAM OK',266,'#ffd84a',1);
     drawMute();
   }
   hud();
