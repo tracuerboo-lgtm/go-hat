@@ -338,14 +338,14 @@ function grantFrost(){if(!wOwn.includes('frost')){wOwn.push('frost');store.set('
 if(boss2N()>=4)grantFrost();
 const TICKET_CODE='121';   // prize ticket for beating the GUNDAM boss on level 3 (once per profile)
 let ticketNo=store.get('nullTicket',''),ticketPending=false;
-function endTrialRun(){trialActive=false;if(!isOpen(wsel)){wsel='smg';cur=effStats('smg')}}
+function endTrialRun(){trialActive=false;if(!isOpen('frost')&&cust.frost&&(cust.frost.m!==1||cust.frost.u||cust.frost.s)){cust.frost={m:1,u:0,s:0};try{saveCust()}catch(e){}}if(!isOpen(wsel)){wsel='smg';cur=effStats('smg')}}
 function trialTap(k){
   const now=performance.now();if(now-trialTapT>2500)trialTaps=0;trialTapT=now;trialTaps++;
   if(trialTaps<11){sfx.no();selMsg="CAN'T BE UNLOCKED";selMsgT=100;return}
   trialTaps=0;
   if(store.get('nullTrialDay','')===dstr()){sfx.no();selMsg='HOM NAY DA DUNG THU ROI';selMsgT=140;return}
-  trialLeft=2;store.set('nullTrial',String(trialLeft));store.set('nullTrialDay',dstr());
-  wsel=k;pend=null;cur=effStats(k);sfx.ok();selFlash=12;selMsg='DUNG THU 2 VAN - KHONG LAP LINH KIEN';selMsgT=220;focusSel();
+  trialLeft=3;store.set('nullTrial',String(trialLeft));store.set('nullTrialDay',dstr());
+  wsel=k;pend=null;cur=effStats(k);sfx.ok();selFlash=12;selMsg='DUNG THU 3 VAN - LINH KIEN MIEN PHI';selMsgT=220;focusSel();
 }                                               // unlocked by points: can be bought
 
 /* ---------- boss logo skins: a chain of unlocks by how much of the previous skin's logo you destroy ----------
@@ -434,7 +434,7 @@ let cust=defCust();
 try{const o=JSON.parse(store.get(CUSTK,'{}'));for(const k in cust)if(o[k])for(const f in cust[k])if(Number.isInteger(o[k][f]))cust[k][f]=o[k][f]}catch(e){}
 for(const k in cust){cust[k].m=Math.min(cust[k].m,ATT[k].mag.length-1);cust[k].u=Math.min(cust[k].u,MUZ.length-1);cust[k].s=Math.min(cust[k].s,SCOPE.length-1)}
 function effStats(k,def){
-  const b=WP[k],c=(def||trialOnly(k))?{m:1,u:0,s:0}:cust[k],M=ATT[k].mag[c.m],U=MUZ[c.u],G=SCOPE[c.s],dm=G.dm||1;
+  const b=WP[k],c=def?{m:1,u:0,s:0}:cust[k],M=ATT[k].mag[c.m],U=MUZ[c.u],G=SCOPE[c.s],dm=G.dm||1;
   return {name:b.name,acc:b.acc,sh:b.sh,ba:b.ba,
     mag:Math.max(3,b.mag+M.d),reload:Math.round(b.reload*M.rel),
     r:+((b.r+(U.r||0))*Math.sqrt(dm)).toFixed(2),rate:Math.max(1,+(b.rate*(U.rate||1)*(G.rate||1)).toFixed(2)),
@@ -451,7 +451,7 @@ const TIER={smg:1,rifle:2,mg:3,sniper:3.5,gatling:5,cannon:7,frost:8}; // attach
 for(const k in PRICE)PRICE[k]=Math.round(PRICE[k]*TIER[k.split('.')[0]]/100)*100;
 let owned={};try{owned=JSON.parse(store.get('nullOwn','{}'))||{}}catch(e){owned={}}
 const ownKey=(w,sl,q)=>w+'.'+sl+'.'+q;
-const isOwn=(w,sl,q)=>DEV||PRICE[ownKey(w,sl,q)]===undefined||!!owned[ownKey(w,sl,q)];
+const isOwn=(w,sl,q)=>DEV||(trialOnly(w)&&(trialLeft>0||trialActive))||PRICE[ownKey(w,sl,q)]===undefined||!!owned[ownKey(w,sl,q)];
 for(const k in cust)for(const sl of ['m','u','s'])if(!isOwn(k,sl,cust[k][sl]))cust[k][sl]=sl==='m'?1:0;
 let pend=null,pendT=0;
 let cur=effStats(wsel);
@@ -785,7 +785,6 @@ function selectTap(p){
       }else{pend={sl:'gren',q:0};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+GREN_PRICE;selMsgT=200}
       return}
     if(cy<L.panelY||cy>L.panelY+104)return;
-    if(trialOnly(wsel)){sfx.no();selMsg='DUNG THU: KHONG LAP LINH KIEN';selMsgT=100;return}
     const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['s',SCOPE]];
     for(let i=0;i<3;i++){const y0=184+i*30;
       for(let q=0;q<sl[i][1].length;q++)if(inR(pp,10+q*40,y0+8,38,19)){const f=sl[i][0];
@@ -1464,8 +1463,7 @@ function drawSelect(){
   ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,104);
   ctext('LINH KIEN '+WP[wsel].name,175,'#ffd84a',1);
   const slots=[['BANG DAN',AT.mag,'m'],['DAU NONG',MUZ,'u'],['KINH NGAM',SCOPE,'s']];
-  if(trialOnly(wsel)){ctext('DUNG THU - KHONG LAP LINH KIEN',200,'#ffb13a',1);ctext('CON '+trialLeft+' VAN DUNG THU',214,'#fff',1);ctext('HA BOSS LV2 CA 4 SKIN DE MO MAI',236,'#9a8bd0',1);ctext('(XEM NHIEM VU TICH LUY)',246,'#9a8bd0',1)}
-  (trialOnly(wsel)?[]:slots).forEach((sl,i)=>{
+  slots.forEach((sl,i)=>{
     const y0=184+i*30,opts=sl[1],cs=cu[sl[2]];
     const pv=pend&&pend.sl===sl[2]?opts[pend.q]:opts[cs];
     text(sl[0],12,y0,'#9a8bd0');text(pv.e,12+tw(sl[0])+6,y0,pend&&pend.sl===sl[2]?'#ffd84a':'#5cffb0');
