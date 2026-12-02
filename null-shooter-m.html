@@ -1524,7 +1524,8 @@ function step(){
       if(warnT>0){if(--warnT===0){launchBomb();if(pendingBombs>0){pendingBombs--;warnT=0;setTimeout(()=>{if(state==='play')launchBomb()},350)}}}
       else if((bombT-=(ufoT>0&&rageT<=0)?10/3:1)<=0){warnT=rageT>0?14:40;sfx.alarm();{curAtk=pickAtk();const base=Math.max(110,rnd(210,330)-level*22)/1.36*(dailyMod==='fastbomb'?.6:1);bombT=rageT>0?Math.max(30,Math.round(base/3)):base}pendingBombs=level>=3&&Math.random()<.5&&(curAtk==='normal'||curAtk==='fast'||curAtk==='split')?1:0}
     }
-    for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.p+=b.dp;if(b.t==='split'&&b.p>=.5){splitBomb(b,i);continue}if(b.p>=1){const q=bombPos(b);bombs.splice(i,1);
+    for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];if(!b)continue;   // hurt() can end the run and clear the list mid-loop
+      b.p+=b.dp;if(b.t==='split'&&b.p>=.5){splitBomb(b,i);continue}if(b.p>=1){const q=bombPos(b);bombs.splice(i,1);
       for(let k=0;k<30;k++)particles.push({x:q.x,y:q.y,vx:rnd(-3,3),vy:rnd(-3,3),l:rnd(15,35),c:['#ff3a5a','#ffd84a','#fff'][k%3],s:2,g:.05});hurt(b.dmg||1)}}
     }
   }
@@ -1633,7 +1634,7 @@ function draw(){
 reset();
 try{if(localStorage.getItem('nullGoSelect')==='1'){localStorage.removeItem('nullGoSelect');inp.value=name==='PLAYER'?'':name;goSelect()}}catch(e){}
 let last=performance.now(),acc=0;
-function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(frame)}
+function frame(now){acc+=Math.min(100,now-last);last=now;try{while(acc>=1000/60){step();acc-=1000/60}draw()}catch(e){acc=0;try{ctx.restore()}catch(_){}}requestAnimationFrame(frame)}   // never let one bad frame stop the game loop
 if(LOGO_IMG.complete)requestAnimationFrame(frame);else LOGO_IMG.onload=()=>{reset();requestAnimationFrame(frame)};
 })();
 </script>
