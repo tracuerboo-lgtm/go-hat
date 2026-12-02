@@ -298,14 +298,21 @@ const saveWallet=()=>{if(!DEV)store.set('nullWallet',wallet)};
 const TEST_UNLOCK_ALL=true; // true = every gun open (testing only)
 const isOpen=k=>DEV||TEST_UNLOCK_ALL||WP[k].unlock===0||wOwn.includes(k);
 
-/* ---------- boss logo skins (unlocked by total logos destroyed) ---------- */
+/* ---------- boss logo skins: unlocked by how much of the CLASSIC logo you destroy (30% / 70% / 100%) ---------- */
 const SKINS=[
   {id:'classic',n:'CLASSIC',need:0,glow:'255,60,120'},
-  {id:'gb',n:'GAME BOY',need:5,glow:'155,188,15'},
-  {id:'ice',n:'ICE',need:12,glow:'120,210,255'},
-  {id:'gundam',n:'GUNDAM',need:25,glow:'90,130,255'}];
-let kills=+store.get('nullKills',0)||0,skinSel=store.get('nullSkin','classic');
-const isSkinOpen=id=>DEV||TEST_UNLOCK_ALL||SKINS.find(x=>x.id===id).need<=kills;
+  {id:'gb',n:'GAME BOY',need:30,glow:'155,188,15'},
+  {id:'ice',n:'ICE',need:70,glow:'120,210,255'},
+  {id:'gundam',n:'GUNDAM',need:100,glow:'90,130,255'}];
+let bestDmg=Math.min(100,+store.get('nullBestDmg',0)||0),skinSel=store.get('nullSkin','classic');
+const isSkinOpen=id=>DEV||TEST_UNLOCK_ALL||SKINS.find(x=>x.id===id).need<=bestDmg;
+function trackDmg(pct){ // best share of a classic-skin logo destroyed in one go
+  if(skinSel!=='classic'||DEV)return;
+  pct=Math.min(100,Math.floor(pct));if(pct<=bestDmg)return;
+  const old=bestDmg;bestDmg=pct;store.set('nullBestDmg',bestDmg);
+  const nu=SKINS.filter(x=>x.need>0&&old<x.need&&bestDmg>=x.need).pop();
+  if(nu){toast={t:'MO KHOA SKIN '+nu.n+'!',l:200};sfx.ok()}
+}
 if(!SKINS.some(x=>x.id===skinSel&&isSkinOpen(x.id)))skinSel='classic';
 const hx=h=>[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];
 const PL=a=>a.map(hx);
@@ -665,7 +672,7 @@ function selectTap(p){
     {const sk={x:p.x,y:p.y-(L.skinY-scrollY)};
      for(let i=0;i<SKINS.length;i++)if(inR(sk,10+i*40,14,38,84)){const S=SKINS[i];
        if(isSkinOpen(S.id)){skinSel=S.id;store.set('nullSkin',skinSel);sfx.ok();selMsg='SKIN LOGO: '+S.n;selMsgT=80}
-       else{sfx.no();selMsg='PHA '+S.need+' LOGO DE MO SKIN '+S.n;selMsgT=120}
+       else{sfx.no();selMsg='PHA '+S.need+'% LOGO CLASSIC MO '+S.n;selMsgT=120}
        return}}
     if(inR(ps,118,284,50,26)){
       if(gren>=GREN_MAX){sfx.no();selMsg='DA DAY '+GREN_MAX+' LUU DAN';selMsgT=90;return}
@@ -854,6 +861,7 @@ function shoot(){
       combo++;qEvent('combo',combo);comboT=60;const pts=n*(1+Math.floor(combo/10));score+=pts;
       floaters.push({x:sx,y:sy-4,t:'+'+pts,l:30});
       for(let i=0;i<4;i++)particles.push({x:sx,y:sy,vx:rnd(-2,2),vy:rnd(-2,1),l:14,c:w.col.d,s:1,g:.12});
+      trackDmg((1-alive/total)*100);
       if(alive<total*.07)destroy();
     }
   }
@@ -874,7 +882,7 @@ function shoot(){
 }
 function destroy(){
   sfx.boom();shake=14;state='boom';stateT=0;bombs.length=0;rageT=0;ufoT=0;qEvent('logo');
-  kills++;if(!DEV)store.set('nullKills',kills);{const nu=SKINS.find(x=>x.need===kills&&x.need>0);if(nu){toast={t:'MO KHOA SKIN '+nu.n+'!',l:200};sfx.ok()}}
+  trackDmg(100);
   const p=logoPos(),d=mask.data;
   for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const i=(y*LW+x)*4;if(d[i+3]&&particles.length<1100&&Math.random()<.8)
     particles.push({x:p.x+x,y:p.y+y,vx:rnd(-3,3)+(x-LW/2)*.04,vy:rnd(-4,1),l:rnd(40,110),c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,s:1,g:.12})}
@@ -1238,7 +1246,7 @@ function drawSelect(){
   // boss skins, unlocked by total logos destroyed
   ctx.save();ctx.translate(0,L.skinY);
   ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,0,160,100);
-  text('SKIN LOGO BOSS',12,3,'#ffd84a');rtext('DA PHA '+kills+' LOGO',166,3,'#9a8bd0');
+  text('SKIN LOGO BOSS',12,3,'#ffd84a');rtext('KY LUC PHA '+bestDmg+'%',166,3,'#9a8bd0');
   SKINS.forEach((sk,i)=>{
     const x=10+i*40,y=14,open=isSkinOpen(sk.id),sel=skinSel===sk.id;
     ctx.fillStyle=sel?'rgba(92,255,176,.14)':'rgba(0,0,0,.3)';ctx.fillRect(x,y,38,84);
@@ -1246,7 +1254,7 @@ function drawSelect(){
     ctx.drawImage(skinPreview(sk.id),0,0,LW,LH,x+4,y+3,30,67);
     text(sk.n,x+19-tw(sk.n)/2,y+73,open?(sel?'#5cffb0':'#c9c2e8'):'#6a5f90');
     if(!open){ctx.fillStyle='rgba(8,5,20,.82)';ctx.fillRect(x+1,y+1,36,82);lock(x+14,y+22,'#ffd84a');
-      text('PHA '+sk.need,x+19-tw('PHA '+sk.need)/2,y+42,'#ffd84a');text(kills+'/'+sk.need,x+19-tw(kills+'/'+sk.need)/2,y+52,'#c9c2e8');text(sk.n,x+19-tw(sk.n)/2,y+73,'#6a5f90')}
+      {const a='PHA '+sk.need+'%',b=Math.min(bestDmg,sk.need)+'/'+sk.need;text(a,x+19-tw(a)/2,y+42,'#ffd84a');text(b,x+19-tw(b)/2,y+52,'#c9c2e8')}text(sk.n,x+19-tw(sk.n)/2,y+73,'#6a5f90')}
   });
   ctx.restore();
   ctx.restore();
