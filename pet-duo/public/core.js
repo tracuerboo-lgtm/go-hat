@@ -1,0 +1,307 @@
+/* Luật chơi dùng chung: server.js (Node) và bản chơi thử trong trình duyệt đều gọi vào đây.
+   Không có I/O ở đây: chỉ nhận trạng thái phòng + yêu cầu, trả về kết quả. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./catalog.js'));
+  else root.PetCore = factory(root.CATALOG);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (C) {
+  'use strict';
+
+  const ROLES = {
+    tummy: { name: 'Quản gia bụng', icon: '🍖', stats: ['satiety', 'water', 'hygiene'] },
+    heart: { name: 'Bạn đồng hành', icon: '💗', stats: ['mood', 'energy', 'affection'] },
+  };
+  // mất bao nhiêu điểm mỗi PHÚT [thức, ngủ]
+  const DECAY = {
+    satiety: [100 / 600, 100 / 1500], water: [100 / 480, 100 / 1200], hygiene: [100 / 2160, 0],
+    mood: [100 / 540, 100 / 5000], energy: [100 / 840, -100 / 360], affection: [100 / 720, 0],
+  };
+  // base: hành động gốc (dùng chung thời gian chờ / hoạt ảnh); item: đồ dùng 1 lần
+  const ACTIONS = {
+    feed: { role: 'tummy', cd: 60e3 }, treat: { role: 'tummy', cd: 180e3 }, water: { role: 'tummy', cd: 45e3 },
+    bath: { role: 'tummy', cd: 300e3 }, brush: { role: 'tummy', cd: 90e3 },
+    feed_pate: { role: 'tummy', base: 'feed', item: 'pate' }, treat_bone: { role: 'tummy', base: 'treat', item: 'snack_bone' }, water_milk: { role: 'tummy', base: 'water', item: 'milk' },
+    play: { role: 'heart', cd: 60e3 }, cuddle: { role: 'heart', cd: 30e3 }, walk: { role: 'heart', cd: 600e3 }, sleep: { role: 'heart', cd: 20e3 },
+  };
+  const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const dayKey = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10); // theo giờ Việt Nam
+
+  /* ---------- phòng mới ---------- */
+  function defaultHome() { return { theme: 'cozy', wall: C.WALL_COLORS[0], floor: 'wood', slots: { wallL: 'frame_sun', wallR: 'shelf_plant', ceil: 'lamp_pendant', floorL: 'plant_pot', floorR: 'lamp_floor', rug: 'rug_round' } }; }
+  function newRoom(o) {
+    const t = o.now;
+    const room = {
+      code: o.code, born: t, t, pet: o.pet, sleeping: false, forcedSleep: false,
+      stats: { satiety: 58, water: 62, hygiene: 85, mood: 62, energy: 85, affection: 55 },
+      trait: { tummy: 0, heart: 0 }, bond: 0, cd: {}, lastAct: [0, 0], log: [], chat: [],
+      coins: C.START_COINS, inv: {}, equip: { wear: { neck: { id: 'collar', c: '#e0524d' } }, food: 'bowl_red', water: 'water_blue', toy: 'toy_ball' },
+      home: defaultHome(), day: null,
+      players: [{ name: o.name, role: o.role, token: o.token, lastSeen: t }, null],
+    };
+    if (o.home) { const r = setHome(room, 0, o.home, true); if (r.error) room.home = defaultHome(); }
+    pushLog(room, t, { who: '', slot: -1, system: true, text: `${room.pet.name} chào đời! 🎉` });
+    return room;
+  }
+  function pushLog(room, t, e) { room.log.push(Object.assign({ t }, e)); if (room.log.length > 200) room.log.splice(0, room.log.length - 200); }
+  function ensureDay(room, t) {
+    const k = dayKey(t);
+    if (!room.day || room.day.key !== k) room.day = { key: k, counts: {}, claimed: {}, gameCoins: 0, actors: [false, false] };
+    return room.day;
+  }
+
+  /* ---------- mô phỏng theo thời gian thật ---------- */
+  function advance(room, t, speed) {
+    let mins = ((t - room.t) / 60000) * speed; if (mins <= 0) return;
+    room.t = t; mins = Math.min(mins, 60 * 48);
+    const s = room.stats; let left = mins;
+    // chưa có người thứ 2: phần chỉ số của vai còn trống đứng yên (không phạt oan)
+    const frozen = new Set(room.players[1] ? [] : ROLES[room.players[0].role === 'tummy' ? 'heart' : 'tummy'].stats);
+    while (left > 0) {
+      const dt = Math.min(1, left); left -= dt; const i = room.sleeping ? 1 : 0;
+      for (const k of Object.keys(DECAY)) if (!frozen.has(k)) s[k] -= DECAY[k][i] * dt;
+      if (!frozen.has('mood')) for (const k of ['satiety', 'water', 'hygiene']) if (s[k] < 20) s.mood -= 0.09 * dt;
+      for (const k of Object.keys(s)) s[k] = clamp(s[k]);
+      if (!room.sleeping && s.energy <= 0) { room.sleeping = true; room.forcedSleep = true; }
+      if (room.sleeping && s.energy >= 100) { room.sleeping = false; room.forcedSleep = false; }
+      const tBad = ['satiety', 'water', 'hygiene'].some(k => s[k] < 15), tGood = ['satiety', 'water', 'hygiene'].every(k => s[k] > 50);
+      const hBad = ['mood', 'energy', 'affection'].some(k => s[k] < 15), hGood = ['mood', 'energy', 'affection'].every(k => s[k] > 50);
+      if (!frozen.has('satiety')) room.trait.tummy = clamp(room.trait.tummy + (tBad ? -0.7 : tGood ? 0.25 : 0) * dt, -100, 100);
+      if (!frozen.has('mood')) room.trait.heart = clamp(room.trait.heart + (hBad ? -0.7 : hGood ? 0.25 : 0) * dt, -100, 100);
+    }
+  }
+  function personality(tr) {
+    const T = tr.tummy, H = tr.heart;
+    if (Math.abs(T) < 25 && Math.abs(H) < 25) return { key: 'forming', title: 'Tính cách đang hình thành', icon: '🌱', desc: 'Bé còn nhỏ, cách hai bạn chăm sẽ định hình bé.' };
+    if (T >= 25 && H >= 25) return { key: 'angel', title: 'Thiên thần ngoan ngoãn', icon: '😇', desc: 'No đủ, vui đủ — bé tin tưởng cả hai người.' };
+    if (T >= 25 && H <= -25) return { key: 'noble', title: 'Quý tộc lạnh lùng', icon: '🧐', desc: 'Ăn sung mặc sướng nhưng thiếu tình cảm nên bé hơi kiêu kỳ.' };
+    if (T <= -25 && H >= 25) return { key: 'glutton', title: 'Cậu ấm đòi ăn', icon: '🍪', desc: 'Được cưng chiều nhưng hay bị đói nên bé nhõng nhẽo, mè nheo.' };
+    if (T <= -25 && H <= -25) return { key: 'wild', title: 'Nhóc hoang dã', icon: '🐾', desc: 'Bị bỏ bê cả hai mặt, bé tự lập... theo kiểu hơi dữ.' };
+    if (T <= -25) return { key: 'scrappy', title: 'Ăn vụng gắt gỏng', icon: '😾', desc: 'Hay bị đói/khát/bẩn nên bé cục cằn, thấy gì cũng tha.' };
+    if (T >= 25) return { key: 'neat', title: 'Sang chảnh sạch sẽ', icon: '✨', desc: 'Được chăm bụng và lông rất kỹ, bé khá điệu đà.' };
+    if (H <= -25) return { key: 'gloomy', title: 'Ủ dột cô đơn', icon: '🌧️', desc: 'Thiếu người chơi cùng nên bé hay ngồi một góc.' };
+    return { key: 'clingy', title: 'Bám người nhõng nhẽo', icon: '🥰', desc: 'Được chơi và ôm nhiều nên bé bám người lắm.' };
+  }
+  function look(room) {
+    const s = room.stats, p = personality(room.trait), fx = [], hints = [];
+    if (room.sleeping) fx.push('zzz');
+    if (s.hygiene < 25) { fx.push('stink'); hints.push({ role: 'tummy', text: 'Bé hơi bốc mùi… 💨' }); }
+    if (s.satiety < 25) { fx.push('growl', 'drool'); hints.push({ role: 'tummy', text: 'Bụng bé kêu ọt ọt…' }); }
+    if (s.water < 25) hints.push({ role: 'tummy', text: 'Bé liếm môi, khát nước lắm…' });
+    if (s.mood < 25) { fx.push('tear'); hints.push({ role: 'heart', text: 'Bé buồn thiu, ai chơi với bé với…' }); }
+    if (s.affection < 25) hints.push({ role: 'heart', text: 'Bé cứ nhìn quanh, muốn được ôm…' });
+    if (s.energy < 20 && !room.sleeping) hints.push({ role: 'heart', text: 'Bé ngáp ngắn ngáp dài, buồn ngủ rồi…' });
+    const vals = Object.values(s), min = Math.min(...vals), avg = vals.reduce((a, b) => a + b, 0) / 6;
+    let face = 'normal';
+    if (room.sleeping) face = 'sleep'; else if (min < 8) face = 'sick'; else if (s.mood < 25) face = 'sad'; else if (s.energy < 20) face = 'sleepy';
+    else if ((p.key === 'wild' || p.key === 'scrappy') && min < 40) face = 'grumpy'; else if (avg > 72 && s.mood > 60) face = 'happy';
+    const speech = hints.length ? hints[0].text : (room.sleeping ? 'Khò… khò…' : avg > 72 ? 'Hôm nay vui ghê!' : 'Bé ổn, nhưng đừng quên bé nhé.');
+    return { face, fx, speech, hints, personality: p };
+  }
+
+  /* ---------- sở hữu / đồ ---------- */
+  const owned = (room, id) => { const it = C.BY_ID[id]; return !!it && (it.free || (room.inv[id] || 0) > 0); };
+  const bondLevel = (b) => Math.floor(Math.sqrt(b / 8)) + 1;
+  const bondNext = (b) => { const L = bondLevel(b); return { from: Math.pow(L - 1, 2) * 8, to: Math.pow(L, 2) * 8 }; };
+  function missionProgress(room, m) {
+    const d = room.day || { counts: {}, actors: [false, false] };
+    if (m.type === 'both') return d.actors.filter(Boolean).length;
+    return Math.min(m.target, d.counts[m.type] || 0);
+  }
+
+  /* ---------- view: mỗi người chỉ thấy số của vai mình ---------- */
+  function view(room, slot, ctx) {
+    const me = room.players[slot], other = room.players[1 - slot], t = ctx.now;
+    ensureDay(room, t);
+    const myStats = {}, cd = {};
+    for (const k of ROLES[me.role].stats) myStats[k] = Math.round(room.stats[k] * 10) / 10;
+    for (const [id, a] of Object.entries(ACTIONS)) if (a.role === me.role) cd[id] = Math.max(0, (room.cd[a.base || id] || 0) - t);
+    return Object.assign({
+      code: room.code, serverNow: t, speed: ctx.speed,
+      pet: Object.assign({}, room.pet, { wear: room.equip.wear }), born: room.born, sleeping: room.sleeping, forcedSleep: !!room.forcedSleep,
+      you: { slot, name: me.name, role: me.role },
+      partner: other ? { name: other.name, role: other.role, online: ctx.online(1 - slot), lastSeen: other.lastSeen } : null,
+      stats: myStats, rates: Object.fromEntries(Object.keys(myStats).map(k => [k, -DECAY[k][room.sleeping ? 1 : 0] * ctx.speed])), cooldowns: cd,
+      bond: Math.floor(room.bond), bondLevel: bondLevel(room.bond), bondNext: bondNext(room.bond),
+      coins: room.coins, inv: room.inv, equip: room.equip, home: room.home,
+      missions: C.MISSIONS.map(m => ({ id: m.id, role: m.role, label: m.label, target: m.target, reward: m.reward, progress: missionProgress(room, m), claimed: !!room.day.claimed[m.id] })),
+      gameCoins: room.day.gameCoins, gameCap: C.GAME_DAILY_CAP,
+      log: room.log.slice(-40), chat: room.chat.slice(-60),
+    }, look(room));
+  }
+
+  /* ---------- hành động chăm bé ---------- */
+  function doAction(room, slot, id, ctx) {
+    const a = ACTIONS[id], me = room.players[slot];
+    if (!a) return { error: 'Hành động không tồn tại.' };
+    if (a.role !== me.role) return { error: `Việc này thuộc vai "${ROLES[a.role].name}" — hãy nhờ bạn đồng hành.` };
+    const t = ctx.now; advance(room, t, ctx.speed); ensureDay(room, t);
+    const base = a.base || id, s = room.stats, left = (room.cd[base] || 0) - t;
+    if (left > 0) return { error: 'Chờ chút nhé, chưa dùng lại được.', wait: left };
+    if (a.item && (room.inv[a.item] || 0) < 1) return { error: `Bạn chưa có ${C.BY_ID[a.item].name}. Ghé cửa hàng nhé!` };
+    const sl = room.sleeping; let msg = '', anim = base, fxmsg = '';
+    const asleepErr = (txt) => ({ error: txt || 'Bé đang ngủ mà…' });
+    switch (id) {
+      case 'feed': case 'feed_pate': {
+        if (sl) return asleepErr('Bé đang ngủ, đừng đánh thức! Nhờ bạn kia dỗ bé dậy trước.');
+        if (s.satiety >= 96) return { error: 'Bé no căng rồi, không ăn nổi nữa!' };
+        if (s.satiety > 70) { s.mood -= 6; fxmsg = 'Bé ăn hơi nhiều, no quá…'; }
+        if (id === 'feed') { s.satiety += 32; msg = 'cho bé ăn'; } else { s.satiety += 50; s.mood += 8; msg = 'cho bé ăn pate cá hồi 🐟'; }
+        s.hygiene -= 1; break; }
+      case 'treat': case 'treat_bone': {
+        if (sl) return asleepErr();
+        if (id === 'treat') { s.satiety += 10; s.mood += 12; msg = 'ném bánh quy cho bé 🍪 (bé nhảy lên đớp luôn!)'; } else { s.satiety += 8; s.mood += 24; msg = 'thưởng bé xương gặm thơm 🦴'; }
+        s.hygiene -= 1; break; }
+      case 'water': case 'water_milk': {
+        if (sl) return asleepErr();
+        if (s.water >= 96) return { error: 'Bé uống no nước rồi.' };
+        if (id === 'water') { s.water += 38; msg = 'cho bé uống nước'; } else { s.water += 50; s.mood += 5; msg = 'rót sữa dê ấm cho bé 🥛'; }
+        break; }
+      case 'bath':
+        if (sl) return asleepErr('Bé đang ngủ, tắm bây giờ là bé quạu đó!');
+        if (s.hygiene > 85) return { error: 'Bé còn thơm tho lắm, chưa cần tắm.' };
+        s.hygiene = clamp(s.hygiene + 55); s.mood -= 8; msg = 'tắm cho bé (bé hơi giận vì bị ướt 😤)'; break;
+      case 'brush':
+        if (sl) return asleepErr();
+        s.hygiene += 14; s.affection += 6; s.mood += 3; msg = 'chải lông cho bé'; break;
+      case 'play': {
+        if (sl) return asleepErr('Bé đang ngủ, chơi sau nhé!');
+        if (s.energy < 12) return { error: 'Bé kiệt sức rồi, cho bé ngủ đã!' };
+        const toy = C.BY_ID[room.equip.toy], bonus = toy && toy.bonus ? toy.bonus : 0;
+        s.mood += 26 + bonus; s.energy -= 12; s.satiety -= 5; s.water -= 7; msg = 'chơi đùa với bé' + (bonus ? ` bằng ${toy.name}` : ''); break; }
+      case 'cuddle':
+        if (sl) return asleepErr('Bé đang ngủ, đừng làm ồn.');
+        s.affection += 22; s.mood += 6; msg = 'vuốt ve bé'; break;
+      case 'walk':
+        if (sl) return asleepErr();
+        if (s.energy < 30) return { error: 'Bé mệt quá, chưa đi dạo nổi.' };
+        s.mood += 38; s.affection += 8; s.energy -= 22; s.water -= 14; s.satiety -= 9; s.hygiene -= 18;
+        msg = 'dắt bé đi dạo (bé khát nước và dính đầy bụi 🌳)'; break;
+      case 'sleep':
+        if (room.sleeping) {
+          if (s.energy < 55) { s.mood -= 10; fxmsg = 'Bé bị đánh thức sớm nên cáu ngủ…'; }
+          room.sleeping = false; room.forcedSleep = false; msg = 'đánh thức bé dậy'; anim = 'wake';
+        } else { room.sleeping = true; msg = 'ru bé đi ngủ 😴'; anim = 'sleep'; }
+        break;
+    }
+    for (const k of Object.keys(s)) s[k] = clamp(s[k]);
+    if (a.item) room.inv[a.item] -= 1;
+    room.cd[base] = t + (ACTIONS[base] || a).cd;
+    // phối hợp: cả hai cùng chăm trong 10 phút thì cộng điểm gắn kết
+    room.lastAct[slot] = t;
+    const both = room.lastAct[0] && room.lastAct[1] && Math.abs(room.lastAct[0] - room.lastAct[1]) < 10 * 60e3;
+    room.bond += both ? 1.5 : 0.4;
+    // nhiệm vụ + xu
+    const d = ensureDay(room, t); d.counts[base] = (d.counts[base] || 0) + 1; d.actors[slot] = true;
+    const gain = C.REWARD[id] || 0; room.coins += gain;
+    pushLog(room, t, { who: me.name, slot, role: me.role, action: id, text: `${me.name} ${msg}` });
+    if (fxmsg) pushLog(room, t, { who: '', slot: -1, text: fxmsg, system: true });
+    return { ok: true, anim, variant: id, coins: gain };
+  }
+
+  /* ---------- cửa hàng / tủ đồ / nhà ---------- */
+  function buy(room, slot, id, ctx) {
+    const it = C.BY_ID[id]; if (!it) return { error: 'Không có món này.' };
+    if (it.free) return { error: 'Món này tặng sẵn rồi.' };
+    if (!it.consumable && owned(room, id)) return { error: 'Bạn đã có món này rồi.' };
+    if (room.coins < it.price) return { error: `Chưa đủ xu (cần ${it.price}, đang có ${room.coins}).` };
+    room.coins -= it.price; room.inv[id] = (room.inv[id] || 0) + 1;
+    pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} mua ${it.name} (-${it.price} xu) 🛍️` });
+    return { ok: true, item: id };
+  }
+  function equip(room, slot, b, ctx) {
+    const who = room.players[slot].name, id = b.id || null;
+    if (b.kind === 'wear') {
+      if (!C.WEAR_SLOTS.some(x => x[0] === b.slot)) return { error: 'Vị trí không hợp lệ.' };
+      if (!id) { delete room.equip.wear[b.slot]; }
+      else {
+        const it = C.BY_ID[id]; if (!it || it.cat !== 'wear' || it.slot !== b.slot) return { error: 'Món này không đeo ở vị trí đó.' };
+        if (!owned(room, id)) return { error: 'Bạn chưa mua món này.' };
+        room.equip.wear[b.slot] = { id, c: HEX.test(b.color || '') ? b.color.toLowerCase() : '#e0524d' };
+      }
+      pushLog(room, ctx.now, { who, slot, text: id ? `${who} mặc ${C.BY_ID[id].name} cho bé ✨` : `${who} cởi đồ cho bé` });
+    } else if (b.kind === 'food' || b.kind === 'water') {
+      const it = C.BY_ID[id]; if (!it || it.cat !== 'bowl' || it.slot !== b.kind || !owned(room, id)) return { error: 'Bát này chưa có.' };
+      room.equip[b.kind] = id; pushLog(room, ctx.now, { who, slot, text: `${who} đổi sang ${it.name}` });
+    } else if (b.kind === 'toy') {
+      const it = C.BY_ID[id]; if (!it || it.cat !== 'toy' || !owned(room, id)) return { error: 'Đồ chơi này chưa có.' };
+      room.equip.toy = id; pushLog(room, ctx.now, { who, slot, text: `${who} lấy ${it.name} cho bé chơi` });
+    } else return { error: 'Không rõ cần đổi gì.' };
+    return { ok: true };
+  }
+  function setHome(room, slot, h, silent, ctx) {
+    h = h || {};
+    if (!C.THEMES.some(x => x.id === h.theme)) return { error: 'Chủ đề nhà không hợp lệ.' };
+    if (!HEX.test(h.wall || '')) return { error: 'Màu tường không hợp lệ.' };
+    if (!C.FLOORS.some(x => x[0] === h.floor)) return { error: 'Kiểu sàn không hợp lệ.' };
+    const slots = {};
+    for (const [sk] of C.DECOR_SLOTS) {
+      const id = h.slots && h.slots[sk]; if (!id) { slots[sk] = null; continue; }
+      const it = C.BY_ID[id];
+      if (!it || it.cat !== 'decor' || it.slot !== sk) return { error: 'Món trang trí không hợp lệ.' };
+      if (!silent && !owned(room, id)) return { error: `Bạn chưa mua ${it.name}.` };
+      if (silent && !it.free) return { error: 'Chỉ dùng được đồ tặng sẵn.' };
+      slots[sk] = id;
+    }
+    room.home = { theme: h.theme, wall: h.wall.toLowerCase(), floor: h.floor, slots };
+    if (!silent) pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} sắp xếp lại nhà cho bé 🏠` });
+    return { ok: true };
+  }
+
+  /* ---------- nhiệm vụ + mini game ---------- */
+  function claim(room, slot, mid, ctx) {
+    const m = C.MISSIONS.find(x => x.id === mid); if (!m) return { error: 'Không có nhiệm vụ này.' };
+    const d = ensureDay(room, ctx.now);
+    if (d.claimed[mid]) return { error: 'Đã nhận thưởng rồi.' };
+    if (missionProgress(room, m) < m.target) return { error: 'Chưa hoàn thành nhiệm vụ.' };
+    d.claimed[mid] = true; room.coins += m.reward;
+    pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} nhận ${m.reward} xu từ nhiệm vụ “${m.label}” 🎯` });
+    return { ok: true, coins: m.reward };
+  }
+  function gameResult(room, slot, b, ctx) {
+    const g = C.GAMES[b.game]; if (!g) return { error: 'Mini game không có.' };
+    const d = ensureDay(room, ctx.now), score = Math.max(0, Math.min(1000, Math.floor(+b.score || 0)));
+    let gain = Math.min(g.max, Math.round(score * g.rate));
+    gain = Math.max(0, Math.min(gain, C.GAME_DAILY_CAP - d.gameCoins));
+    d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1;
+    pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} chơi ${g.name}: ${score} điểm, nhận ${gain} xu 🎮` });
+    return { ok: true, coins: gain, capped: d.gameCoins >= C.GAME_DAILY_CAP };
+  }
+
+  /* ---------- một cửa vào cho server và bản chơi thử ---------- */
+  function handle(room, slot, route, b, ctx) {
+    room.players[slot].lastSeen = ctx.now; advance(room, ctx.now, ctx.speed);
+    const done = (r, ev) => (r.error ? { json: r } : { json: { ok: true, coins: r.coins }, event: ev, save: true });
+    switch (route) {
+      case 'action': { const r = doAction(room, slot, String(b.action), ctx); return done(r, { type: 'action', slot, action: String(b.action), anim: r.anim, variant: r.variant }); }
+      case 'chat': {
+        const text = String(b.text || '').trim().slice(0, 200); if (!text) return { json: { ok: true } };
+        room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text }); if (room.chat.length > 200) room.chat.shift();
+        return { json: { ok: true }, event: { type: 'chat', slot }, save: true }; }
+      case 'poke': {
+        room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text: String(b.text || '👋').slice(0, 80), poke: true }); if (room.chat.length > 200) room.chat.shift();
+        return { json: { ok: true }, event: { type: 'poke', slot, text: String(b.text || '').slice(0, 80) }, save: true }; }
+      case 'rename': { room.pet.name = String(b.name || '').trim().slice(0, 16) || room.pet.name; return { json: { ok: true }, event: { type: 'rename' }, save: true }; }
+      case 'buy': { const r = buy(room, slot, String(b.item), ctx); return done(r, { type: 'buy', slot, item: r.item }); }
+      case 'equip': { const r = equip(room, slot, b, ctx); return done(r, { type: 'equip', slot, kind: b.kind }); }
+      case 'home': { const r = setHome(room, slot, b.home, false, ctx); return done(r, { type: 'home', slot }); }
+      case 'claim': { const r = claim(room, slot, String(b.mission), ctx); return done(r, { type: 'claim', slot }); }
+      case 'game': { const r = gameResult(room, slot, b, ctx); return done(r, { type: 'game', slot }); }
+    }
+    return { json: { error: 'Không hỗ trợ.' } };
+  }
+
+  /* ---------- kiểm tra dữ liệu thú cưng khi tạo ---------- */
+  const PATTERNS = ['solid', 'tabby', 'spots', 'rosette', 'patches', 'points', 'bicolor', 'saddle'];
+  function cleanPet(p) {
+    p = p || {};
+    const hex = (v, d) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : d);
+    const str = (v, d, n) => (typeof v === 'string' ? v.slice(0, n || 40) : d);
+    return {
+      name: str(p.name, 'Bé Bông', 16).trim() || 'Bé Bông', form: p.form === 'dog' ? 'dog' : 'cat', breed: str(p.breed, 'meo-ta'), coat: str(p.coat, ''),
+      base: hex(p.base, '#dca25f'), accent: hex(p.accent, '#a9692f'), accent2: hex(p.accent2, '#e58b3a'), light: hex(p.light, '#f6e4c6'), eye: hex(p.eye, '#6fb34a'),
+      pattern: PATTERNS.includes(p.pattern) ? p.pattern : 'solid',
+    };
+  }
+
+  return { ROLES, DECAY, ACTIONS, newRoom, advance, personality, look, view, doAction, handle, cleanPet, defaultHome, ensureDay, owned, pushLog, dayKey };
+});

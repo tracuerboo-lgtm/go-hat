@@ -6,13 +6,18 @@
 <meta name="theme-color" content="#a99294">
 <title>Chung Một Bé</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Chewy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pet.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="ui2.css">
+<link rel="stylesheet" href="book.css">
 </head>
 <body>
-
+<!-- lớp đổ bóng dùng chung cho đồ vật trong nhà -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="dcOv" x1=".1" y1=".05" x2=".92" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#3a1f3a" stop-opacity="0"/><stop offset="1" stop-color="#3a1f3a" stop-opacity=".42"/></linearGradient>
+</defs></svg>
 
 <main id="app">
 
@@ -23,58 +28,19 @@
       <h1>Chung Một Bé</h1>
       <p class="sub">Hai người, một bé thú cưng, mỗi người giữ một nửa việc chăm.<br>Bé lớn lên theo cách hai bạn chăm — theo thời gian thật.</p>
       <label class="field"><span>Tên của bạn</span><input id="myName" maxlength="14" placeholder="Ví dụ: Mochi" autocomplete="off"></label>
-      <button class="btn big" id="btnNew">🐾 Đến tiệm thú cưng</button>
+      <button class="btn big" id="btnNew">📖 Mở sách, đến tiệm thú cưng</button>
       <div class="or">hoặc vào phòng của người ấy</div>
       <div class="row">
         <input id="joinCode" class="code-in" maxlength="5" placeholder="MÃ PHÒNG" autocomplete="off" autocapitalize="characters">
         <button class="btn alt" id="btnJoin">Vào phòng</button>
       </div>
       <div id="recent" class="recent"></div>
-      <button class="mini-link" id="linkQuick">Chọn nhanh trong tất cả 25 giống (bỏ qua tiệm thú cưng)</button>
       <p class="err" id="homeErr"></p>
     </div>
   </section>
 
-  <!-- ============ PHIM MỞ ĐẦU + TIỆM THÚ CƯNG ============ -->
+  <!-- ============ SÁCH MỞ ĐẦU ============ -->
   <section id="s-intro" class="screen"></section>
-
-  <!-- ============ TẠO THÚ CƯNG (chọn nhanh) ============ -->
-  <section id="s-make" class="screen">
-    <header class="topbar"><button class="icon-btn" data-go="home" aria-label="Quay lại">‹</button><h2>Tạo bé thú cưng</h2><button class="icon-btn" id="btnRandom" title="Ngẫu nhiên">🎲</button></header>
-    <div class="make-grid">
-      <div class="make-preview card">
-        <div class="preview-stage"><div id="mkPet" class="pet-box"></div></div>
-        <input id="mkName" class="pet-name-in" maxlength="16" placeholder="Tên bé" value="Bé Bông">
-        <div id="mkBreedInfo" class="breed-info"></div>
-      </div>
-      <div class="make-panel card">
-        <div class="seg" id="mkForm"><button data-form="cat" class="on">🐱 Mèo</button><button data-form="dog">🐶 Chó</button></div>
-        <h3>Giống loài</h3>
-        <div id="mkBreeds" class="breed-grid"></div>
-        <h3>Dòng màu lông</h3>
-        <div id="mkCoats" class="chips"></div>
-        <details class="adv"><summary>🎨 Tự pha màu &amp; hoa văn</summary>
-          <div class="colors">
-            <label>Lông chính<input type="color" id="cBase"></label>
-            <label>Vằn / đốm<input type="color" id="cAccent"></label>
-            <label>Màu phụ<input type="color" id="cAccent2"></label>
-            <label>Mõm &amp; ngực<input type="color" id="cLight"></label>
-            <label>Màu mắt<input type="color" id="cEye"></label>
-          </div>
-          <label class="field"><span>Hoa văn</span><select id="mkPattern"></select></label>
-        </details>
-        <h3>Phụ kiện</h3>
-        <div class="row"><select id="mkAcc"></select><label class="mini">Màu<input type="color" id="cAcc"></label></div>
-        <h3>Bạn sẽ giữ vai</h3>
-        <div class="roles" id="mkRole">
-          <button data-role="tummy" class="on"><b>🍖 Quản gia bụng</b><small>Ăn, uống, tắm rửa. Bạn kia lo tâm trạng &amp; giấc ngủ.</small></button>
-          <button data-role="heart"><b>💗 Bạn đồng hành</b><small>Chơi, ôm, dỗ ngủ. Bạn kia lo ăn uống &amp; sạch sẽ.</small></button>
-        </div>
-        <button class="btn big" id="btnCreate">✨ Đón bé về nhà</button>
-        <p class="err" id="mkErr"></p>
-      </div>
-    </div>
-  </section>
 
   <!-- ============ VÀO PHÒNG ============ -->
   <section id="s-join" class="screen">
@@ -94,51 +60,11 @@
     <header class="game-top">
       <button class="icon-btn" id="btnLeave" title="Thoát ra">‹</button>
       <div class="who" id="petHead"></div>
+      <span class="chip coins" id="coinChip"></span>
       <button class="pill" id="btnCode" title="Chép mã phòng">🔑 <b id="roomCode">-----</b></button>
     </header>
 
-    <div class="scene" id="scene" data-phase="day">
-      <div class="layer wall"></div>
-      <div class="layer deco">
-        <svg class="win" viewBox="0 0 260 270" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="42" y="30" width="176" height="170" rx="10" fill="#e8a95e" stroke="#4b2d29" stroke-width="6"/>
-          <rect x="52" y="40" width="156" height="150" fill="var(--sky1)"/><rect x="52" y="112" width="156" height="78" fill="var(--sky2)"/>
-          <g class="stars" fill="#fff"><circle cx="80" cy="62" r="2"/><circle cx="120" cy="52" r="1.6"/><circle cx="168" cy="70" r="2"/><circle cx="188" cy="54" r="1.5"/><circle cx="98" cy="96" r="1.5"/></g>
-          <circle class="sun" cx="170" cy="82" r="20" fill="#ffd24d" stroke="#4b2d29" stroke-width="4"/>
-          <circle class="moon" cx="168" cy="80" r="18" fill="#fff3c4" stroke="#4b2d29" stroke-width="4"/>
-          <path class="cloud" d="M70 100 q0 -14 16 -14 q8 -12 24 -4 q18 -4 18 14Z" fill="#fff" stroke="#4b2d29" stroke-width="3.5"/>
-          <path d="M52 170 Q90 130 130 160 Q170 132 208 164 V190 H52Z" fill="var(--hill)" stroke="#4b2d29" stroke-width="4"/>
-          <path d="M52 184 Q80 162 112 180 Q150 158 208 184 V190 H52Z" fill="var(--hill2)" stroke="#4b2d29" stroke-width="4"/>
-          <rect x="125" y="38" width="10" height="154" fill="#e8a95e" stroke="#4b2d29" stroke-width="4"/><rect x="50" y="106" width="160" height="10" fill="#e8a95e" stroke="#4b2d29" stroke-width="4"/>
-          <rect x="32" y="196" width="196" height="15" rx="5" fill="#c97f45" stroke="#4b2d29" stroke-width="5"/>
-          <rect x="6" y="10" width="248" height="11" rx="5" fill="#8a6fd6" stroke="#4b2d29" stroke-width="4.5"/>
-          <path d="M12 20 H74 Q62 120 82 218 H16 Q22 120 12 20Z" fill="var(--curtain)" stroke="#4b2d29" stroke-width="5"/>
-          <path d="M248 20 H186 Q198 120 178 218 H244 Q238 120 248 20Z" fill="var(--curtain)" stroke="#4b2d29" stroke-width="5"/>
-          <path d="M32 26 Q38 120 34 212 M52 26 Q56 120 56 212 M228 26 Q222 120 226 212 M208 26 Q204 120 204 212" stroke="#4b2d29" stroke-width="3" fill="none" opacity=".35"/>
-          <path d="M16 140 Q48 152 80 140 L80 158 Q48 170 16 158Z" fill="#ffc94a" stroke="#4b2d29" stroke-width="4"/><path d="M244 140 Q212 152 180 140 L180 158 Q212 170 244 158Z" fill="#ffc94a" stroke="#4b2d29" stroke-width="4"/>
-        </svg>
-        <svg class="picframe" viewBox="0 0 90 70" stroke-linejoin="round"><rect x="4" y="4" width="82" height="62" rx="6" fill="#f4a6b8" stroke="#4b2d29" stroke-width="5"/><rect x="11" y="11" width="68" height="48" rx="3" fill="#8fd6f5" stroke="#4b2d29" stroke-width="3"/><path d="M11 46 Q30 30 46 44 Q62 34 79 46 V59 H11Z" fill="#7fcf7a" stroke="#4b2d29" stroke-width="3"/><circle cx="64" cy="24" r="7" fill="#ffd24d" stroke="#4b2d29" stroke-width="3"/></svg>
-        <svg class="shelf" viewBox="0 0 120 200" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M40 70 Q30 30 52 20 Q56 46 48 68Z M52 66 Q62 20 88 22 Q80 50 58 68Z M48 68 Q26 52 14 58 Q28 76 50 72Z" fill="#6cc57a" stroke="#4b2d29" stroke-width="4"/>
-          <path d="M36 70 H72 L68 96 H40Z" fill="#e8734a" stroke="#4b2d29" stroke-width="4.5"/><rect x="33" y="64" width="42" height="9" rx="3" fill="#f28c5c" stroke="#4b2d29" stroke-width="4"/>
-          <rect x="4" y="96" width="108" height="11" rx="3" fill="#8a6fd6" stroke="#4b2d29" stroke-width="4.5"/><rect x="10" y="107" width="9" height="80" fill="#7358c0" stroke="#4b2d29" stroke-width="4"/><rect x="97" y="107" width="9" height="80" fill="#7358c0" stroke="#4b2d29" stroke-width="4"/>
-          <path d="M24 148 Q50 176 80 148Z" fill="#f28c3c" stroke="#4b2d29" stroke-width="4.5"/><ellipse cx="52" cy="148" rx="28" ry="6" fill="#ffc94a" stroke="#4b2d29" stroke-width="3.5"/>
-          <rect x="4" y="150" width="108" height="11" rx="3" fill="#8a6fd6" stroke="#4b2d29" stroke-width="4.5"/>
-        </svg>
-        <div class="lamp"></div>
-      </div>
-      <div class="layer floor"><div class="floor-plane"><div class="rug"><div class="rug2"></div></div></div></div>
-      <div class="layer props">
-        <svg class="bowl b1" viewBox="0 0 80 40" stroke-linejoin="round"><path d="M8 14 H72 Q70 33 40 33 Q10 33 8 14Z" fill="#e0524d" stroke="#4b2d29" stroke-width="4.5"/><ellipse cx="40" cy="14" rx="32" ry="7" fill="#c63f3b" stroke="#4b2d29" stroke-width="4"/><ellipse cx="40" cy="14" rx="25" ry="4.5" fill="#b0773f"/><circle cx="28" cy="13" r="3" fill="#8a5a2c"/><circle cx="40" cy="15" r="3" fill="#9a6a38"/><circle cx="52" cy="13" r="3" fill="#8a5a2c"/></svg>
-        <svg class="bowl b2" viewBox="0 0 80 40" stroke-linejoin="round"><path d="M8 14 H72 Q70 33 40 33 Q10 33 8 14Z" fill="#3b9bb5" stroke="#4b2d29" stroke-width="4.5"/><ellipse cx="40" cy="14" rx="32" ry="7" fill="#2a7f98" stroke="#4b2d29" stroke-width="4"/><ellipse cx="40" cy="14" rx="26" ry="4.5" fill="#bfeaf2"/></svg>
-      </div>
-      <div class="layer petwrap"><div id="petSvg" class="pet-box"></div><div id="particles"></div><div id="bubble" class="bubble"></div></div>
-      <div class="layer fg">
-        <svg class="leaf" viewBox="0 0 160 160" stroke-linejoin="round"><path d="M0 160 Q10 70 80 20 Q70 90 20 160Z" fill="#6cc57a" stroke="#4b2d29" stroke-width="5"/><path d="M30 160 Q50 90 120 70 Q100 130 60 160Z" fill="#8fd98a" stroke="#4b2d29" stroke-width="5"/></svg>
-      </div>
-      <div class="sleep-veil"></div>
-      <div class="conn" id="conn">Mất kết nối… đang thử lại</div>
-    </div>
+    <div class="scene" id="scene" data-phase="day"></div>
 
     <div class="status-strip">
       <span class="chip" id="partnerChip">…</span>
@@ -146,22 +72,38 @@
       <span class="chip" id="ageChip">🎂</span>
     </div>
 
-    <div class="panel card" id="mineCard"></div>
-    <div class="panel card" id="otherCard"></div>
+    <nav class="toolbar">
+      <button id="tbShop"><em>🛍️</em>Cửa hàng</button>
+      <button id="tbWear"><em>👕</em>Tủ đồ</button>
+      <button id="tbMission"><em>📋</em>Nhiệm vụ<i class="dotn" id="dotMission" hidden></i></button>
+      <button id="tbGame"><em>🎮</em>Mini game</button>
+      <button id="tbHome"><em>🏠</em>Chỉnh nhà</button>
+    </nav>
 
-    <div class="tabs"><button class="on" data-tab="log">📜 Nhật ký</button><button data-tab="chat">💬 Trò chuyện <i id="unread" hidden></i></button></div>
-    <div class="card feed" id="tabLog"></div>
-    <div class="card feed" id="tabChat" hidden>
-      <div id="chatList"></div>
-      <form id="chatForm" class="row"><input id="chatIn" maxlength="200" placeholder="Nhắn cho bạn đồng hành…" autocomplete="off"><button class="btn alt">Gửi</button></form>
+    <div class="tabs" id="tabs">
+      <button class="on" data-tab="care">🐾 Chăm bé</button>
+      <button data-tab="mate">👀 Bạn ấy</button>
+      <button data-tab="log">📜 Nhật ký</button>
+      <button data-tab="chat">💬 Chat<i id="unread" hidden></i></button>
     </div>
-    <p class="foot">Mỗi người chỉ thấy số liệu của <b>vai mình</b>. Nhìn bé và trò chuyện để biết bạn kia cần làm gì nhé.
-      </p>
+    <div class="pager" id="pager">
+      <div class="pp" data-p="care"><div class="panel card" id="mineCard"></div></div>
+      <div class="pp" data-p="mate"><div class="panel card" id="otherCard"></div></div>
+      <div class="pp" data-p="log"><div class="card feed" id="tabLog"></div></div>
+      <div class="pp" data-p="chat"><div class="card feed" id="tabChat"><div id="chatList"></div><form id="chatForm" class="row"><input id="chatIn" maxlength="200" placeholder="Nhắn cho bạn đồng hành…" autocomplete="off"><button class="btn alt">Gửi</button></form></div></div>
+    </div>
   </section>
 </main>
 <div id="toasts"></div>
+<script src="catalog.js"></script>
+<script src="core.js"></script>
 <script src="pets.js"></script>
+<script src="decor.js"></script>
+<script src="stage.js"></script>
+<script src="shop.js"></script>
+<script src="games.js"></script>
 <script src="app.js"></script>
-<script src="intro.js"></script>
+<script src="scenes.js"></script>
+<script src="book.js"></script>
 </body>
 </html>

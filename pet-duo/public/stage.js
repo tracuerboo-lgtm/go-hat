@@ -1,0 +1,198 @@
+/* Stage: điều khiển bé trong căn nhà — đi lại, ăn, uống, đớp bánh, chải lông, tắm, chơi, ngủ, làm nũng… */
+(function (root) {
+  'use strict';
+  const H = root.HOME;
+  const POS = { food: 16, water: 34, bed: 81, center: 50, toy: 65, outR: 135, outL: -35 };
+  let R = null, el = null, cur = 50, running = false, q = [], sleeping = false, idleT = null, mood = 'normal', equip = {}, stopped = false;
+  const ext = new Set(); let exOverride = '';
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const anim = (e, k, o) => { try { return e.animate(k, Object.assign({ fill: 'forwards', easing: 'ease-in-out' }, o)).finished.catch(() => {}); } catch (err) { return wait((o && o.duration) || 0); } };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const svgEl = () => R && R.petBox.querySelector('svg.pet');
+
+  /* ----- lớp CSS bổ sung trên <svg> của bé (app.js đọc lại mỗi lần vẽ) ----- */
+  function setExt(c, on) { on ? ext.add(c) : ext.delete(c); const s = svgEl(); if (s) s.classList.toggle(c, !!on); }
+  function setEx(e) { exOverride = e || ''; Stage.onChange && Stage.onChange(); }
+
+  /* ----- hình học ----- */
+  const sceneRect = () => el.getBoundingClientRect();
+  function rel(node) { const a = node.getBoundingClientRect(), s = sceneRect(); return { left: a.left - s.left, top: a.top - s.top, width: a.width, height: a.height, cx: a.left - s.left + a.width / 2, cy: a.top - s.top + a.height / 2, bottom: a.bottom - s.top }; }
+  const petRect = () => rel(R.petBox);
+  const mouth = () => { const p = petRect(); return { x: p.left + p.width * .535, y: p.top + p.height * .5 }; };
+  function fxAdd(inner, w, x, y, cls) { const d = document.createElement('div'); d.className = 'fxe ' + (cls || ''); d.style.cssText = `width:${w}px;left:${x}px;top:${y}px`; d.innerHTML = inner; R.fx.appendChild(d); return d; }
+  const holder = (itemSvg) => `<div class="hnd">${H.FX.hand()}</div>${itemSvg ? `<div class="itm">${itemSvg}</div>` : ''}`;
+  function crumbs(x, y, n, col) { for (let i = 0; i < n; i++) { const d = fxAdd(H.FX.crumb(), 7, x, y); anim(d, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${rnd(-26, 26)}px, ${rnd(8, 26)}px)`, opacity: 0 }], { duration: 520 }).then(() => d.remove()); } }
+  function emoji(list, x, y, n) { for (let i = 0; i < (n || 3); i++) { const d = document.createElement('span'); d.className = 'ptc'; d.textContent = list[i % list.length]; d.style.cssText = `left:${x + rnd(-30, 30)}px;top:${y}px;--dx:${rnd(-40, 40)}px;--rot:${rnd(-30, 30)}deg;animation-delay:${i * .12}s`; d.style.position = 'absolute'; R.fx.appendChild(d); setTimeout(() => d.remove(), 2300); } }
+
+  /* ----- di chuyển ----- */
+  async function walkTo(x, o) {
+    o = o || {}; const dist = Math.abs(x - cur); if (dist < 1.2 || stopped) { cur = x; R.petBox.style.left = x + '%'; return; }
+    const dir = x > cur ? 1 : -1, dur = dist / (o.run ? 38 : 17) * 1000;
+    R.petBox.style.setProperty('--lean', (dir * 5) + 'deg'); setExt('walking', true); if (o.run) setExt('running', true);
+    await anim(R.petBox, [{ left: cur + '%' }, { left: x + '%' }], { duration: dur, easing: 'linear' });
+    R.petBox.style.left = x + '%'; cur = x; setExt('walking', false); setExt('running', false); R.petBox.style.setProperty('--lean', '0deg');
+  }
+  async function jump(h, ms) { await anim(R.petBox, [{ transform: 'translateX(-50%) translateY(0) scale(1.04,.92)' }, { transform: `translateX(-50%) translateY(${-h}px) scale(.96,1.06)`, offset: .5 }, { transform: 'translateX(-50%) translateY(0) scale(1.05,.9)' }], { duration: ms || 600, easing: 'ease-out' }); R.petBox.style.transform = 'translateX(-50%)'; }
+  const bowlEl = (k) => el.querySelector(k === 'food' ? '.bowl-food' : '.bowl-water');
+  const setBowl = (k, full) => bowlEl(k).classList.toggle('full', !!full);
+  async function emptyBowl(k, ms) { const f = bowlEl(k).querySelector(k === 'food' ? '.food' : '.water'); if (f) await anim(f, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.05)' }], { duration: ms }); setBowl(k, false); if (f) f.getAnimations().forEach(a => a.cancel()); }
+
+  /* ----- đổ đồ ăn / nước vào bát ----- */
+  async function pour(kind) {
+    const b = rel(bowlEl(kind)), w = sceneRect().width * .16, x = b.cx - w * .55;
+    const it = kind === 'food' ? H.FX.bag() : H.FX.jug();
+    const f = fxAdd(holder(it), w, x, b.top - w * 1.9, 'arm');
+    await anim(f, [{ transform: 'translateY(-260px)' }, { transform: 'translateY(0)' }], { duration: 480 });
+    const itm = f.querySelector('.itm');
+    await anim(itm, [{ transform: 'translateX(-50%) rotate(0)' }, { transform: 'translateX(-50%) rotate(-70deg)' }], { duration: 320 });
+    const col = kind === 'food' ? '#8a5a2c' : '#8fd6f5';
+    for (let i = 0; i < 7; i++) { const d = fxAdd(`<svg class="dc" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.2" fill="${col}" stroke="#4a2c2a" stroke-width="1.2"/></svg>`, 9, b.cx - 4 + rnd(-6, 6), b.top - w * .55); anim(d, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${w * .5}px)`, opacity: .9 }], { duration: 330, delay: i * 70 }).then(() => d.remove()); }
+    await wait(300); setBowl(kind, true); await wait(300);
+    await anim(itm, [{ transform: 'translateX(-50%) rotate(-70deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 260 });
+    await anim(f, [{ transform: 'translateY(0)' }, { transform: 'translateY(-260px)' }], { duration: 420 });
+    f.remove();
+  }
+
+  /* ----- các màn diễn ----- */
+  async function sEat(v) {
+    const pate = v === 'feed_pate';
+    await Promise.all([pour('food'), walkTo(POS.food)]);
+    setExt('act-eat', true); setEx('eat'); await emptyBowl('food', pate ? 3200 : 2600);
+    setExt('act-eat', false); setEx(''); const p = petRect(); emoji(['💗'], p.cx, p.top, 2); await wait(300); await walkTo(POS.center);
+  }
+  async function sDrink(v) {
+    await Promise.all([pour('water'), walkTo(POS.water)]);
+    setExt('act-drink', true); setEx('eat'); await emptyBowl('water', 2400);
+    setExt('act-drink', false); setEx(''); const p = petRect(); emoji(['💧'], p.cx, p.top, 2); await wait(300); await walkTo(POS.center);
+  }
+  async function sTreat(v) {
+    await walkTo(POS.center);
+    const W = sceneRect().width, w = W * .15, p = petRect(), m = mouth();
+    const hand = fxAdd(holder(v === 'treat_bone' ? H.toySvg('toy_bone') : H.FX.cookie()), w, W * .8, -w * 2.2, 'arm');
+    await anim(hand, [{ transform: 'translateY(0)' }, { transform: `translateY(${w * 1.6}px)` }], { duration: 420 });
+    const hx = W * .8 + w * .5, hy = w * 1.6 + w * .6, jumpH = p.height * .62, tx = m.x, ty = m.y - jumpH;
+    await anim(hand, [{ transform: `translateY(${w * 1.6}px) rotate(0)` }, { transform: `translateY(${w * 1.6}px) rotate(-22deg)` }], { duration: 160 });
+    hand.querySelector('.itm') && (hand.querySelector('.itm').style.visibility = 'hidden');
+    const ck = fxAdd(v === 'treat_bone' ? H.toySvg('toy_bone') : H.FX.cookie(), w * .42, hx, hy, 'cookie');
+    const N = 10, kf = []; for (let i = 0; i <= N; i++) { const t = i / N; kf.push({ transform: `translate(${(tx - hx) * t}px, ${(ty - hy) * t - 4 * w * .9 * t * (1 - t)}px) rotate(${t * 540}deg)` }); }
+    const flight = anim(ck, kf, { duration: 650, easing: 'linear' });
+    anim(hand, [{ transform: `translateY(${w * 1.6}px) rotate(-22deg)` }, { transform: `translateY(-${w * 3}px) rotate(0)` }], { duration: 600, delay: 150 }).then(() => hand.remove());
+    await wait(330); setEx('happy'); const jp = jump(jumpH, 640); await flight; ck.getAnimations().forEach(a => a.cancel());
+    // đớp được rồi: bánh dính ở miệng, rơi theo bé xuống đất
+    ck.style.left = tx + 'px'; ck.style.top = ty + 'px'; await anim(ck, [{ transform: 'translateY(0)' }, { transform: `translateY(${jumpH}px)` }], { duration: 300, easing: 'ease-in' }); await jp;
+    const fl = petRect(); const fx0 = fl.cx + fl.width * .16, fy0 = fl.bottom - w * .55;
+    await anim(ck, [{ transform: `translate(0,${jumpH}px)` }, { transform: `translate(${fx0 - tx}px, ${fy0 - ty - 28}px) rotate(180deg)` }, { transform: `translate(${fx0 - tx}px, ${fy0 - ty}px) rotate(200deg)` }], { duration: 380 });
+    setEx('eat'); setExt('act-eat', true);
+    for (let b = 1; b <= 4; b++) { await anim(ck, [{ transform: `translate(${fx0 - tx}px, ${fy0 - ty}px) rotate(200deg) scale(${1 - (b - 1) * .25})` }, { transform: `translate(${fx0 - tx}px, ${fy0 - ty}px) rotate(200deg) scale(${1 - b * .25})` }], { duration: 520 }); crumbs(fx0, fy0, 3); }
+    ck.remove(); setExt('act-eat', false); setEx('love'); emoji(['💗', '🍪'], fl.cx, fl.top, 3); await wait(900); setEx('');
+  }
+  async function sBrush() {
+    await walkTo(POS.center);
+    const W = sceneRect().width, w = W * .18, p = petRect();
+    const hand = fxAdd(holder(H.FX.comb()), w, p.cx - w * .2, p.top - w * 2.2, 'arm');
+    setEx('love'); setExt('act-pet', true);
+    await anim(hand, [{ transform: 'translateY(-200px)' }, { transform: 'translateY(0)' }], { duration: 420 });
+    for (let i = 0; i < 4; i++) { await anim(hand, [{ transform: 'translate(0,0) rotate(-6deg)' }, { transform: `translate(${-w * .25 + i * w * .16}px, ${p.height * .55}px) rotate(8deg)` }], { duration: 520 }); emoji(['✨'], p.cx + (i - 1.5) * 18, p.top + p.height * .4, 1); const d = fxAdd(`<svg class="dc" viewBox="0 0 30 12"><path d="M2 6 q12 -8 26 0" stroke="#fff6e0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`, 26, p.cx + rnd(-40, 40), p.top + p.height * .5); anim(d, [{ opacity: 1, transform: 'translate(0,0)' }, { opacity: 0, transform: `translate(${rnd(-30, 30)}px, 30px) rotate(${rnd(-40, 40)}deg)` }], { duration: 700 }).then(() => d.remove()); await anim(hand, [{ transform: `translate(${-w * .25 + i * w * .16}px, ${p.height * .55}px)` }, { transform: 'translate(0,0)' }], { duration: 260 }); }
+    await anim(hand, [{ transform: 'translateY(0)' }, { transform: 'translateY(-260px)' }], { duration: 420 }); hand.remove(); setExt('act-pet', false); await wait(500); setEx('');
+  }
+  async function sBath() {
+    await walkTo(POS.center);
+    const W = sceneRect().width, w = W * .2, p = petRect();
+    const sh = fxAdd(H.FX.shower(), w, p.cx - w * .5, p.top - w * .9, 'shw');
+    await anim(sh, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: 420 });
+    setEx('sad'); const foams = [];
+    for (let i = 0; i < 22; i++) { const d = fxAdd(H.FX.foam(), rnd(14, 28), p.left + p.width * rnd(.22, .78), p.top + p.height * rnd(.12, .85)); d.style.opacity = 0; foams.push(d); anim(d, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, delay: i * 90 }); }
+    for (let i = 0; i < 26; i++) { const d = fxAdd(`<svg class="dc" viewBox="0 0 8 14"><ellipse cx="4" cy="7" rx="2.6" ry="5.6" fill="#8fd6f5" stroke="#4aa3c8" stroke-width="1"/></svg>`, 7, p.cx + rnd(-w * .4, w * .4), p.top - 4); anim(d, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${p.height * 1.0}px)`, opacity: .2 }], { duration: 520, delay: i * 80 }).then(() => d.remove()); }
+    setExt('act-bath', true); await wait(2400); setExt('act-bath', false);
+    await anim(sh, [{ transform: 'translateY(0)' }, { transform: 'translateY(-240px)' }], { duration: 380 }); sh.remove();
+    setExt('act-shake', true); setEx('happy');
+    foams.forEach((d, i) => anim(d, [{ transform: 'scale(1)', opacity: 1 }, { transform: `translate(${(d.offsetLeft - p.cx) * .9}px, ${rnd(-30, 40)}px) scale(1.5)`, opacity: 0 }], { duration: 700, delay: i * 25 }).then(() => d.remove()));
+    for (let i = 0; i < 14; i++) { const d = fxAdd(`<svg class="dc" viewBox="0 0 8 14"><ellipse cx="4" cy="7" rx="2.6" ry="5.6" fill="#8fd6f5" stroke="#4aa3c8" stroke-width="1"/></svg>`, 7, p.cx, p.cy); const a = i / 14 * Math.PI * 2; anim(d, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * p.width * .8}px, ${Math.sin(a) * p.height * .7}px)`, opacity: 0 }], { duration: 700 }).then(() => d.remove()); }
+    await wait(1000); setExt('act-shake', false); emoji(['✨'], p.cx, p.top, 3); await wait(400); setEx('');
+  }
+  async function sPlay() {
+    const toy = equip.toy || 'toy_ball', W = sceneRect().width, w = W * .09;
+    await walkTo(POS.center);
+    if (toy === 'toy_wand') {
+      const p = petRect(), hand = fxAdd(holder(H.toySvg('toy_wand')), W * .2, p.cx - W * .02, p.top - W * .38, 'arm'); setEx('happy');
+      await anim(hand, [{ transform: 'translateY(-240px)' }, { transform: 'translateY(0)' }], { duration: 420 });
+      for (let i = 0; i < 4; i++) { anim(hand, [{ transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }, { transform: 'rotate(-14deg)' }], { duration: 640, transformOrigin: '50% 0' }); await jump(petRect().height * .45, 640); }
+      await anim(hand, [{ transform: 'translateY(0)' }, { transform: 'translateY(-260px)' }], { duration: 400 }); hand.remove(); setEx(''); return;
+    }
+    const hand = fxAdd(holder(H.toySvg(toy)), W * .15, W * .8, -W * .32, 'arm');
+    await anim(hand, [{ transform: 'translateY(0)' }, { transform: `translateY(${W * .3}px)` }], { duration: 420 });
+    hand.querySelector('.itm') && (hand.querySelector('.itm').style.visibility = 'hidden');
+    anim(hand, [{ transform: `translateY(${W * .3}px)` }, { transform: `translateY(-${W * .4}px)` }], { duration: 500, delay: 160 }).then(() => hand.remove());
+    setEx('happy'); const floorY = petRect().bottom - w * .9;
+    for (let round = 0; round < 2; round++) {
+      const from = round ? POS.toy - 24 : 88, to = round ? 28 : POS.toy - 24;
+      const t = fxAdd(H.toySvg(toy), w, W * from / 100 - w / 2, W * .12, 'toyfly');
+      const dx = W * (to - from) / 100, N = 12, kf = [];
+      for (let i = 0; i <= N; i++) { const s = i / N, bounce = Math.abs(Math.sin(s * Math.PI * 2.5)) * (1 - s) * W * .18; kf.push({ transform: `translate(${dx * s}px, ${(floorY - W * .12 - w * .4) * Math.min(1, s * 2.2) - bounce}px) rotate(${s * 720}deg)` }); }
+      const fl = anim(t, kf, { duration: 1500, easing: 'linear' });
+      await wait(260); await walkTo(Math.max(10, Math.min(90, to)), { run: true }); await fl; await jump(petRect().height * .3, 420); t.remove();
+    }
+    emoji(['⭐', '💗'], petRect().cx, petRect().top, 3); setEx('');
+  }
+  async function sCuddle() {
+    await walkTo(POS.center);
+    const W = sceneRect().width, w = W * .16, p = petRect();
+    const hand = fxAdd(holder(), w, p.cx - w * .5, p.top - w * 1.5, 'arm'); setEx('love'); setExt('act-pet', true);
+    await anim(hand, [{ transform: 'translateY(-260px)' }, { transform: `translateY(${w * .15}px)` }], { duration: 420 });
+    for (let i = 0; i < 4; i++) { await anim(hand, [{ transform: `translateX(${i % 2 ? w * .3 : -w * .3}px) translateY(${w * .15}px)` }, { transform: `translateX(${i % 2 ? -w * .3 : w * .3}px) translateY(${w * .22}px)` }], { duration: 430 }); emoji(['💗'], p.cx + rnd(-20, 20), p.top + 10, 1); }
+    await anim(hand, [{ transform: `translateY(${w * .2}px)` }, { transform: 'translateY(-260px)' }], { duration: 420 }); hand.remove(); setExt('act-pet', false); setEx('');
+  }
+  async function sWalk() {
+    const p = petRect(); emoji(['🌳'], p.cx, p.top, 1); setEx('happy');
+    const leash = fxAdd(H.FX.leash(), p.width * .5, p.cx + p.width * .2, p.top + p.height * .5); anim(leash, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    await walkTo(POS.outR, { run: true }); leash.remove();
+    await wait(1400); emoji(['🍃', '☀️'], sceneRect().width * .8, sceneRect().height * .5, 3);
+    R.petBox.style.left = POS.outL + '%'; cur = POS.outL; await wait(100); await walkTo(POS.center, { run: true });
+    const q2 = petRect(); emoji(['🍃', '✨'], q2.cx, q2.top, 3); await wait(400); setEx('');
+  }
+  async function sSleep() {
+    await walkTo(POS.bed); setExt('curled', true); await wait(600);
+  }
+  async function sWake() {
+    setExt('curled', false); setEx('happy'); await anim(R.petBox, [{ transform: 'translateX(-50%) scale(1,1)' }, { transform: 'translateX(-50%) scale(.94,1.14)', offset: .5 }, { transform: 'translateX(-50%) scale(1,1)' }], { duration: 900 }); R.petBox.style.transform = 'translateX(-50%)'; setEx('');
+    await walkTo(POS.center);
+  }
+  const SCENES = { feed: sEat, water: sDrink, treat: sTreat, brush: sBrush, bath: sBath, play: sPlay, cuddle: sCuddle, walk: sWalk, sleep: sSleep, wake: sWake };
+
+  /* ----- hành vi khi rảnh ----- */
+  const IDLE = [
+    { w: 5, f: async () => { await walkTo(rnd(26, 74)); } },
+    { w: 3, f: async () => { await walkTo(rnd(26, 74)); await walkTo(rnd(26, 74)); } },
+    { w: 3, f: async () => { setExt('look' + (Math.random() < .5 ? 'l' : 'r'), true); await wait(1800); setExt('lookl', false); setExt('lookr', false); } },
+    { w: 3, f: async () => { setExt('begging', true); const p = petRect(); R.bubble.dataset.say = 'Chơi với bé đi~'; emoji(['💗'], p.cx, p.top, 2); await wait(2600); setExt('begging', false); } },
+    { w: 2, f: async () => { const t = Math.random() < .5 ? POS.food : POS.water; await walkTo(t + 6); setExt('lookl', true); await wait(1400); setExt('lookl', false); await walkTo(rnd(30, 70)); } },
+    { w: 2, f: async () => { await walkTo(POS.toy); await jump(petRect().height * .25, 480); await jump(petRect().height * .25, 480); } },
+    { w: 2, f: async () => { setExt('stretch', true); await wait(1600); setExt('stretch', false); } },
+    { w: 1, f: async () => { setExt('act-shake', true); await wait(700); setExt('act-shake', false); } },
+    { w: 2, f: async () => { await jump(petRect().height * .35, 520); } },
+  ];
+  function pickIdle() { const m = mood; const list = IDLE.filter((x, i) => !(m === 'sad' && (i === 5 || i === 8)) && !(m === 'sick' && i !== 2)); const tot = list.reduce((a, b) => a + b.w, 0); let r = Math.random() * tot; for (const x of list) { if ((r -= x.w) <= 0) return x; } return list[0]; }
+  function scheduleIdle() { clearTimeout(idleT); if (stopped) return; idleT = setTimeout(async () => { if (!running && !q.length && !sleeping && R) { running = true; try { await pickIdle().f(); } catch (e) { /* bỏ qua */ } running = false; } scheduleIdle(); }, rnd(2800, 6500)); }
+
+  /* ----- hàng đợi ----- */
+  async function pump() {
+    if (running) return; running = true;
+    while (q.length && !stopped) { const [name, v] = q.shift(); const f = SCENES[name]; if (f) { try { await f(v); } catch (e) { console.error(e); } } }
+    running = false; setExt('walking', false); setEx('');
+  }
+
+  const Stage = {
+    onChange: null, POS,
+    mount(refs, scene, eq, state) { stop(); R = refs; el = scene; equip = eq || {}; stopped = false; cur = 50; q = []; running = false; ext.clear(); exOverride = ''; sleeping = !!(state && state.sleeping); if (sleeping) { cur = POS.bed; R.petBox.style.left = POS.bed + '%'; ext.add('curled'); } scheduleIdle(); },
+    setEquip(eq) { equip = eq || {}; },
+    play(name, variant) { if (!R) return; if (q.length > 5) q.shift(); q.push([name === 'sleep' ? 'sleep' : name, variant]); pump(); },
+    // đồng bộ trạng thái ngủ/thức (kể cả khi vào lại phòng)
+    syncSleep(s) { if (!R) return; if (s === sleeping) return; sleeping = s; if (!q.length && !running) { if (s) { q.push(['sleep']); } else { q.push(['wake']); } pump(); } },
+    setMood(m) { mood = m; },
+    extras() { return [...ext]; }, ex() { return exOverride; },
+    bubbleSay() { const t = R && R.bubble.dataset.say; if (t) { R.bubble.dataset.say = ''; } return t; },
+    stop,
+  };
+  function stop() { stopped = true; clearTimeout(idleT); q = []; }
+  root.Stage = Stage;
+})(typeof window !== 'undefined' ? window : globalThis);

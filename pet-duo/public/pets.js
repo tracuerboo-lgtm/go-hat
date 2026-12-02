@@ -318,7 +318,7 @@
     ['solid', 'Trơn một màu'], ['tabby', 'Vằn (tabby)'], ['spots', 'Đốm tròn'], ['rosette', 'Hoa mai'],
     ['patches', 'Mảng loang'], ['points', 'Đầu mút sẫm (point)'], ['bicolor', 'Hai màu (có mảng trắng)'], ['saddle', 'Yên ngựa'],
   ];
-  const ACCESSORIES = [['none', 'Không'], ['collar', 'Vòng cổ + chuông'], ['bow', 'Nơ cổ'], ['bandana', 'Khăn bandana'], ['glasses', 'Kính tròn'], ['cap', 'Mũ lưỡi trai'], ['propeller', 'Mũ chong chóng'], ['sleepcap', 'Mũ ngủ'], ['crown', 'Vương miện'], ['flower', 'Hoa cài tai'], ['hat', 'Mũ Noel']];
+  const ACCESSORIES = [['none', 'Không']];
 
   function defaultConfig(breedId, coatIdx) {
     const b = BREED_BY_ID[breedId] || BREEDS[0];
@@ -326,7 +326,7 @@
     return {
       form: b.form, breed: b.id, coat: c.id,
       base: c.base, accent: c.accent, accent2: c.accent2 || mix(c.accent, c.base, .35), light: c.light,
-      pattern: c.pattern, eye: c.eye, accessory: 'collar', accColor: '#e0524d',
+      pattern: c.pattern, eye: c.eye, wear: { neck: { id: 'collar', c: '#e0524d' } },
     };
   }
 
@@ -334,23 +334,33 @@
      BỘ VẼ — phong cách nhân vật "mập tròn như hạt đậu":
      viền nâu đậm đều nét • màu phẳng • tô bóng 1 tông • mắt chấm nhỏ • tay chân ngắn cũn
      ============================================================ */
-  const OL = '#4b2d29';
+  const OL = '#4a2c2a';
   let _uid = 0;
 
-  // tai (toạ độ bên trái; bên phải được lật gương)
+  /* thân + đầu liền một khối hình quả trứng mập (giống nhân vật mẫu); k = độ bè ngang */
+  function headPath(hs) {
+    const hx = 128 * hs[0], ht = 200 - 92 * hs[1], hb = 200 + 92 * hs[1];
+    return `M${f1(200 - hx)} 214 C${f1(200 - hx)} ${f1(ht + 32)} ${f1(200 - hx * .56)} ${f1(ht)} 200 ${f1(ht)} C${f1(200 + hx * .56)} ${f1(ht)} ${f1(200 + hx)} ${f1(ht + 32)} ${f1(200 + hx)} 214 C${f1(200 + hx)} ${f1(hb - 22)} ${f1(200 + hx * .55)} ${f1(hb)} 200 ${f1(hb)} C${f1(200 - hx * .55)} ${f1(hb)} ${f1(200 - hx)} ${f1(hb - 22)} ${f1(200 - hx)} 214Z`;
+  }
+  function bodyPath(k) {
+    const X = (x) => f1(200 - (200 - x) * k);
+    return `M${X(104)} 270 C${X(84)} 310 ${X(90)} 388 200 392 C${X(310)} 388 ${X(316)} 310 ${X(296)} 270 C${X(270)} 256 ${X(130)} 256 ${X(104)} 270Z`;
+  }
+
+  // tai (toạ độ bên trái; bên phải lật gương). back = vẽ sau thân; front = vẽ trước thân
   function earSpec(type) {
     switch (type) {
-      case 'cat': return { back: ['M102 172 Q88 112 116 94 Q152 100 178 128Z', 'M114 152 Q106 120 120 108 Q144 112 160 130Z'] };
-      case 'tuft': return { back: ['M100 172 Q82 100 108 66 Q150 84 180 126Z', 'M112 150 Q102 108 114 86 Q142 100 160 128Z'], tuft: 'M108 66 L100 46 M112 70 L116 44 M118 76 L128 54' };
-      case 'big': return { back: ['M98 178 Q70 108 92 56 Q146 70 182 126Z', 'M108 154 Q90 108 100 78 Q136 90 164 128Z'] };
-      case 'round': return { back: ['M102 170 Q84 124 112 104 Q150 104 176 128Z', 'M114 152 Q102 126 118 114 Q144 114 160 132Z'] };
-      case 'fold': return { front: ['M100 150 Q122 108 190 118 Q192 138 172 146 Q136 142 118 176Z', ''] };
-      case 'prick': return { back: ['M106 168 Q92 108 122 82 Q158 92 180 124Z', 'M118 150 Q108 112 126 98 Q148 106 164 128Z'] };
-      case 'corgi': return { back: ['M100 170 Q80 104 114 64 Q160 76 184 124Z', 'M112 150 Q98 108 118 82 Q148 92 168 126Z'] };
-      case 'semi': return { back: ['M104 164 Q90 112 118 92 Q146 88 176 122 Q136 108 130 146Z', ''] };
-      case 'bat': return { back: ['M104 170 Q82 112 112 84 Q150 76 180 126Z', 'M114 152 Q100 114 118 98 Q146 94 164 128Z'] };
-      case 'floppy': return { front: ['M120 118 C82 120 70 200 84 246 C96 270 128 258 132 228 C138 192 140 136 120 118Z', ''] };
-      case 'rose': return { front: ['M116 124 Q88 120 84 152 Q90 190 124 180 Q138 162 138 142Z', 'M118 140 Q102 140 100 156 Q106 172 124 166Z'] };
+      case 'cat': return { back: ['M90 152 Q78 100 108 82 Q148 90 176 112Z', 'M102 138 Q96 108 112 98 Q134 104 152 118Z'] };
+      case 'tuft': return { back: ['M88 154 Q70 96 100 62 Q148 78 178 112Z', 'M100 138 Q90 100 106 80 Q134 94 154 118Z'], tuft: 'M100 62 L92 42 M104 66 L106 40 M110 70 L120 48' };
+      case 'big': return { back: ['M84 160 Q56 94 82 44 Q140 62 182 112Z', 'M96 142 Q76 96 90 64 Q124 80 160 116Z'] };
+      case 'round': return { back: ['M92 150 Q74 110 100 92 Q146 94 176 114Z', 'M104 136 Q92 112 108 104 Q136 106 156 118Z'] };
+      case 'fold': return { front: ['M88 140 Q114 96 184 108 Q188 130 166 138 Q128 134 106 168Z', ''] };
+      case 'prick': return { back: ['M92 150 Q80 98 112 74 Q152 82 178 112Z', 'M104 136 Q96 104 116 90 Q140 98 158 118Z'] };
+      case 'corgi': return { back: ['M86 152 Q62 92 100 56 Q152 70 182 112Z', 'M98 136 Q82 96 106 74 Q138 86 164 116Z'] };
+      case 'semi': return { back: ['M90 150 Q76 104 106 86 Q134 82 170 110 Q128 100 120 138Z', ''] };
+      case 'bat': return { back: ['M92 152 Q68 100 100 72 Q146 66 180 114Z', 'M104 138 Q86 102 106 86 Q136 84 160 116Z'] };
+      case 'floppy': return { front: ['M110 118 C70 122 54 206 66 252 C78 278 112 266 118 236 C124 196 128 140 110 118Z', ''] };
+      case 'rose': return { front: ['M104 124 Q74 118 68 152 Q76 190 112 180 Q128 162 130 142Z', 'M106 138 Q88 138 86 156 Q92 170 112 164Z'] };
       case 'poodle': return { front: ['__poodle__', ''] };
       default: return { back: ['', ''] };
     }
@@ -358,79 +368,120 @@
   // đuôi (vẽ bên phải rồi lật sang trái cho giống mẫu)
   function tailSpec(b) {
     switch (b.tail) {
-      case 'long': return { d: 'M284 362 C338 374 364 330 346 292', w: 24 };
-      case 'plume': return { d: 'M284 366 C348 382 372 326 346 282', w: 38 };
-      case 'rat': return { d: 'M286 372 C338 392 370 350 354 312', w: 10 };
-      case 'short': return { d: 'M286 366 C312 372 326 358 320 340', w: 28 };
-      case 'curl': return { d: 'M284 356 C336 356 348 306 314 292 C292 286 286 304 300 308', w: 26 };
-      case 'curlFluffy': return { d: 'M284 360 C346 360 364 304 322 280 C294 266 280 298 302 308', w: 42 };
+      case 'long': return { d: 'M284 362 C336 376 362 332 346 292', w: 15 };
+      case 'plume': return { d: 'M284 366 C346 384 372 328 346 282', w: 30 };
+      case 'rat': return { d: 'M286 372 C336 392 368 350 354 312', w: 9 };
+      case 'short': return { d: 'M286 366 C312 372 326 358 320 340', w: 22 };
+      case 'curl': return { d: 'M284 358 C334 358 346 308 314 294 C292 288 286 306 300 310', w: 18 };
+      case 'curlFluffy': return { d: 'M284 360 C346 360 364 304 322 280 C294 266 280 298 302 308', w: 34 };
       case 'stub': return { d: 'M292 374 L306 372', w: 22 };
       case 'pom': return { d: 'M288 368 C306 364 314 354 316 342', w: 12, pom: [316, 330, 20] };
-      case 'whip': return { d: 'M286 366 C328 372 352 346 352 308', w: 14 };
-      case 'otter': return { d: 'M286 372 C322 384 348 372 356 352', w: 26 };
-      case 'saber': return { d: 'M286 366 C336 372 358 328 352 290', w: 22 };
+      case 'whip': return { d: 'M286 366 C328 372 352 346 352 308', w: 12 };
+      case 'otter': return { d: 'M286 372 C322 384 348 372 356 352', w: 20 };
+      case 'saber': return { d: 'M286 366 C336 372 358 328 352 290', w: 17 };
       default: return { d: 'M286 366 C312 372 326 358 320 340', w: 24 };
     }
   }
 
-  const BODY_D = 'M112 284 C82 326 90 394 200 400 C310 394 318 326 288 284 C262 266 138 266 112 284Z';
-  function patternBody(c, b, rnd) {
+  /* hoa văn (cắt theo khối thân+đầu): bbox x 60..340, y 100..390 */
+  function patternAll(c, b, rnd, eyeY, gap) {
     const A = c.accent, A2 = c.accent2, L = c.light; let s = '';
+    const m = c.marks || b.marks || [];
     switch (c.pattern) {
       case 'tabby':
-        s += `<path d="M104 322 Q128 322 140 340M102 348 Q128 348 142 362M108 374 Q130 374 146 384M296 322 Q272 322 260 340M298 348 Q272 348 258 362M292 374 Q270 374 254 384" stroke="${A}" stroke-width="8" fill="none" stroke-linecap="round"/>`; break;
-      case 'spots': for (let i = 0; i < 16; i++) { const x = 108 + rnd() * 184, y = 282 + rnd() * 108, r = 4 + rnd() * 8; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${A}"/>`; } break;
-      case 'rosette': for (let i = 0; i < 9; i++) { const x = 112 + rnd() * 176, y = 288 + rnd() * 100, r = 9 + rnd() * 5; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r)}" ry="${f1(r * .8)}" fill="${A2}" stroke="${A}" stroke-width="5" transform="rotate(${f1(rnd() * 360)} ${f1(x)} ${f1(y)})"/>`; } break;
-      case 'patches': { const cols = [A, A2 || A, A]; for (let i = 0; i < 3; i++) { const x = 118 + rnd() * 164, y = 292 + rnd() * 84, rx = 26 + rnd() * 24, ry = 20 + rnd() * 20; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${cols[i % 3]}" transform="rotate(${f1(rnd() * 180)} ${f1(x)} ${f1(y)})"/>`; } break; }
-      case 'points': if (c.ragdoll) s += `<ellipse cx="112" cy="352" rx="24" ry="40" fill="${A}" opacity=".5"/><ellipse cx="288" cy="352" rx="24" ry="40" fill="${A}" opacity=".5"/>`; break;
-      case 'bicolor': { const m = c.marks || b.marks || []; if (m.includes('saddle')) s += `<path d="M104 300 Q200 266 296 300 L294 346 Q200 308 106 346Z" fill="${A}"/>`; s += `<path d="M146 276 Q200 292 254 276 Q270 340 262 400 H138 Q130 340 146 276Z" fill="${L}"/>`; break; }
-      case 'saddle': s += `<path d="M98 300 Q200 262 302 300 L300 352 Q200 312 100 352Z" fill="${A}"/>`; break;
-    }
-    return s;
-  }
-  function patternHead(c, b, rnd, eyeY, gap) {
-    const A = c.accent, A2 = c.accent2, L = c.light; let s = '';
-    switch (c.pattern) {
-      case 'tabby': case 'rosette':
-        s += `<path d="M200 112 V142 M182 114 L186 140 M218 114 L214 140 M94 204 L124 210 M96 224 L124 224 M306 204 L276 210 M304 224 L276 224" stroke="${A}" stroke-width="6.5" stroke-linecap="round" fill="none"/>`; break;
-      case 'spots': for (let i = 0; i < 7; i++) { const x = 114 + rnd() * 172, y = 118 + rnd() * 110, r = 4 + rnd() * 6; if (Math.abs(x - 200) < 34 && y > 196) continue; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${A}"/>`; } break;
-      case 'patches': s += `<ellipse cx="136" cy="150" rx="48" ry="42" fill="${A}" transform="rotate(-20 136 150)"/><ellipse cx="270" cy="214" rx="36" ry="36" fill="${A2 || A}"/>`; break;
-      case 'points': s += `<ellipse cx="200" cy="240" rx="${b.muzzle === 'flat' ? 66 : 58}" ry="${b.muzzle === 'flat' ? 48 : 44}" fill="${A}"/>`; break;
+        s += `<path d="M200 102 V140 M180 106 L184 138 M220 106 L216 138 M62 216 L98 224 M64 240 L98 244 M338 216 L302 224 M336 240 L302 244 M64 300 Q92 300 108 322 M66 330 Q94 330 112 350 M72 360 Q96 358 118 374 M336 300 Q308 300 292 322 M334 330 Q306 330 288 350 M328 360 Q304 358 282 374" stroke="${A}" stroke-width="8" stroke-linecap="round" fill="none"/>`; break;
+      case 'spots': for (let i = 0; i < 20; i++) { const x = 84 + rnd() * 232, y = 110 + rnd() * 270, r = 4 + rnd() * 8; if (Math.abs(x - 200) < 58 && y > 196 && y < 276) continue; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${A}"/>`; } break;
+      case 'rosette': { s += `<path d="M200 102 V138 M182 106 L186 136 M218 106 L214 136 M62 218 L98 226 M338 218 L302 226" stroke="${A}" stroke-width="7" stroke-linecap="round"/>`; for (let i = 0; i < 9; i++) { const x = 90 + rnd() * 220, y = 292 + rnd() * 84, r = 10 + rnd() * 5; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r)}" ry="${f1(r * .8)}" fill="${A2}" stroke="${A}" stroke-width="5" transform="rotate(${f1(rnd() * 360)} ${f1(x)} ${f1(y)})"/>`; } break; }
+      case 'patches': s += `<ellipse cx="128" cy="150" rx="64" ry="54" fill="${A}" transform="rotate(-20 128 150)"/><ellipse cx="292" cy="334" rx="48" ry="52" fill="${A2 || A}"/><ellipse cx="306" cy="232" rx="28" ry="28" fill="${A2 || A}"/><ellipse cx="104" cy="352" rx="32" ry="26" fill="${A}"/>`; break;
+      case 'points': if (c.ragdoll) s += `<ellipse cx="92" cy="330" rx="40" ry="54" fill="${A}" opacity=".5"/><ellipse cx="308" cy="330" rx="40" ry="54" fill="${A}" opacity=".5"/>`; else s += `<ellipse cx="200" cy="250" rx="${b.muzzle === 'flat' ? 70 : 62}" ry="${b.muzzle === 'flat' ? 50 : 44}" fill="${A}"/>`; break;
       case 'bicolor': {
-        const m = c.marks || b.marks || [];
-        if (m.includes('cheeks')) s += `<path d="M92 214 Q150 196 200 220 Q250 196 308 214 L308 264 Q250 292 200 292 Q150 292 92 264Z" fill="${L}"/>`;
-        if (m.includes('mask')) s += `<path d="M200 110 L174 178 Q200 200 226 178Z" fill="${L}"/><ellipse cx="${200 - gap}" cy="${eyeY}" rx="26" ry="22" fill="${L}"/><ellipse cx="${200 + gap}" cy="${eyeY}" rx="26" ry="22" fill="${L}"/>`;
-        if (m.includes('blaze')) s += `<path d="M200 110 L182 172 Q200 214 218 172Z" fill="${L}"/>`;
-        if (c.tan) s += `<ellipse cx="${200 - gap}" cy="${eyeY - 26}" rx="11" ry="7" fill="${c.tan}"/><ellipse cx="${200 + gap}" cy="${eyeY - 26}" rx="11" ry="7" fill="${c.tan}"/><path d="M92 214 Q150 196 200 220 Q250 196 308 214 L308 264 Q250 292 200 292 Q150 292 92 264Z" fill="${c.tan}" opacity=".95"/>`;
+        if (m.includes('saddle')) s += `<path d="M84 286 Q200 252 316 286 L318 338 Q200 304 82 338Z" fill="${A}"/>`;
+        if (m.includes('cheeks')) s += `<path d="M62 232 Q130 212 200 240 Q270 212 338 232 L346 300 Q270 306 200 306 Q130 306 54 300Z" fill="${L}"/>`;
+        if (m.includes('mask')) s += `<path d="M200 102 L170 184 Q200 206 230 184Z" fill="${L}"/><ellipse cx="${200 - gap}" cy="${eyeY}" rx="30" ry="26" fill="${L}"/><ellipse cx="${200 + gap}" cy="${eyeY}" rx="30" ry="26" fill="${L}"/>`;
+        if (m.includes('blaze')) s += `<path d="M200 102 L182 176 Q200 222 218 176Z" fill="${L}"/>`;
+        if (c.tan) s += `<ellipse cx="${200 - gap}" cy="${eyeY - 30}" rx="12" ry="7" fill="${c.tan}"/><ellipse cx="${200 + gap}" cy="${eyeY - 30}" rx="12" ry="7" fill="${c.tan}"/><path d="M62 232 Q130 212 200 240 Q270 212 338 232 L346 300 Q270 306 200 306 Q130 306 54 300Z" fill="${c.tan}" opacity=".95"/>`;
+        if (m.includes('chest') || true) s += `<path d="M96 262 Q200 236 304 262 Q330 330 302 396 H98 Q70 330 96 262Z" fill="${L}"/>`;
         break; }
-      case 'saddle': s += `<path d="M200 110 L178 170 Q200 196 222 170Z" fill="${A}"/><ellipse cx="200" cy="246" rx="44" ry="34" fill="${A}"/><path d="M96 168 Q130 120 200 114 Q270 120 304 168 Q260 142 200 146 Q140 142 96 168Z" fill="${A}" opacity=".9"/>`; break;
+      case 'saddle': s += `<path d="M82 282 Q200 246 318 282 L322 346 Q200 308 78 346Z" fill="${A}"/><path d="M200 108 L180 170 Q200 198 220 170Z" fill="${A}" opacity=".9"/><path d="M92 150 Q110 120 150 112 Q120 140 112 176Z M308 150 Q290 120 250 112 Q280 140 288 176Z" fill="${A}" opacity=".85"/>`; break;
     }
     return s;
   }
 
-  /* ---- phụ kiện ---- */
-  function accNeck(cfg) {
-    const col = cfg.accColor || '#e0524d', k = cfg.accessory, dk = OL;
-    if (k === 'collar') return `<g><path d="M130 292 Q200 322 270 292" stroke="${dk}" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M130 292 Q200 322 270 292" stroke="${col}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="200" cy="318" r="11" fill="#ffd24d" stroke="${dk}" stroke-width="4"/><path d="M195 316h10" stroke="${dk}" stroke-width="2.5" stroke-linecap="round"/></g>`;
-    if (k === 'bow') return `<g transform="translate(200 306)"><path d="M0 0 L-40 -20 Q-50 0 -40 20Z M0 0 L40 -20 Q50 0 40 20Z" fill="${col}" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle r="11" fill="${shade(col, -.12)}" stroke="${dk}" stroke-width="4.5"/></g>`;
-    if (k === 'bandana') return `<g><path d="M126 288 Q200 322 274 288 L200 362Z" fill="${col}" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="184" cy="316" r="4" fill="#fff"/><circle cx="216" cy="316" r="4" fill="#fff"/><circle cx="200" cy="338" r="4" fill="#fff"/></g>`;
+
+  /* nét lông: các vệt ngắn mọc theo hướng lông (đầu: toả ra từ mặt; thân: xuôi xuống) */
+  function furStrokes(rf, base, n, kind, len) {
+    const dark = shade(base, -.2), light = shade(base, .24); let d1 = '', d2 = '';
+    for (let i = 0; i < n; i++) {
+      let x, y, dx, dy;
+      if (kind === 'head') {
+        const a = rf() * Math.PI * 2, r = 46 + rf() * 78; x = 200 + Math.cos(a) * r * 1.05; y = 208 + Math.sin(a) * r * .8;
+        if (Math.abs(x - 200) < 66 && y > 186 && y < 272) continue;
+        dx = Math.cos(a) * len; dy = Math.sin(a) * len * .8;
+      } else {
+        x = 104 + rf() * 192; y = 274 + rf() * 112; dx = (x < 200 ? -1 : 1) * (2 + rf() * 4); dy = len * (.8 + rf() * .6);
+      }
+      const seg = `M${f1(x)} ${f1(y)} q${f1(dx * .25 + dy * .18)} ${f1(dy * .5 - dx * .18)} ${f1(dx)} ${f1(dy)} `;
+      if (i % 3 === 0) d2 += seg; else d1 += seg;
+    }
+    return `<path d="${d1}" stroke="${dark}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".62"/><path d="${d2}" stroke="${light}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>`;
+  }
+
+  /* ---- quần áo & phụ kiện: cfg.wear = {head, face, neck, body, back: {id, c}} ---- */
+  const wearId = (cfg, slot) => (cfg.wear && cfg.wear[slot] && cfg.wear[slot].id) || '';
+  const wearCol = (cfg, slot) => (cfg.wear && cfg.wear[slot] && cfg.wear[slot].c) || '#e0524d';
+
+  function accBack(cfg) {   // vẽ SAU đuôi, TRƯỚC thân
+    const k = wearId(cfg, 'back'), col = wearCol(cfg, 'back'), dk = OL;
+    if (k === 'cape') return `<path d="M130 286 Q64 340 70 400 L330 400 Q336 340 270 286Z" fill="url(#wg_back_%UID%)" stroke="${dk}" stroke-width="5" stroke-linejoin="round"/><path d="M100 360 Q200 380 300 360" stroke="${shade(col, -.25)}" stroke-width="4" fill="none" opacity=".6"/>`;
+    if (k === 'wings') return `<g fill="#fff" stroke="${dk}" stroke-width="5" stroke-linejoin="round"><path d="M112 300 Q50 270 42 322 Q40 364 112 352Z"/><path d="M288 300 Q350 270 358 322 Q360 364 288 352Z"/></g><path d="M64 310 Q80 322 98 322M62 334 Q80 344 100 340M336 310 Q320 322 302 322M338 334 Q320 344 300 340" stroke="#d6cfe0" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    if (k === 'backpack') return `<rect x="268" y="292" width="62" height="92" rx="18" fill="url(#wg_back_%UID%)" stroke="${dk}" stroke-width="5"/><rect x="274" y="332" width="28" height="26" rx="7" fill="${shade(col, -.2)}" stroke="${dk}" stroke-width="3.5"/>`;
     return '';
   }
-  function accHead(cfg, eyeX, eyeY) {
-    const col = cfg.accColor || '#e0524d', k = cfg.accessory, dk = OL;
-    if (k === 'crown') return `<g transform="translate(200 112)"><path d="M-36 8 L-40 -26 L-20 -8 L0 -32 L20 -8 L40 -26 L36 8Z" fill="#ffd24d" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="-40" cy="-26" r="5" fill="${col}"/><circle cx="0" cy="-32" r="5.5" fill="${col}"/><circle cx="40" cy="-26" r="5" fill="${col}"/></g>`;
-    if (k === 'flower') return `<g transform="translate(140 130)">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-12" rx="9" ry="12" fill="${col}" stroke="${dk}" stroke-width="3.5" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#ffe07a" stroke="${dk}" stroke-width="3.5"/></g>`;
-    if (k === 'hat') return `<g transform="translate(208 116) rotate(8)"><path d="M-48 6 Q-34 -54 16 -60 Q34 -62 40 -38 Q44 -10 52 6Z" fill="#e0443f" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-54 8 Q0 -2 56 8 Q56 22 0 20 Q-54 22 -54 8Z" fill="#fff" stroke="${dk}" stroke-width="4.5"/><circle cx="40" cy="-44" r="10" fill="#fff" stroke="${dk}" stroke-width="4.5"/></g>`;
-    if (k === 'cap') return `<g transform="translate(200 120)"><path d="M-62 4 Q-60 -52 0 -54 Q60 -52 62 4Q0 -8 -62 4Z" fill="${col}" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 -2 Q86 -2 92 14 Q64 20 36 10Z" fill="${shade(col, -.18)}" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="0" cy="-54" r="6" fill="${shade(col, -.18)}" stroke="${dk}" stroke-width="3.5"/></g>`;
-    if (k === 'propeller') return `<g transform="translate(200 116)"><path d="M-54 6 Q-52 -42 0 -44 Q52 -42 54 6Z" fill="#4ba3f0" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-30 -36 Q-26 6 -24 6M0 -44 V6M30 -36 Q26 6 24 6" stroke="${dk}" stroke-width="3" fill="none" opacity=".35"/><rect x="-3" y="-60" width="6" height="18" fill="${dk}"/><g style="transform-origin:0 -62px" class="prop"><ellipse cx="-22" cy="-62" rx="24" ry="6" fill="#ffd24d" stroke="${dk}" stroke-width="3.5"/><ellipse cx="22" cy="-62" rx="24" ry="6" fill="#e0524d" stroke="${dk}" stroke-width="3.5"/></g></g>`;
-    if (k === 'sleepcap') return `<g transform="translate(176 118) rotate(-14)"><path d="M-52 6 Q-40 -50 0 -52 Q40 -52 70 12 Q20 -4 -52 6Z" fill="#a9d8f5" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-30 -22 L-18 4M-4 -44 L8 -2M22 -34 L34 -2" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/><circle cx="72" cy="14" r="12" fill="#fff" stroke="${dk}" stroke-width="4.5"/></g>`;
-    if (k === 'glasses') return `<g fill="rgba(255,255,255,.4)" stroke="${dk}" stroke-width="5"><circle cx="${eyeX[0]}" cy="${eyeY}" r="26"/><circle cx="${eyeX[1]}" cy="${eyeY}" r="26"/><path d="M${eyeX[0] + 26} ${eyeY - 4} Q200 ${eyeY - 12} ${eyeX[1] - 26} ${eyeY - 4}" fill="none"/></g>`;
+  function accBody(cfg) {   // áo: vẽ trên thân, dưới tay/chân (đã được cắt theo thân, riêng váy thì xòe ra ngoài)
+    const k = wearId(cfg, 'body'), col = wearCol(cfg, 'body'), dk = OL;
+    const strap = wearId(cfg, 'back') === 'backpack' ? `<path d="M150 292 Q142 330 150 366M250 292 Q258 330 250 366" stroke="${dk}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M150 292 Q142 330 150 366M250 292 Q258 330 250 366" stroke="${wearCol(cfg, 'back')}" stroke-width="6" fill="none" stroke-linecap="round"/>` : '';
+    return strap + accBodyCore(cfg, k, col, dk);
+  }
+  function accBodyCore(cfg, k, col, dk) {
+    if (k === 'tshirt') return `<g clip-path="url(#cb_%UID%)"><path d="M100 288 Q200 312 300 288 L304 360 Q200 376 96 360Z" fill="url(#wg_body_%UID%)"/><path d="M98 318 Q200 340 302 318M98 340 Q200 362 302 340" stroke="#fff" stroke-width="7" fill="none" opacity=".55"/></g><path d="M150 288 Q200 318 250 288" stroke="${dk}" stroke-width="5" fill="${shade(col, -.2)}"/>`;
+    if (k === 'hoodie') return `<path d="M120 290 Q200 340 280 290 Q262 270 200 272 Q138 270 120 290Z" fill="${shade(col, -.15)}" stroke="${dk}" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#cb_%UID%)"><path d="M98 290 Q200 322 302 290 L306 394 L94 394Z" fill="url(#wg_body_%UID%)"/><rect x="156" y="344" width="88" height="36" rx="12" fill="${shade(col, -.15)}" stroke="${dk}" stroke-width="4"/></g><path d="M186 316 V346M214 316 V346" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+    if (k === 'overalls') return `<g clip-path="url(#cb_%UID%)"><path d="M120 330 Q200 344 280 330 L300 400 L100 400Z" fill="url(#wg_body_%UID%)"/></g><path d="M146 294 L158 334M254 294 L242 334" stroke="${col}" stroke-width="14" stroke-linecap="round"/><path d="M146 294 L158 334M254 294 L242 334" stroke="${dk}" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="160" cy="338" r="6" fill="#ffd24d" stroke="${dk}" stroke-width="3"/><circle cx="240" cy="338" r="6" fill="#ffd24d" stroke="${dk}" stroke-width="3"/>`;
+    if (k === 'dress') return `<path d="M128 312 Q200 332 272 312 Q320 360 306 396 Q290 404 270 394 Q250 404 230 394 Q210 404 190 394 Q170 404 150 394 Q130 404 94 396 Q80 360 128 312Z" fill="url(#wg_body_%UID%)" stroke="${dk}" stroke-width="5" stroke-linejoin="round"/><path d="M138 322 Q200 340 262 322" stroke="${shade(col, -.25)}" stroke-width="6" fill="none"/><circle cx="200" cy="334" r="7" fill="#fff" stroke="${dk}" stroke-width="3"/>`;
+    if (k === 'sailor') return `<g clip-path="url(#cb_%UID%)"><path d="M98 290 Q200 322 302 290 L306 372 Q200 388 94 372Z" fill="#fff"/><path d="M96 352 Q200 372 304 352M96 366 Q200 386 304 366" stroke="${col}" stroke-width="6" fill="none"/></g><path d="M134 290 L200 346 L266 290 Q200 312 134 290Z" fill="url(#wg_body_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M200 330 L186 366 L200 358 L214 366Z" fill="#e0524d" stroke="${dk}" stroke-width="3.5" stroke-linejoin="round"/>`;
     return '';
+  }
+  function accNeck(cfg) {   // cổ: vẽ trên cùng của thân
+    const k = wearId(cfg, 'neck'), col = wearCol(cfg, 'neck'), dk = OL;
+    if (k === 'collar') return `<g><path d="M130 292 Q200 322 270 292" stroke="${dk}" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M130 292 Q200 322 270 292" stroke="${col}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="200" cy="318" r="11" fill="#ffd24d" stroke="${dk}" stroke-width="4"/><path d="M195 316h10" stroke="${dk}" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    if (k === 'bow') return `<g transform="translate(200 306)"><path d="M0 0 L-40 -20 Q-50 0 -40 20Z M0 0 L40 -20 Q50 0 40 20Z" fill="url(#wg_neck_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle r="11" fill="${shade(col, -.12)}" stroke="${dk}" stroke-width="4.5"/></g>`;
+    if (k === 'bandana') return `<g><path d="M126 288 Q200 322 274 288 L200 362Z" fill="url(#wg_neck_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="184" cy="316" r="4" fill="#fff"/><circle cx="216" cy="316" r="4" fill="#fff"/><circle cx="200" cy="338" r="4" fill="#fff"/></g>`;
+    if (k === 'scarf') return `<g stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"><path d="M124 288 Q200 326 276 288 L280 312 Q200 350 120 312Z" fill="url(#wg_neck_%UID%)"/><path d="M236 318 L262 380 L236 384 L222 330Z" fill="${shade(col, -.15)}"/><path d="M130 296 Q200 332 270 296M126 306 Q200 342 274 306" stroke="#fff" stroke-width="3.5" fill="none" opacity=".6"/></g>`;
+    if (k === 'bell') return `<g><path d="M140 290 Q200 330 260 290" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M140 290 Q200 330 260 290" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M186 322 q14 -16 28 0 v10 h-28Z" fill="#ffd24d" stroke="${dk}" stroke-width="4"/><circle cx="200" cy="334" r="4" fill="${dk}"/></g>`;
+    return '';
+  }
+  function accHead(cfg, eyeX, eyeY) {   // mũ + kính: trả về {hat, face}
+    const dk = OL; let out = '', fout = '';
+    const k = wearId(cfg, 'head'), col = wearCol(cfg, 'head');
+    if (k === 'crown') out += `<g transform="translate(200 112)"><path d="M-36 8 L-40 -26 L-20 -8 L0 -32 L20 -8 L40 -26 L36 8Z" fill="#ffd24d" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="-40" cy="-26" r="5" fill="url(#wg_head_%UID%)"/><circle cx="0" cy="-32" r="5.5" fill="url(#wg_head_%UID%)"/><circle cx="40" cy="-26" r="5" fill="url(#wg_head_%UID%)"/></g>`;
+    if (k === 'flower') out += `<g transform="translate(140 130)">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-12" rx="9" ry="12" fill="url(#wg_head_%UID%)" stroke="${dk}" stroke-width="3.5" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#ffe07a" stroke="${dk}" stroke-width="3.5"/></g>`;
+    if (k === 'hat_noel') out += `<g transform="translate(208 116) rotate(8)"><path d="M-48 6 Q-34 -54 16 -60 Q34 -62 40 -38 Q44 -10 52 6Z" fill="#e0443f" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-54 8 Q0 -2 56 8 Q56 22 0 20 Q-54 22 -54 8Z" fill="#fff" stroke="${dk}" stroke-width="4.5"/><circle cx="40" cy="-44" r="10" fill="#fff" stroke="${dk}" stroke-width="4.5"/></g>`;
+    if (k === 'cap') out += `<g transform="translate(200 120)"><path d="M-62 4 Q-60 -52 0 -54 Q60 -52 62 4Q0 -8 -62 4Z" fill="url(#wg_head_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 -2 Q86 -2 92 14 Q64 20 36 10Z" fill="${shade(col, -.18)}" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="0" cy="-54" r="6" fill="${shade(col, -.18)}" stroke="${dk}" stroke-width="3.5"/></g>`;
+    if (k === 'propeller') out += `<g transform="translate(200 116)"><path d="M-54 6 Q-52 -42 0 -44 Q52 -42 54 6Z" fill="url(#wg_head_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-30 -36 Q-26 6 -24 6M0 -44 V6M30 -36 Q26 6 24 6" stroke="${dk}" stroke-width="3" fill="none" opacity=".35"/><rect x="-3" y="-60" width="6" height="18" fill="${dk}"/><g class="prop"><ellipse cx="-22" cy="-62" rx="24" ry="6" fill="#ffd24d" stroke="${dk}" stroke-width="3.5"/><ellipse cx="22" cy="-62" rx="24" ry="6" fill="#e0524d" stroke="${dk}" stroke-width="3.5"/></g></g>`;
+    if (k === 'sleepcap') out += `<g transform="translate(176 118) rotate(-14)"><path d="M-52 6 Q-40 -50 0 -52 Q40 -52 70 12 Q20 -4 -52 6Z" fill="url(#wg_head_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-30 -22 L-18 4M-4 -44 L8 -2M22 -34 L34 -2" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/><circle cx="72" cy="14" r="12" fill="#fff" stroke="${dk}" stroke-width="4.5"/></g>`;
+    if (k === 'party') out += `<g transform="translate(200 116) rotate(-6)"><path d="M-34 8 L0 -66 L34 8Z" fill="url(#wg_head_%UID%)" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-22 -8 L-8 6M-8 -30 L12 4M10 -50 L24 -10" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/><circle cx="0" cy="-68" r="9" fill="#ffd24d" stroke="${dk}" stroke-width="4"/></g>`;
+    if (k === 'chef') out += `<g transform="translate(200 114)"><path d="M-40 8 L-36 -22 Q-60 -34 -40 -56 Q-24 -74 0 -64 Q24 -74 40 -56 Q60 -34 36 -22 L40 8Z" fill="#fff" stroke="${dk}" stroke-width="4.5" stroke-linejoin="round"/><path d="M-40 -6 Q0 4 40 -6" stroke="${dk}" stroke-width="3.5" fill="none" opacity=".35"/></g>`;
+    const f = wearId(cfg, 'face'), fc = wearCol(cfg, 'face');
+    if (f === 'glasses') fout += `<g fill="rgba(255,255,255,.4)" stroke="${dk}" stroke-width="5"><circle cx="${eyeX[0]}" cy="${eyeY}" r="26"/><circle cx="${eyeX[1]}" cy="${eyeY}" r="26"/><path d="M${eyeX[0] + 26} ${eyeY - 4} Q200 ${eyeY - 12} ${eyeX[1] - 26} ${eyeY - 4}" fill="none"/></g>`;
+    if (f === 'sunglasses') fout += `<g stroke="${dk}" stroke-width="5" stroke-linejoin="round"><rect x="${eyeX[0] - 28}" y="${eyeY - 18}" width="56" height="38" rx="14" fill="#2a1f2e"/><rect x="${eyeX[1] - 28}" y="${eyeY - 18}" width="56" height="38" rx="14" fill="#2a1f2e"/><path d="M${eyeX[0] + 28} ${eyeY - 6} H${eyeX[1] - 28}" fill="none"/><path d="M${eyeX[0] - 18} ${eyeY - 8} l14 -2M${eyeX[1] - 18} ${eyeY - 8} l14 -2" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>`;
+    if (f === 'heartglasses') fout += `<g stroke="${dk}" stroke-width="4.5" stroke-linejoin="round" fill="url(#wg_face_%UID%)" fill-opacity=".85">${eyeX.map(cx => `<path d="M${cx} ${eyeY + 22} C${cx - 36} ${eyeY - 2} ${cx - 22} ${eyeY - 30} ${cx} ${eyeY - 12} C${cx + 22} ${eyeY - 30} ${cx + 36} ${eyeY - 2} ${cx} ${eyeY + 22}Z"/>`).join('')}<path d="M${eyeX[0] + 24} ${eyeY - 6} H${eyeX[1] - 24}" fill="none"/></g>`;
+    return { hat: out, face: fout };
   }
 
   /* ============================================================
      renderPet(cfg, opt) → chuỗi SVG
-     cfg: {form, breed, coat, base, accent, accent2, light, pattern, eye, accessory, accColor}
+     Phong cách "nhân vật mập tròn": thân+đầu liền một khối trứng, tai nhỏ, mắt chấm bé xíu,
+     tay chân ngắn cũn, đuôi cong bên trái, viền nâu, màu phẳng + một mảng bóng.
+     cfg: {form, breed, coat, base, accent, accent2, light, pattern, wear:{head,face,neck,body,back:{id,c}}}
      opt: {view: 'full'|'head', anim: true|false}
      ============================================================ */
   function renderPet(cfg, opt) {
@@ -441,173 +492,189 @@
       base: cfg.base || coatDef.base, accent: cfg.accent || coatDef.accent, accent2: cfg.accent2 || coatDef.accent2 || mix(coatDef.accent, coatDef.base, .35),
       light: cfg.light || coatDef.light, pattern: cfg.pattern || coatDef.pattern, marks: coatDef.marks, tan: coatDef.tan, ragdoll: coatDef.ragdoll, muzzleColor: coatDef.muzzleColor,
     };
-    const eyeCol = cfg.eye || coatDef.eye || EYE.amber;
     const uid = 'u' + (++_uid);
-    const rnd = mulberry(hashStr(b.id + (cfg.coat || ''))), rnd2 = mulberry(hashStr(b.id + 'h'));
+    const rnd = mulberry(hashStr(b.id + (cfg.coat || '')));
     const isCat = b.form === 'cat', hairless = b.fur === 'none';
     const base = c.base, light = c.light, accent = c.accent;
-    const sh = shade(base, -.16);
-    const S = (w) => `stroke="${OL}" stroke-width="${w || 5.5}" stroke-linejoin="round" stroke-linecap="round"`;
-    const fluffy = b.fur === 'fluffy' || b.fur === 'long';
-    const curly = b.fur === 'curly';
+    const sh = shade(base, -.17);
+    const S = (w) => `stroke="${OL}" stroke-width="${w ? w * 1.2 : 7.5}" stroke-linejoin="round" stroke-linecap="round"`;
+    const fluffy = b.fur === 'fluffy' || b.fur === 'long', curly = b.fur === 'curly';
     const hasSocks = c.pattern === 'bicolor' && (c.marks || b.marks || []).includes('socks');
     const pointsDark = c.pattern === 'points' && !c.ragdoll;
-    const footCol = hasSocks || c.ragdoll ? light : (pointsDark ? accent : base);
-    const hs = b.headScale;
+    const limbCol = hasSocks || c.ragdoll ? light : (pointsDark ? accent : mix(shade(base, -.1), '#b9774a', .38));
+    const kx = 1.1 * (b.bodyType === 'wide' ? 1.06 : b.bodyType === 'chubby' ? 1.03 : b.bodyType === 'slim' ? .94 : 1);
+    const BODY_D = bodyPath(kx), HEAD_D = headPath(b.headScale);
 
-    /* ----- khuôn mặt ----- */
-    const eyeY = isCat ? 216 : 210, gap = b.eyeGap * 1.2, er = b.eyeR * .82;
-    const eyeX = [200 - gap, 200 + gap];
+    /* ----- khuôn mặt: bé xíu, đặt thấp, cách xa nhau ----- */
+    const eyeY = isCat ? 214 : 210, gap = b.eyeGap * 1.4, er = b.eyeR * .86, eyeX = [200 - gap, 200 + gap];
     const muz = b.muzzle, flat = muz === 'flat';
-    const noseY = isCat ? (flat ? 230 : muz === 'catShort' ? 233 : 236) : (flat ? 232 : muz === 'long' ? 238 : muz === 'short' ? 236 : 236);
-    const mouthY = noseY + (isCat ? 11 : flat ? 15 : muz === 'long' ? 20 : 15);
-    const headD = isCat
-      ? 'M92 202 C92 134 140 108 200 108 C260 108 308 134 308 202 C308 264 262 290 200 290 C138 290 92 264 92 202Z'
-      : 'M98 200 C98 134 144 110 200 110 C256 110 302 134 302 200 C302 262 258 288 200 288 C142 288 98 262 98 200Z';
-    const noseCol = isCat ? (hairless ? '#e48b98' : (lum(base) < .22 ? '#6a4a52' : '#e8929c')) : (lum(base) < .2 && c.muzzleColor !== 'accent' ? '#4b3a3e' : '#2b1a1a');
+    const noseY = isCat ? (flat ? 230 : muz === 'catShort' ? 232 : 234) : (flat ? 228 : muz === 'long' ? 234 : muz === 'short' ? 232 : 230);
+    const mouthY = noseY + (isCat ? 12 : flat ? 16 : muz === 'long' ? 22 : 17);
+    const noseCol = isCat ? (hairless ? '#e48b98' : (lum(base) < .22 ? '#8a5a64' : '#e58c98')) : (lum(base) < .2 && c.muzzleColor !== 'accent' ? '#4b3a3e' : '#2b1a1a');
 
     /* ----- đuôi ----- */
     const T = tailSpec(b); let tail = '';
-    tail += `<path d="${T.d}" fill="none" stroke="${OL}" stroke-width="${T.w + 11}" stroke-linecap="round" stroke-linejoin="round"/><path d="${T.d}" fill="none" stroke="${base}" stroke-width="${T.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    tail += `<path d="${T.d}" fill="none" stroke="${OL}" stroke-width="${T.w + 12}" stroke-linecap="round" stroke-linejoin="round"/><path d="${T.d}" fill="none" stroke="${base}" stroke-width="${T.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const TP = (dash, col, wd, cap) => `<path d="${T.d}" pathLength="100" fill="none" stroke="${col}" stroke-width="${wd || T.w}" stroke-linecap="${cap || 'butt'}" stroke-dasharray="${dash}"/>`;
     if (c.pattern === 'tabby') tail += TP('7 10', accent, T.w - 2);
     else if (c.pattern === 'rosette' || c.pattern === 'spots') tail += TP('.1 11', accent, T.w * .5, 'round');
-    else if (c.pattern === 'patches') tail += TP('0 40 25 35', accent, T.w);
+    else if (c.pattern === 'patches') tail += TP('0 62 38', accent, T.w);
     else if (c.pattern === 'points') tail += TP('100 0', accent, T.w);
-    else if (hasSocks) tail += TP('0 84 16', light, T.w);
+    else if (hasSocks) tail += TP('0 80 20', light, T.w);
     else if (c.pattern === 'saddle') tail += TP('0 50 50', accent, T.w);
-    if (fluffy && T.w > 30) tail += `<path d="${T.d}" fill="none" stroke="${shade(base, .15)}" stroke-width="${T.w * .4}" stroke-linecap="round" opacity=".6"/>`;
+    else if (c.pattern === 'bicolor') tail += TP('0 78 22', light, T.w);
+    if (!hairless) tail += `<path d="${T.d}" fill="none" stroke="${shade(base, .28)}" stroke-width="${f1(T.w * .55)}" stroke-dasharray="2.5 7" stroke-linecap="round" opacity=".6"/>`;
+    tail += `<path d="${T.d}" fill="none" stroke="url(#ov_${uid})" stroke-width="${T.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (T.pom) tail += `<path d="${furEdge(T.pom[0], T.pom[1], T.pom[2], T.pom[2], 9, 6, 'bump')}" fill="${base}" ${S(5)}/>`;
-    const tailG = `<g transform="translate(400 0) scale(-1 1)"><g class="tail-g">${tail}</g></g>`;
+    const tailG = `<g transform="translate(400 0) scale(-1 1)"><g transform="translate(40 0)"><g class="tail-g">${tail}</g></g></g>`;
 
-    /* ----- thân ----- */
-    const bodyK = (b.bodyType === 'wide' ? 1.06 : b.bodyType === 'chubby' ? 1.03 : b.bodyType === 'slim' ? .94 : 1);
-    const showBib = !hairless && c.pattern !== 'points' && c.pattern !== 'bicolor' && (b.marks || []).includes('chest');
-    const bodyBump = curly ? [[130, 330, 20], [270, 330, 20], [150, 380, 18], [250, 380, 18]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 8, 5, 'bump')}" fill="${base}" ${S(4.5)}/>`).join('') : '';
-    const chestTuft = (fluffy) ? `<path d="M140 282 L158 322 L180 296 L200 332 L220 296 L242 322 L260 282Z" fill="${c.pattern === 'points' && !c.ragdoll ? base : light}" ${S(4.5)}/>` : '';
-    const shortLegs = b.legs === 'short';
-    const armY = shortLegs ? 352 : 332;
-    const bodyG = `
-      <g transform="translate(200 400) scale(${f1(bodyK)} 1) translate(-200 -400)"><g class="body-g">
-        ${bodyBump}
-        <path d="${BODY_D}" fill="${base}" ${S()}/>
-        <g clip-path="url(#cb_${uid})">
-          ${patternBody(c, b, rnd)}
-          ${showBib ? `<ellipse cx="200" cy="346" rx="52" ry="50" fill="${light}"/>` : ''}
-          ${c.pattern === 'bicolor' || c.pattern === 'points' || showBib ? '' : ''}
-          ${hairless ? `<path d="M130 318q18 6 34-4M236 314q16 10 36 4M150 366q14 6 30 0M222 366q14 6 30 0" stroke="${accent}" stroke-width="3" fill="none" opacity=".5"/>` : ''}
-          <ellipse cx="304" cy="352" rx="62" ry="72" fill="${sh}" opacity=".5"/>
-          <path d="M126 300 Q114 330 122 362" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".38"/>
-        </g>
-        <path d="${BODY_D}" fill="none" ${S()}/>
-        ${chestTuft}
-        <ellipse cx="150" cy="394" rx="${shortLegs ? 32 : 30}" ry="15" fill="${footCol}" ${S(5)}/><ellipse cx="250" cy="394" rx="${shortLegs ? 32 : 30}" ry="15" fill="${footCol}" ${S(5)}/>
-        <path d="M140 397v-6M150 399v-7M160 397v-6M240 397v-6M250 399v-7M260 397v-6" stroke="${OL}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
-        <ellipse cx="102" cy="${armY}" rx="17" ry="${shortLegs ? 26 : 32}" transform="rotate(14 102 ${armY})" fill="${hasSocks || c.ragdoll ? light : (pointsDark ? accent : base)}" ${S(5)}/>
-        <ellipse cx="298" cy="${armY}" rx="17" ry="${shortLegs ? 26 : 32}" transform="rotate(-14 298 ${armY})" fill="${hasSocks || c.ragdoll ? light : (pointsDark ? accent : base)}" ${S(5)}/>
-        ${accNeck(cfg)}
-      </g></g>`;
-
-    /* ----- đầu ----- */
+    /* ----- tai ----- */
     const es = b.earScale, spec = earSpec(b.ears);
     const innerCol = hairless ? '#f1aab0' : (pointsDark || (c.pattern === 'bicolor' && b.id === 'husky') ? mix(accent, '#f2a9b3', .35) : mix(base, '#f29aa8', .5));
-    const mirror = (inner) => [false, true].map(m => `<g transform="${m ? 'translate(400 0) scale(-1 1)' : ''}">${inner(m)}</g>`).join('');
+    const mirror = (inner) => [false, true].map(m => `<g transform="${m ? 'translate(400 0) scale(-1 1)' : ''} translate(150 130) scale(${m ? 1.08 : .94}) translate(-150 -130)">${inner(m)}</g>`).join('');
     const earBack = !spec.back ? '' : mirror((m) => `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)">
-        <path d="${spec.back[0]}" fill="${pointsDark ? accent : (c.pattern === 'saddle' && !isCat ? accent : (c.pattern === 'patches' && !m ? accent : base))}" ${S(5)}/>
-        ${spec.back[1] ? `<path d="${spec.back[1]}" fill="${innerCol}"/>` : ''}
+        <path d="${spec.back[0]}" fill="${pointsDark ? accent : (c.pattern === 'saddle' && !isCat ? accent : (c.pattern === 'patches' && !m ? accent : base))}" ${S(5.5)}/><path d="${spec.back[0]}" fill="url(#ov_${uid})"/>
+        ${spec.back[1] ? `<path d="${spec.back[1]}" fill="${innerCol}"/><path d="${spec.back[1]}" fill="${shade(innerCol, -.3)}" opacity=".35" transform="translate(5 8)" clip-path="url(#ce_${uid})"/>` : ''}
+        ${spec.back[1] && !hairless ? `<path d="M116 132 q-6 -12 2 -22 M128 136 q-4 -12 4 -20 M140 134 q0 -10 8 -16" stroke="${shade(innerCol, .45)}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>` : ''}
         ${spec.tuft ? `<path d="${spec.tuft}" stroke="${OL}" stroke-width="4" stroke-linecap="round" fill="none"/>` : ''}
-        ${c.pattern === 'tabby' && !hairless ? `<path d="M116 100 L128 126" stroke="${accent}" stroke-width="5" stroke-linecap="round" opacity=".8"/>` : ''}
       </g>`);
     const earFront = !spec.front ? '' : mirror((m) => {
-      if (spec.front[0] === '__poodle__') return `<path d="${furEdge(104, 206, 38, 60, 11, 7, 'bump')}" fill="${base}" ${S(5)}/><path d="${furEdge(104, 206, 22, 40, 8, 5, 'bump')}" fill="${shade(base, -.08)}" opacity=".6"/>`;
+      if (spec.front[0] === '__poodle__') return `<path d="${furEdge(84, 204, 40, 62, 11, 7, 'bump')}" fill="${base}" ${S(5.5)}/><path d="${furEdge(84, 204, 24, 42, 8, 5, 'bump')}" fill="${shade(base, -.08)}" opacity=".6"/>`;
       const f = b.ears === 'rose' ? (c.muzzleColor === 'accent' ? accent : base) : (c.pattern === 'points' ? accent : (b.id === 'beagle' ? '#8a4f24' : (c.pattern === 'saddle' ? accent : (b.id === 'dalmatian' ? accent : (c.pattern === 'patches' && !m ? accent : base)))));
-      return `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)"><path d="${spec.front[0]}" fill="${f}" ${S(5)}/>${spec.front[1] ? `<path d="${spec.front[1]}" fill="${shade(f, .18)}" opacity=".7"/>` : ''}${b.ears === 'fold' ? `<path d="M118 160 Q132 128 184 126" stroke="${shade(base, -.25)}" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}</g>`;
+      return `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)"><path d="${spec.front[0]}" fill="${f}" ${S(5.5)}/><path d="${spec.front[0]}" fill="url(#ov_${uid})"/>${spec.front[1] ? `<path d="${spec.front[1]}" fill="${shade(f, .18)}" opacity=".7"/>` : ''}${b.ears === 'fold' ? `<path d="M104 152 Q122 120 176 118" stroke="${shade(base, -.25)}" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}</g>`;
     });
-    const cheekTufts = fluffy ? mirror(() => `<path d="M99 226 L80 230 L96 240 L82 252 L102 252Z" fill="${base}" ${S(4.5)}/>`) : '';
-    const topPuff = curly ? [[172, 112, 28], [200, 102, 30], [228, 112, 28]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 9, 5, 'bump')}" fill="${base}" ${S(5)}/>`).join('') : '';
+    const cheekTufts = hairless ? '' : !fluffy ? mirror(() => `<path d="M90 226 L76 230 L88 240 L78 250 L94 250Z" fill="${base}" ${S(4.2)}/>`) : mirror(() => `<path d="M86 226 L66 232 L84 244 L70 256 L92 256Z" fill="${base}" ${S(5)}/>`);
+    const topPuff = curly ? [[170, 108, 30], [200, 98, 32], [230, 108, 30]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 9, 5, 'bump')}" fill="${base}" ${S(5.5)}/>`).join('') : '';
 
+    /* ----- thân ----- */
+    const shortLegs = b.legs === 'short';
+    const showBib = !hairless && c.pattern !== 'points' && c.pattern !== 'bicolor' && (b.marks || []).includes('chest');
+    const bodyBump = curly ? [[78, 340, 22], [322, 340, 22], [124, 388, 20], [276, 388, 20]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 8, 5, 'bump')}" fill="${base}" ${S(5)}/>`).join('') : '';
+    const chestTuft = fluffy ? `<path d="M150 292 L166 334 L186 306 L200 346 L214 306 L234 334 L250 292Z" fill="${c.pattern === 'points' && !c.ragdoll ? base : light}" ${S(5)}/>` : '';
+    const armX = 108 * kx, armY = shortLegs ? 338 : 328, fe = 54 * kx;
+    const wearBody = accBody(cfg).replace(/cb_%UID%/g, 'cbs_' + uid).replace(/%UID%/g, uid);
+    const pat = patternAll(c, b, rnd, eyeY, gap);
+    const rf = mulberry(hashStr(b.id + 'fur' + (cfg.coat || '')));
+    const furLen = fluffy || curly ? 18 : b.fur === 'medium' ? 14 : 11, furN = fluffy ? 90 : curly ? 50 : b.fur === 'medium' ? 66 : 52;
+    const furHead = hairless ? '' : furStrokes(rf, base, furN, 'head', furLen), furBody = hairless ? '' : furStrokes(rf, base, Math.round(furN * .8), 'body', furLen);
+    const aR = shortLegs ? 24 : 29;
+    const bodyG = `
+      <g class="body-g" style="transform-origin:200px 392px">
+        ${bodyBump}
+        <path d="${BODY_D}" fill="${base}"/>
+        <g clip-path="url(#cbd_${uid})">
+          ${pat}${furBody}
+          ${showBib ? `<ellipse cx="200" cy="338" rx="64" ry="44" fill="${light}"/>` : ''}
+          ${hairless ? `<path d="M110 322q18 6 34-4M246 318q16 10 36 4M130 366q14 6 30 0M240 366q14 6 30 0" stroke="${accent}" stroke-width="3" fill="none" opacity=".5"/>` : ''}
+          <path d="${BODY_D}" fill="url(#ov_${uid})"/>
+          <ellipse cx="320" cy="348" rx="86" ry="106" fill="#3a1f3a" opacity=".2"/>
+          <ellipse cx="204" cy="282" rx="118" ry="38" fill="url(#ao_${uid})"/>
+          <ellipse cx="170" cy="348" rx="62" ry="40" fill="url(#hl_${uid})" opacity=".4"/>
+          <path d="${BODY_D}" fill="none" stroke="url(#rim_${uid})" stroke-width="12"/>
+        </g>
+        <path d="${BODY_D}" fill="none" ${S(6.4)}/>
+        <g transform="translate(200 330) scale(1.15) translate(-200 -330)">${wearBody}</g>
+        <ellipse cx="${200 - fe}" cy="398" rx="38" ry="8" fill="#3a1f3a" opacity=".28"/><ellipse cx="${200 + fe}" cy="398" rx="38" ry="8" fill="#3a1f3a" opacity=".28"/>
+        <ellipse cx="${200 - armX + 8}" cy="${armY + 5}" rx="19" ry="${aR + 2}" fill="#3a1f3a" opacity=".24" transform="rotate(16 ${200 - armX + 8} ${armY + 5})"/><ellipse cx="${200 + armX - 8}" cy="${armY + 5}" rx="19" ry="${aR + 2}" fill="#3a1f3a" opacity=".24" transform="rotate(-16 ${200 + armX - 8} ${armY + 5})"/>
+        <ellipse class="foot f1" cx="${200 - fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="${limbCol}" ${S(5.5)}/><ellipse class="foot f2" cx="${200 + fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="${limbCol}" ${S(5.5)}/>
+        <ellipse cx="${200 - fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="url(#ov_${uid})"/><ellipse cx="${200 + fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="url(#ov_${uid})"/>
+        <path d="M${200 - fe - 10} 391v-6M${200 - fe} 393v-7M${200 - fe + 10} 391v-6M${200 + fe - 10} 391v-6M${200 + fe} 393v-7M${200 + fe + 10} 391v-6" stroke="${OL}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
+        <ellipse class="arm a1" cx="${200 - armX}" cy="${armY}" rx="17" ry="${aR}" transform="rotate(16 ${200 - armX} ${armY})" fill="${limbCol}" ${S(5.5)}/>
+        <ellipse class="arm a2" cx="${200 + armX}" cy="${armY}" rx="17" ry="${aR}" transform="rotate(-16 ${200 + armX} ${armY})" fill="${limbCol}" ${S(5.5)}/>
+        <ellipse cx="${200 - armX}" cy="${armY}" rx="17" ry="${aR}" transform="rotate(16 ${200 - armX} ${armY})" fill="url(#ov_${uid})"/><ellipse cx="${200 + armX}" cy="${armY}" rx="17" ry="${aR}" transform="rotate(-16 ${200 + armX} ${armY})" fill="url(#ov_${uid})"/>
+        <g transform="translate(200 296) scale(1.15 1) translate(-200 -296)">${accNeck(cfg).replace(/%UID%/g, uid)}</g>
+      </g>`;
+
+    /* ----- mặt ----- */
     let muzzleSvg;
-    if (isCat) muzzleSvg = `<ellipse cx="200" cy="${noseY + 12}" rx="${muz === 'catLong' ? 38 : 40}" ry="24" fill="${hairless ? shade(base, .1) : (c.pattern === 'points' ? mix(accent, base, .2) : light)}" ${hairless ? '' : `stroke="none"`}/>`;
+    if (isCat) muzzleSvg = `<ellipse cx="200" cy="${noseY + 9}" rx="${muz === 'catLong' ? 32 : 30}" ry="20" fill="${hairless ? shade(base, .1) : (c.pattern === 'points' ? mix(accent, base, .2) : light)}" opacity="${c.pattern === 'bicolor' ? 0 : .95}"/>`;
     else {
-      const mm = { normal: [200, 250, 46, 32], long: [200, 258, 40, 38], short: [200, 250, 44, 28], flat: [200, 248, 48, 28] }[muz] || [200, 250, 46, 32];
+      const mm = { normal: [200, 248, 44, 30], long: [200, 254, 38, 36], short: [200, 246, 42, 26], flat: [200, 244, 46, 26] }[muz] || [200, 248, 44, 30];
       const mf = c.muzzleColor === 'accent' ? accent : (c.muzzleColor === 'base' ? shade(base, .1) : (c.pattern === 'saddle' ? accent : light));
       muzzleSvg = `<ellipse cx="${mm[0]}" cy="${mm[1]}" rx="${mm[2]}" ry="${mm[3]}" fill="${mf}" ${S(4.5)}/>`;
     }
-    const eyeOpen = (cx) => `<g class="eye-open" style="transform-origin:${cx}px ${eyeY}px">
-        <ellipse cx="${cx}" cy="${eyeY}" rx="${f1(er * .8)}" ry="${f1(er)}" fill="#2b1a1a"/>
-        <path d="M${f1(cx - er * .46)} ${f1(eyeY + er * .52)} Q${cx} ${f1(eyeY + er * 1.0)} ${f1(cx + er * .46)} ${f1(eyeY + er * .52)}" stroke="${eyeCol}" stroke-width="${f1(er * .34)}" fill="none" stroke-linecap="round"/>
-        <circle cx="${f1(cx - er * .24)}" cy="${f1(eyeY - er * .34)}" r="${f1(er * .3)}" fill="#fff"/><circle cx="${f1(cx + er * .26)}" cy="${f1(eyeY + er * .1)}" r="${f1(er * .13)}" fill="#fff"/>
-      </g>`;
-    const eyeHappy = (cx) => `<path d="M${f1(cx - er * 1.05)} ${eyeY + 5} Q${cx} ${f1(eyeY - er * 1.3)} ${f1(cx + er * 1.05)} ${eyeY + 5}" stroke="#2b1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-    const eyeSleep = (cx) => `<path d="M${f1(cx - er * 1.0)} ${eyeY - 1} Q${cx} ${f1(eyeY + er * 1.0)} ${f1(cx + er * 1.0)} ${eyeY - 1}" stroke="#2b1a1a" stroke-width="4.6" fill="none" stroke-linecap="round"/>`;
-    const brow = (cx, side) => `<g class="brow brow-${side}" style="transform-origin:${cx}px ${eyeY - er - 8}px"><path d="M${cx - 12} ${f1(eyeY - er - 8)} Q${cx} ${f1(eyeY - er - 14)} ${cx + 12} ${f1(eyeY - er - 8)}" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
-    const browDots = ((b.marks || []).includes('brows') && c.pattern === 'bicolor') ? eyeX.map(cx => `<ellipse cx="${cx}" cy="${eyeY - er - 16}" rx="10" ry="6.5" fill="${c.tan || light}" ${S(3)}/>`).join('') : '';
-    const blush = eyeX.map((cx, i) => `<ellipse cx="${cx + (i ? 18 : -18)}" cy="${eyeY + 24}" rx="13" ry="8" fill="#ff7f93" opacity=".5"/>`).join('');
+    const eyeOpen = (cx, i) => { const k = i ? 1.06 : .9; return `<g class="eye-open" style="transform-origin:${cx}px ${eyeY}px"><ellipse cx="${cx}" cy="${eyeY}" rx="${f1(er * .82 * k)}" ry="${f1(er * k)}" fill="#2b1a1a"/><circle cx="${f1(cx - er * .28)}" cy="${f1(eyeY - er * .36 * k)}" r="${f1(er * .3)}" fill="#fff"/></g>`; };
+    const eyeHappy = (cx) => `<path d="M${f1(cx - er * 1.1)} ${eyeY + 5} Q${cx} ${f1(eyeY - er * 1.3)} ${f1(cx + er * 1.1)} ${eyeY + 5}" stroke="#2b1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const eyeSleep = (cx) => `<path d="M${f1(cx - er * 1.05)} ${eyeY - 1} Q${cx} ${f1(eyeY + er * 1.0)} ${f1(cx + er * 1.05)} ${eyeY - 1}" stroke="#2b1a1a" stroke-width="4.6" fill="none" stroke-linecap="round"/>`;
+    const brow = (cx, side) => `<g class="brow brow-${side}" style="transform-origin:${cx}px ${eyeY - er - 10}px"><path d="M${cx - 13} ${f1(eyeY - er - 10)} Q${cx} ${f1(eyeY - er - 16)} ${cx + 13} ${f1(eyeY - er - 10)}" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+    const browDots = ((b.marks || []).includes('brows') && c.pattern === 'bicolor') ? eyeX.map(cx => `<ellipse cx="${cx}" cy="${eyeY - er - 18}" rx="11" ry="7" fill="${c.tan || light}" ${S(3)}/>`).join('') : '';
+    const blush = eyeX.map((cx, i) => `<ellipse cx="${cx + (i ? 24 : -24)}" cy="${eyeY + 26}" rx="15" ry="9" fill="#ff7f93" opacity=".38"/>`).join('');
 
     let noseSvg, mouthSvg;
-    const mc = (lum(c.muzzleColor === 'accent' ? accent : (isCat ? light : light)) < .25) ? '#f3e8e4' : '#2b1a1a';
+    const mc = (lum(c.muzzleColor === 'accent' ? accent : light) < .25) ? '#f3e8e4' : '#2b1a1a';
     if (isCat) {
-      noseSvg = `<path d="M192 ${noseY - 4} Q200 ${noseY - 7} 208 ${noseY - 4} Q205 ${noseY + 5} 200 ${noseY + 7} Q195 ${noseY + 5} 192 ${noseY - 4}Z" fill="${noseCol}" ${S(2.8)}/>`;
+      noseSvg = `<path d="M193 ${noseY - 4} Q200 ${noseY - 7} 207 ${noseY - 4} Q204 ${noseY + 5} 200 ${noseY + 7} Q196 ${noseY + 5} 193 ${noseY - 4}Z" fill="${noseCol}" ${S(2.6)}/>`;
       mouthSvg = `
-        <g class="ms ms-smile"><path d="M200 ${noseY + 7} V${mouthY} M200 ${mouthY} Q190 ${mouthY + 10} 181 ${mouthY + 2} M200 ${mouthY} Q210 ${mouthY + 10} 219 ${mouthY + 2}" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
-        <g class="ms ms-open"><path d="M186 ${mouthY - 1} Q200 ${mouthY + 26} 214 ${mouthY - 1}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="200" cy="${mouthY + 13}" rx="7" ry="4.6" fill="#f27a8c"/></g>
-        <g class="ms ms-frown"><path d="M200 ${noseY + 7} V${mouthY} M200 ${mouthY} Q190 ${mouthY - 8} 181 ${mouthY + 2} M200 ${mouthY} Q210 ${mouthY - 8} 219 ${mouthY + 2}" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
-        <g class="ms ms-flat"><path d="M200 ${noseY + 7} V${mouthY} M189 ${mouthY + 4} H211" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-smile"><path d="M200 ${noseY + 7} V${mouthY - 1} M200 ${mouthY - 1} Q191 ${mouthY + 9} 182 ${mouthY + 1} M200 ${mouthY - 1} Q209 ${mouthY + 9} 218 ${mouthY + 1}" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-open"><path d="M187 ${mouthY - 2} Q200 ${mouthY + 24} 213 ${mouthY - 2}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="200" cy="${mouthY + 12}" rx="7" ry="4.6" fill="#f27a8c"/></g>
+        <g class="ms ms-frown"><path d="M200 ${noseY + 7} V${mouthY} M200 ${mouthY} Q191 ${mouthY - 8} 182 ${mouthY + 2} M200 ${mouthY} Q209 ${mouthY - 8} 218 ${mouthY + 2}" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-flat"><path d="M200 ${noseY + 7} V${mouthY} M190 ${mouthY + 4} H210" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
         <g class="ms ms-munch"><ellipse cx="200" cy="${mouthY + 4}" rx="9" ry="7" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3"/></g>`;
     } else {
       const nw = flat ? 17 : 19, nh = flat ? 11 : 13;
       noseSvg = `<ellipse cx="200" cy="${noseY}" rx="${nw}" ry="${nh}" fill="${noseCol}" ${S(3)}/><ellipse cx="193" cy="${noseY - 4}" rx="6" ry="3" fill="#fff" opacity=".5"/>`;
       const my = mouthY;
       mouthSvg = `
-        <g class="ms ms-smile"><path d="M200 ${noseY + nh} V${my - 2} M200 ${my - 2} Q187 ${my + 13} ${flat ? 168 : 172} ${my - 4} M200 ${my - 2} Q213 ${my + 13} ${flat ? 232 : 228} ${my - 4}" stroke="${mc}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
-        <g class="ms ms-open"><path d="M176 ${my - 4} Q200 ${my + 44} 224 ${my - 4} Q200 ${my + 8} 176 ${my - 4}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/><path d="M187 ${my + 20} Q200 ${my + 46} 213 ${my + 20} Q200 ${my + 13} 187 ${my + 20}Z" fill="#f27a8c" stroke="#c4525f" stroke-width="2"/></g>
-        <g class="ms ms-frown"><path d="M200 ${noseY + nh} V${my} M200 ${my} Q187 ${my - 11} 172 ${my + 2} M200 ${my} Q213 ${my - 11} 228 ${my + 2}" stroke="${mc}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
-        <g class="ms ms-flat"><path d="M200 ${noseY + nh} V${my - 2} M187 ${my + 3} H213" stroke="${mc}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
-        <g class="ms ms-munch"><path d="M182 ${my - 4} Q200 ${my + 26} 218 ${my - 4}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/></g>`;
+        <g class="ms ms-smile"><path d="M200 ${noseY + nh} V${my - 2} M200 ${my - 2} Q187 ${my + 13} ${flat ? 170 : 174} ${my - 4} M200 ${my - 2} Q213 ${my + 13} ${flat ? 230 : 226} ${my - 4}" stroke="${mc}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-open"><path d="M178 ${my - 4} Q200 ${my + 44} 222 ${my - 4} Q200 ${my + 8} 178 ${my - 4}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/><path d="M188 ${my + 20} Q200 ${my + 46} 212 ${my + 20} Q200 ${my + 13} 188 ${my + 20}Z" fill="#f27a8c" stroke="#c4525f" stroke-width="2"/></g>
+        <g class="ms ms-frown"><path d="M200 ${noseY + nh} V${my} M200 ${my} Q187 ${my - 11} 174 ${my + 2} M200 ${my} Q213 ${my - 11} 226 ${my + 2}" stroke="${mc}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-flat"><path d="M200 ${noseY + nh} V${my - 2} M188 ${my + 3} H212" stroke="${mc}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-munch"><path d="M183 ${my - 4} Q200 ${my + 26} 217 ${my - 4}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/></g>`;
     }
     const smileLine = b.smile ? `<path d="M176 ${mouthY - 2} Q170 ${mouthY - 14} 163 ${mouthY - 9}M224 ${mouthY - 2} Q230 ${mouthY - 14} 237 ${mouthY - 9}" stroke="#2b1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>` : '';
-    const wrinkle = b.wrinkles ? `<path d="M176 130 Q200 122 224 130 M184 142 Q200 136 216 142" stroke="${hairless ? accent : shade(base, -.4)}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".6"/>` : '';
+    const wrinkle = b.wrinkles ? `<path d="M176 140 Q200 132 224 140 M184 152 Q200 146 216 152" stroke="${hairless ? accent : shade(base, -.4)}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".6"/>` : '';
+    const worn = accHead(cfg, eyeX, eyeY); worn.hat = worn.hat.replace(/%UID%/g, uid); worn.face = worn.face.replace(/%UID%/g, uid);
 
+    const whiskers = isCat && b.whiskers ? `<g stroke="${OL}" stroke-width="3.2" stroke-linecap="round" opacity=".5" fill="none"><path d="M112 ${noseY + 2} L66 ${noseY - 6}M112 ${noseY + 12} L64 ${noseY + 14}M116 ${noseY + 22} L72 ${noseY + 34}M288 ${noseY + 2} L334 ${noseY - 6}M288 ${noseY + 12} L336 ${noseY + 14}M284 ${noseY + 22} L328 ${noseY + 34}"/></g>` : '';
     const headG = `
-      <g class="head-g" style="transform-origin:200px 288px">
-        <g transform="translate(200 200) scale(${f1(hs[0])} ${f1(hs[1])}) translate(-200 -200)">
-          ${earBack}${cheekTufts}${topPuff}
-          <path d="${headD}" fill="${base}"/>
-          <g clip-path="url(#ch_${uid})">
-            ${patternHead(c, b, rnd2, eyeY, gap)}
-            <ellipse cx="314" cy="238" rx="46" ry="86" fill="${sh}" opacity=".45"/>
-            <path d="M118 166 Q130 138 162 126" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".42"/>
-          </g>
-          <path d="${headD}" fill="none" ${S()}/>
-          ${earFront}
-          ${muzzleSvg}
-          ${wrinkle}${browDots}
-          <g class="eyes-set"><g class="es es-open">${eyeX.map(eyeOpen).join('')}</g><g class="es es-happy">${eyeX.map(eyeHappy).join('')}</g><g class="es es-sleep">${eyeX.map(eyeSleep).join('')}</g></g>
-          ${brow(eyeX[0], 'l')}${brow(eyeX[1], 'r')}
-          ${noseSvg}${mouthSvg}${smileLine}
-          <g class="blush">${blush}</g>
-          ${accHead(cfg, eyeX, eyeY)}
+      <g class="head-g" style="transform-origin:200px 292px">
+        ${earBack}${cheekTufts}${topPuff}
+        <path d="${HEAD_D}" fill="${base}"/>
+        <g clip-path="url(#chd_${uid})">
+          ${pat}${furHead}
+          <path d="${HEAD_D}" fill="url(#ov_${uid})"/>
+          <ellipse cx="332" cy="238" rx="72" ry="106" fill="#3a1f3a" opacity=".2"/>
+          <ellipse cx="148" cy="152" rx="80" ry="54" fill="url(#hl_${uid})"/>
+          <path d="${HEAD_D}" fill="none" stroke="url(#rim_${uid})" stroke-width="12"/>
         </g>
+        <path d="${HEAD_D}" fill="none" ${S(6.4)}/>
+        ${earFront}
+        <g transform="translate(10 0)">
+          ${muzzleSvg}${wrinkle}${browDots}
+          <g class="eyes-set"><g class="es es-open">${eyeX.map((x, i) => eyeOpen(x, i)).join('')}</g><g class="es es-happy">${eyeX.map(eyeHappy).join('')}</g><g class="es es-sleep">${eyeX.map(eyeSleep).join('')}</g></g>
+          ${brow(eyeX[0], 'l')}${brow(eyeX[1], 'r')}
+          ${noseSvg}${mouthSvg}${smileLine}${whiskers}
+          <g class="blush">${blush}</g>
+          ${worn.face}
+        </g>
+        <g transform="translate(200 120) scale(1.32) translate(-200 -120)">${worn.hat}</g>
       </g>`;
 
     const fx = `
-      <g class="fx fx-stink" fill="none" stroke="#7fc25c" stroke-width="5" stroke-linecap="round"><path class="st1" d="M96 250 q-10 -14 0 -26 q10 -12 0 -26"/><path class="st2" d="M200 94 q-10 -14 0 -26 q10 -12 0 -26"/><path class="st3" d="M306 250 q-10 -14 0 -26 q10 -12 0 -26"/></g>
-      <g class="fx fx-drool"><path class="dr" d="M${200 + 26} ${mouthY + 8} q-7 14 0 20 q7 -6 0 -20Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/></g>
-      <g class="fx fx-tear"><path class="tr1" d="M${eyeX[0] - 6} ${eyeY + 14} q-7 13 0 18 q8 -5 0 -18Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/><path class="tr2" d="M${eyeX[1] + 6} ${eyeY + 14} q-7 13 0 18 q8 -5 0 -18Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/></g>
-      <g class="fx fx-zzz" fill="#6a78ff" stroke="${OL}" stroke-width="1.5" font-family="system-ui,sans-serif" font-weight="900"><text class="z1" x="300" y="130" font-size="36">Z</text><text class="z2" x="326" y="96" font-size="28">z</text><text class="z3" x="344" y="68" font-size="20">z</text></g>
-      <g class="fx fx-growl"><path d="M126 340 q-10 -8 0 -16 M274 340 q10 -8 0 -16" stroke="#d0506a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+      <g class="fx fx-stink" fill="none" stroke="#7fc25c" stroke-width="5" stroke-linecap="round"><path class="st1" d="M70 270 q-10 -14 0 -26 q10 -12 0 -26"/><path class="st2" d="M200 86 q-10 -14 0 -26 q10 -12 0 -26"/><path class="st3" d="M330 270 q-10 -14 0 -26 q10 -12 0 -26"/></g>
+      <g class="fx fx-drool" transform="translate(10 0)"><path class="dr" d="M${200 + 26} ${mouthY + 8} q-7 14 0 20 q7 -6 0 -20Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/></g>
+      <g class="fx fx-tear" transform="translate(10 0)"><path class="tr1" d="M${eyeX[0] - 6} ${eyeY + 14} q-7 13 0 18 q8 -5 0 -18Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/><path class="tr2" d="M${eyeX[1] + 6} ${eyeY + 14} q-7 13 0 18 q8 -5 0 -18Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/></g>
+      <g class="fx fx-zzz" fill="#6a78ff" stroke="${OL}" stroke-width="1.5" font-family="system-ui,sans-serif" font-weight="900"><text class="z1" x="318" y="132" font-size="38">Z</text><text class="z2" x="344" y="98" font-size="30">z</text><text class="z3" x="362" y="70" font-size="22">z</text></g>
+      <g class="fx fx-growl"><path d="M110 350 q-10 -8 0 -16 M290 350 q10 -8 0 -16" stroke="#d0506a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
 
+    const sc = f1(b.size * .9);
     const defs = `<defs>
-      <clipPath id="cb_${uid}"><path d="${BODY_D}"/></clipPath>
-      <clipPath id="ch_${uid}"><path d="${headD}"/></clipPath>
+      <clipPath id="cbd_${uid}"><path d="${BODY_D}"/></clipPath><clipPath id="chd_${uid}"><path d="${HEAD_D}"/></clipPath>
+      <clipPath id="ce_${uid}"><rect x="40" y="40" width="160" height="130"/></clipPath>
+      <linearGradient id="ov_${uid}" x1=".15" y1=".05" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#3a1f3a" stop-opacity="0"/><stop offset="1" stop-color="#3a1f3a" stop-opacity=".5"/></linearGradient>
+      <radialGradient id="hl_${uid}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="ao_${uid}"><stop offset="0" stop-color="#3a1f3a" stop-opacity=".42"/><stop offset="1" stop-color="#3a1f3a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gs_${uid}"><stop offset="0" stop-color="#3a1f3a" stop-opacity=".55"/><stop offset=".6" stop-color="#3a1f3a" stop-opacity=".25"/><stop offset="1" stop-color="#3a1f3a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="rim_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".38"/><stop offset=".3" stop-color="#fff6dc" stop-opacity="0"/><stop offset=".72" stop-color="#8fe0ff" stop-opacity="0"/><stop offset="1" stop-color="#8fe0ff" stop-opacity=".3"/></linearGradient>
+      ${['head', 'face', 'neck', 'body', 'back'].map(sl => { const col = wearCol(cfg, sl); return `<linearGradient id="wg_${sl}_${uid}" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${shade(col, .32)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -.3)}"/></linearGradient>`; }).join('')}
+      <clipPath id="cbs_${uid}"><path d="${BODY_D}" transform="translate(200 330) scale(0.8696) translate(-200 -330)"/></clipPath>
     </defs>`;
-    const view = opt.view === 'head' ? '70 52 260 250' : '0 30 400 392';
-    const size = b.size;
+    const view = opt.view === 'head' ? '58 98 284 216' : '0 96 400 320';
     return `<svg class="pet ${opt.anim === false ? 'static' : ''} ex-normal" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${b.name}">
       ${defs}
-      <ellipse class="pet-shadow" cx="200" cy="404" rx="${f1(118 * size)}" ry="${f1(13 * size)}" fill="${OL}" opacity=".18"/>
-      <g class="pet-all" style="transform-origin:200px 402px"><g transform="translate(200 402) scale(${size}) translate(-200 -402)">
-        ${tailG}${bodyG}${headG}${fx}
+      <ellipse class="pet-shadow" cx="200" cy="402" rx="${f1(160 * sc)}" ry="${f1(19 * sc)}" fill="url(#gs_${uid})"/>
+      <g class="pet-all" style="transform-origin:200px 396px"><g transform="translate(200 396) scale(${sc}) translate(-200 -396)">
+        ${tailG}<g transform="translate(200 330) scale(1.15) translate(-200 -330)">${accBack(cfg).replace(/%UID%/g, uid)}</g>${bodyG}${headG}${fx}
       </g></g>
     </svg>`;
   }

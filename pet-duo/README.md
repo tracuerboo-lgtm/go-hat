@@ -1,7 +1,7 @@
 # Chung Một Bé 🐾 (Pet Duo)
 
 Game nuôi thú cưng **real-time cho 2 người**: cùng nuôi chung **một bé mèo hoặc chó**, mỗi người giữ một vai và chỉ thấy số liệu của vai mình.
-Phong cách: nhân vật mập tròn kiểu nhãn dán hoạt hình (viền nâu dày, màu phẳng, tô bóng một tông), giao diện kem + tím tro, chữ tiêu đề trắng viền nâu. Cảnh phòng đổi sáng/chiều/tối theo giờ thật trên máy.
+Phong cách: thú cưng chibi viền nâu dày, màu ấm, có đổ bóng khối và nét lông; giao diện nhãn dán kem + tím tro, chữ tiêu đề trắng viền nâu (phông Baloo 2, đủ tiếng Việt). Cảnh nhà đổi sáng/chiều/tối theo giờ thật trên máy.
 
 ## Chạy thử
 
@@ -22,9 +22,17 @@ python3 demo/build-demo.py chung-mot-be-demo.html   # dựng 1 file HTML chạy 
 ```
 Server được giả lập trong trang (`demo/demo-shim.js`), bạn đồng hành là bot "Bạn Mochi", thời gian chạy nhanh ×30. Dùng để xem thử hoặc đưa lên host tĩnh. Luật trong shim phải khớp `server.js`.
 
-## Mở đầu (phim + tiệm thú cưng)
+## Mở đầu: quyển sách "Chung Một Bé"
 
-Bấm **Đến tiệm thú cưng**: phim ngắn bạn đi dọc phố và bước vào tiệm → cô chủ tiệm chào, bạn chọn **Khu Chó** hoặc **Khu Mèo** → mỗi khu có **6 chiếc lồng, 6 giống khác nhau** (bấm "Xem lô thú khác" để tiệm đổi lô) → chọn bé, **đặt tên** (đổi dòng màu, phụ kiện) → **hướng dẫn chơi** → chọn vai và đón bé về nhà. Có nút **Bỏ qua** phần phim. Người được mời vào phòng sẽ xem hướng dẫn một lần. Muốn chọn nhanh trong cả 25 giống: link "Chọn nhanh" ở trang chủ.
+Bấm **Mở sách**: bìa sách (vuốt sang trái hoặc chạm để mở) → các trang **tranh toàn khung kiểu sách vải** (cảnh pastel phẳng, nhân vật là hình dán có viền trắng, biển tên cắm cọc) kể chuyện bạn đến tiệm thú cưng → chạm cánh cửa chọn **Khu Chó / Khu Mèo** → **6 lồng, 6 giống** (nút "Lô khác" đổi lô) → 3 trang hướng dẫn → chọn vai → trang **Sổ nhận nuôi**: cây bút viết tên bé, đóng dấu → **gập sách lại** → chọn **không gian sống** (chủ đề, màu tường, sàn, đồ trang trí tặng sẵn) → vào nhà. Người được mời xem 3 trang hướng dẫn một lần.
+
+## Trong nhà
+
+- **Bé biết di chuyển**: đi quanh nhà, làm nũng (giơ tay, nghiêng đầu), nhìn quanh, vươn vai, đánh hơi bát, chơi đồ chơi… Ngủ thì tự về giường.
+- **Mỗi hành động có hoạt ảnh riêng**: cho ăn/uống (tay đổ hạt/nước vào bát, bé bò ra ăn dần), ném bánh quy (bé nhảy lên đớp, thả xuống đất rồi ăn từng miếng), chải lông (lược chải, lông bay), tắm (vòi sen, bọt xà phòng, bé lắc nước), chơi (ném đồ chơi bé đuổi theo / cần câu lông vũ), vuốt ve, đi dạo (chạy ra khỏi khung rồi quay về).
+- **Cửa hàng** (xu dùng chung): đồ trang trí nhà (23 món, 6 ô), quần áo & phụ kiện (24 món, 5 vị trí, chọn màu), bát ăn/bát nước, đồ chơi, quà dùng một lần (pate, xương, sữa). **Tủ đồ** để mặc/đổi. **Chỉnh nhà** bất cứ lúc nào.
+- **Kiếm xu**: chăm bé (mỗi lần vài xu), **nhiệm vụ hằng ngày** (8 nhiệm vụ, nhận thưởng), **3 mini game** (hứng bánh quy, lật hình ghép đôi, bắt chuột; trần 150 xu/ngày).
+- Giao diện gọn một màn hình: khung cảnh cố định, bên dưới là các mục bấm hoặc vuốt ngang (Chăm bé · Bạn ấy · Nhật ký · Chat).
 
 ## Luật chơi
 
@@ -43,10 +51,12 @@ Bấm **Đến tiệm thú cưng**: phim ngắn bạn đi dọc phố và bướ
 ## Thú cưng
 
 25 giống (10 mèo, 15 chó) và nhiều dòng màu mỗi giống: Mèo ta, Anh lông ngắn, Ba Tư, Xiêm, Maine Coon, Scottish Fold, Bengal, Ragdoll, Sphynx, Munchkin; Shiba, Corgi, Golden, Labrador, Husky, Pug, Poodle, Chihuahua, Dalmatian, Béc-giê Đức, Phú Quốc, Samoyed, Bulldog Pháp, Beagle, chó ta.
-Tự pha màu lông / vằn / mắt, chọn hoa văn và phụ kiện. Toàn bộ vẽ bằng SVG trong `public/pets.js` (phụ kiện: vòng cổ, nơ, khăn, kính, mũ lưỡi trai, mũ chong chóng, mũ ngủ, vương miện, hoa, mũ Noel).
+Toàn bộ vẽ bằng SVG trong `public/pets.js`: đầu tròn + thân nhỏ, nét lông, bóng khối; quần áo/phụ kiện mặc theo từng vị trí (mũ, kính, cổ, áo, lưng).
 
 ## Cấu trúc
 
-- `server.js` — server Node thuần (HTTP + SSE), mô phỏng theo thời gian thật, lưu JSON.
-- `public/pets.js` — dữ liệu giống loài + bộ vẽ SVG. `public/pet.css` — biểu cảm/hoạt ảnh.
-- `public/index.html`, `style.css`, `app.js` — giao diện và logic phía client. `public/intro.js`, `intro.css` — phim mở đầu, tiệm thú cưng, hướng dẫn.
+- `server.js` — server Node thuần (HTTP + SSE), lưu JSON. Luật chơi nằm ở `public/core.js` + `public/catalog.js` (dùng chung với bản chơi thử).
+- `public/pets.js` — dữ liệu 25 giống + bộ vẽ SVG. `decor.js` — nhà, đồ trang trí, bát, đồ chơi, dụng cụ chăm bé. `stage.js` — điều khiển hoạt ảnh của bé.
+- `public/shop.js` (cửa hàng, tủ đồ, chỉnh nhà, nhiệm vụ), `games.js` (mini game), `app.js` (màn chơi chính).
+- `public/book.js` + `scenes.js` + `book.css` — quyển sách mở đầu và các trang tranh.
+- `demo/` — bản chơi thử 1 file không cần server.
