@@ -321,11 +321,11 @@ const TEST_UNLOCK_ALL=false; // true = every gun and skin open (testing only)
 const isOpen=k=>DEV||TEST_UNLOCK_ALL||WP[k].unlock===0||wOwn.includes(k);
 
 /* ---------- boss logo skins: a chain of unlocks by how much of the previous skin's logo you destroy ----------
-   GAME BOY: 30% of CLASSIC.  ICE: 50% of GAME BOY.  GUNDAM: 50% of the ICE logo on level 2. */
+   GAME BOY: 30% of CLASSIC.  ICE: 100% of GAME BOY.  GUNDAM: 50% of the ICE logo on level 2. */
 const SKINS=[
   {id:'classic',n:'CLASSIC',req:[],glow:'255,60,120'},
   {id:'gb',n:'GAME BOY',req:[{from:'classic',pct:30}],glow:'155,188,15'},
-  {id:'ice',n:'ICE',req:[{from:'gb',pct:50}],glow:'120,210,255'},
+  {id:'ice',n:'ICE',req:[{from:'gb',pct:100}],glow:'120,210,255'},
   {id:'gundam',n:'GUNDAM',req:[{from:'ice2',pct:50}],glow:'90,130,255'}];
 const SKIN_N=Object.fromEntries(SKINS.map(x=>[x.id,x.n]));SKIN_N.ice2='ICE LV2';
 let bestDmg={classic:0,gb:0,ice:0,ice2:0,gundam:0},skinSel=store.get('nullSkin','classic');
