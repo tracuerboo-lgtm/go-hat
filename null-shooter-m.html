@@ -32,7 +32,7 @@ addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 // Every player name has its own profile: progress keys are stored per name; settings and the shared local board stay global.
-const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills'];
+const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills'];
 const PSET=new Set(PKEYS);
 const PROF=(()=>{try{return (localStorage.getItem('nullname')||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,8)||'PLAYER'}catch(e){return 'PLAYER'}})();
 const pkey=k=>PSET.has(k)?k+'@'+PROF:k;
@@ -713,6 +713,7 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(state==='title'){
     if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}
+    if(inR(p,35,262,110,18)){state='quests';questFrom='title';qTab=1;sfx.ok();return}
     return}
   if(state==='over'){if(stateT>40)goSelect();return}
   if(state==='quests'||state==='lb'){panelTap(p);return}
@@ -724,12 +725,19 @@ cv.addEventListener('pointerdown',e=>{
     fire=true}
 });
 function panelTap(p){
-  if(inR(p,BACKB.x,BACKB.y,BACKB.w,BACKB.h)){state='select';sfx.ok();return}
+  if(inR(p,BACKB.x,BACKB.y,BACKB.w,BACKB.h)){state=(state==='quests'&&questFrom==='title')?'title':'select';sfx.ok();return}
+  if(state==='quests'){
+    for(let i=0;i<2;i++)if(inR(p,10+i*82,4,78,14)){qTab=i;sfx.hit();return}
+    if(qTab===1){
+      for(let i=0;i<ACH.length;i++)if(inR(p,110,26+i*39+21,56,13)){const g=achClaim(ACH[i].id);if(g>0){qMsg='DA NHAN +'+g+' TIEN';qMsgT=120}return}
+      if(inR(p,10,266,160,22)){const g=achClaimAll();if(g>0){qMsg='DA NHAN +'+g+' TIEN';qMsgT=120}return}
+    }
+  }
   if(state==='lb'){for(let i=0;i<2;i++)if(inR(p,10+i*82,6,78,14)){lbTab=i;sfx.hit();fetchBoards(true)}}
 }
 function selectTap(p){
   if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}
-  if(inR(p,4,4,32,12)){state='quests';sfx.ok();return}
+  if(inR(p,4,4,32,12)){state='quests';questFrom='select';sfx.ok();return}
   if(inR(p,144,4,32,12)){state='lb';lbTab=0;sfx.ok();fetchBoards(true);return}
   if(inR(p,30,17,120,10)){state='title';return}
   if(inR(p,STARTB.x,STARTB.y,STARTB.w,STARTB.h)){sfx.ok();startGame(dailySel);return}
@@ -793,9 +801,10 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 function quitToSelect(){saveQNow();dailySel=false;paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='select';checkUnlocks();focusSel()}
 function menuTap(p){
   if(inR(p,30,150,120,22)){paused=false;sfx.ok();return}
-  if(inR(p,30,178,120,22)){sfx.no();quitToSelect();return}
-  if(inR(p,30,206,120,22))toggleMute();
+  if(inR(p,15,178,150,22)){sfx.no();quitToSelect();return}
+  if(inR(p,15,206,150,22)){sfx.no();goTitle();return}
 }
+function goTitle(){saveQNow();dailySel=false;paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='title';inp.value=name==='PLAYER'?'':name}
 function throwGrenade(){
   if(state!=='play'||freezeT>0)return;
   if(gren<=0){sfx.no();return}
@@ -1007,7 +1016,35 @@ function loadQ(){
 }
 let Q=loadQ(),qDirty=false;
 function saveQNow(){if(qDirty&&!DEV)store.set('nullQ',JSON.stringify(Q));qDirty=false}
+const ACH=[
+  {id:'fly',n:'HA VAT BAY',m:[10,25,50,100,200,350,500,750,1000,1500],rate:50},
+  {id:'ufo',n:'HA UFO',m:[3,8,15,30,50,75,100,150,200,300],rate:300},
+  {id:'santa',n:'HA ONG GIA NOEL',m:[2,5,10,20,35,50,75,100,150,200],rate:400},
+  {id:'bomb',n:'BAN NO BOM',m:[10,30,60,100,200,350,500,750,1000,1500],rate:40},
+  {id:'logo',n:'PHA LOGO',m:[1,3,5,10,20,35,50,75,100,150],rate:1000},
+  {id:'score',n:'TONG DIEM CHOI',m:[5000,15000,30000,60000,100000,150000,250000,400000,600000,1000000],rate:.1}];
+let ach={c:{},k:{}};try{const o=JSON.parse(store.get('nullAch','{}'));if(o&&o.c)ach={c:o.c||{},k:o.k||{}}}catch(e){}
+const nf=n=>n>=10000?fmtK(n):String(n);
+const achSave=()=>{if(!DEV)store.set('nullAch',JSON.stringify(ach))};
+const achReached=id=>{const a=ACH.find(x=>x.id===id),c=ach.c[id]||0;let r=0;while(r<a.m.length&&c>=a.m[r])r++;return r};
+const achReward=(a,i)=>Math.round(a.m[i]*a.rate);
+const achPending=id=>{const a=ACH.find(x=>x.id===id),r=achReached(id),k=ach.k[id]||0;let sum=0;for(let i=k;i<r;i++)sum+=achReward(a,i);return {n:r-k,sum}};
+const achAllPending=()=>ACH.reduce((t,a)=>{const q=achPending(a.id);return {lines:t.lines+(q.n>0?1:0),sum:t.sum+q.sum}},{lines:0,sum:0});
+function achAdd(id,amt){
+  const a=ACH.find(x=>x.id===id);if(!a)return;
+  const before=achReached(id);ach.c[id]=(ach.c[id]||0)+(amt===undefined?1:amt);
+  const after=achReached(id);
+  if(after>before){toast={t:'NHIEM VU: '+a.n+' MOC '+after+'! VAO MENU DE NHAN',l:170};sfx.ok()}
+  achSave();
+}
+function achClaim(id){
+  const q=achPending(id);if(q.n<=0){sfx.no();return 0}
+  wallet+=q.sum;saveWallet();ach.k[id]=achReached(id);achSave();sfx.ok();return q.sum;
+}
+function achClaimAll(){let t=0;for(const a of ACH)t+=achClaim(a.id)||0;if(t>0)selMsg='DA NHAN +'+t+' TIEN';else sfx.no();return t}
+let qTab=1,questFrom='select',qMsg='',qMsgT=0;
 function qEvent(id,amt){
+  achAdd(id,amt);
   if(Q.d!==dstr())Q=loadQ();
   Q.ids.forEach((qid,i)=>{
     if(qid!==id||Q.done[i])return;
@@ -1242,9 +1279,32 @@ function drawLB(){
   ctext(src,272,src==='ONLINE'?'#5cffb0':'#ffb13a',1);
   R(BACKB.x,BACKB.y,BACKB.w,BACKB.h,'#3a2f60');R(BACKB.x,BACKB.y,BACKB.w,2,'#9a8bd0');ctext('QUAY LAI',BACKB.y+8,'#fff',1);
 }
+function drawAch(){
+  ACH.forEach((a,i)=>{
+    const y=26+i*39,c=ach.c[a.id]||0,r=achReached(a.id),k=ach.k[a.id]||0,full=r>=a.m.length,next=a.m[Math.min(r,a.m.length-1)],pd=achPending(a.id);
+    ctx.fillStyle=pd.n>0?'rgba(255,216,74,.10)':'rgba(255,255,255,.05)';ctx.fillRect(10,y,160,37);
+    ctx.strokeStyle=pd.n>0?'#ffd84a':'#3a2f60';ctx.strokeRect(10.5,y+.5,159,36);
+    text(a.n,14,y+4,'#fff');rtext('MOC '+Math.min(a.m.length,r+(full?0:1))+'/'+a.m.length,166,y+4,'#9a8bd0');
+    R(14,y+13,92,5,'#1c1530');R(14,y+13,Math.round(92*Math.min(1,c/next)),5,full?'#5cffb0':'#41d9ff');
+    const ct=nf(Math.min(c,full?c:next))+'/'+nf(next);rtext(full?nf(c):ct,166,y+12,'#c9c2e8');
+    if(pd.n>0){R(110,y+21,56,13,'#1f7a4c');R(110,y+21,56,1,'#5cffb0');const t='NHAN +'+fmtK(pd.sum);text(t,138-tw(t)/2,y+25,'#fff')}
+    else if(full){R(110,y+21,56,13,'#1c1530');text('XONG',138-tw('XONG')/2,y+25,'#5cffb0')}
+    else{R(110,y+21,56,13,'#1c1530');const t='+'+fmtK(achReward(a,r));text(t,138-tw(t)/2,y+25,'#6a5f90')}
+    text(full?'DA NHAN HET':'THUONG '+fmtK(achReward(a,Math.min(r,a.m.length-1))),14,y+25,full?'#5cffb0':'#ffd84a');
+    for(let j=0;j<a.m.length;j++)R(14+j*9,y+32,7,2,j<k?'#5cffb0':j<r?'#ffd84a':'#2a2244');
+  });
+  const all=achAllPending();
+  R(10,266,160,22,all.sum>0?'#1f7a4c':'#1c1530');if(all.sum>0)R(10,266,160,2,'#5cffb0');
+  ctext(all.sum>0?'NHAN TAT CA +'+fmtK(all.sum)+' TIEN':'CHUA CO GI DE NHAN',274,all.sum>0?'#fff':'#6a5f90',1);
+  if(qMsgT>0)ctext(qMsg,256,'#ffb13a',1);
+}
 function drawQuests(){
   bg();ctx.fillStyle='rgba(5,3,14,.88)';ctx.fillRect(0,0,W,H);
-  ctext('NHIEM VU',6,'#ffd84a',2,'#000');ctext('HOM NAY '+dstr(),26,'#9a8bd0',1);
+  const all=achAllPending();
+  ['HANG NGAY','TICH LUY'+(all.lines>0?' !':'')].forEach((t,i)=>{const x=10+i*82,on=qTab===i;R(x,4,78,14,on?'#1f7a4c':'#1c1530');ctx.strokeStyle=on?'#5cffb0':(i===1&&all.lines>0?'#ffd84a':'#3a2f60');ctx.strokeRect(x+.5,4.5,77,13);ctext(t,8,on?'#fff':'#9a8bd0',1,null,x+39)});
+  if(qTab===1)drawAch();
+  else{
+  ctext('HOM NAY '+dstr(),22,'#9a8bd0',1);
   Q.ids.forEach((id,i)=>{
     const d=QPOOL.find(x=>x.id===id),y=44+i*72,done=Q.done[i];
     ctx.fillStyle=done?'rgba(92,255,176,.12)':'rgba(255,255,255,.05)';ctx.fillRect(10,y,160,64);
@@ -1252,10 +1312,11 @@ function drawQuests(){
     text(d.t,16,y+7,done?'#5cffb0':'#fff');
     R(16,y+22,148,8,'#1c1530');R(16,y+22,Math.round(148*Math.min(1,Q.p[i]/d.n)),8,done?'#5cffb0':'#ffd84a');
     text(Q.p[i]+'/'+d.n,16,y+35,'#c9c2e8');
-    text('THUONG '+d.r+' DIEM',16,y+48,'#ffd84a');
+    text('THUONG '+d.r+' TIEN',16,y+48,'#ffd84a');
     if(done)rtext('XONG!',164,y+35,'#5cffb0');
   });
-  ctext('HOAN THANH TU DONG NHAN DIEM',264,'#6a5f90',1);ctext('DOI NHIEM VU LUC 0H',274,'#6a5f90',1);
+  ctext('HOAN THANH TU DONG NHAN TIEN',264,'#6a5f90',1);ctext('DOI NHIEM VU LUC 0H',274,'#6a5f90',1);
+  }
   R(BACKB.x,BACKB.y,BACKB.w,BACKB.h,'#3a2f60');R(BACKB.x,BACKB.y,BACKB.w,2,'#9a8bd0');ctext('QUAY LAI',BACKB.y+8,'#fff',1);
 }
 const icCache={};
@@ -1274,7 +1335,7 @@ function drawSelect(){
   ctext(name,19,'#5cffb0',1);
   {const a='TIEN '+wallet,b='DIEM '+pts,x0=Math.round(W/2-(tw(a)+8+tw(b))/2);text(a,x0,27,'#ffd84a');text(b,x0+tw(a)+8,27,'#5cf2ff')}drawMute();
   {const nd=Q.done.reduce((a,b)=>a+b,0);
-   R(4,4,32,12,'#1c1530');ctx.strokeStyle=nd>=3?'#5cffb0':'#3a2f60';ctx.strokeRect(4.5,4.5,31,11);text('NV '+nd+'/3',7,8,nd>=3?'#5cffb0':'#c9c2e8');
+   R(4,4,32,12,'#1c1530');ctx.strokeStyle=nd>=3?'#5cffb0':'#3a2f60';ctx.strokeRect(4.5,4.5,31,11);text('NV '+nd+'/3',7,8,nd>=3?'#5cffb0':'#c9c2e8');if(achAllPending().lines>0)R(32,3,5,5,'#e2453c');
    R(144,4,32,12,'#1c1530');ctx.strokeStyle='#3a2f60';ctx.strokeRect(144.5,4.5,31,11);text('XH',147,8,'#c9c2e8');R(166,9,5,5,onl.all&&!onl.err?'#5cffb0':'#6a5f90')}
   const L=LAY();
   ctx.save();ctx.beginPath();ctx.rect(0,VT,W,VB-VT);ctx.clip();
@@ -1477,6 +1538,8 @@ function draw(){
     ctext('BAN MAY BAY UFO = BONUS',130,'#c9c2e8',1);
     ctext('NHAP TEN CUA BAN:',184,'#ffd84a',1);
     if(((time*2)|0)%2)ctext('NHAP TEN ROI BAM OK',246,'#ffd84a',1);
+    {const all=achAllPending();R(35,262,110,18,'#3a2f60');R(35,262,110,2,'#9a8bd0');ctext('NHIEM VU',268,'#fff',1);
+     if(all.lines>0){R(135,257,14,10,'#e2453c');ctext(String(all.lines),259,'#fff',1,null,142)}}
     drawMute();
   }
   hud();
@@ -1484,11 +1547,9 @@ function draw(){
   if(paused){
     ctx.fillStyle='rgba(5,3,14,.82)';ctx.fillRect(0,0,W,H);
     ctext('TAM DUNG',96,'#ffd84a',2,'#000');
-    ctext('RA CHON SUNG SE MAT',124,'#ff9a8a',1);
-    ctext(score+' DIEM DANG CHOI',134,'#ff9a8a',1);
     R(30,150,120,22,'#1f7a4c');R(30,150,120,2,'#5cffb0');ctext('TIEP TUC',158,'#fff',1,'#0e3d26');
-    R(30,178,120,22,'#7a1f2a');R(30,178,120,2,'#ff5a6a');ctext('THOAT - MAT DIEM',186,'#fff',1,'#3d0e14');
-    R(30,206,120,22,'#3a2f60');R(30,206,120,2,'#9a8bd0');ctext('NHAC: '+(muted?'TAT':'BAT'),214,'#fff',1);
+    R(15,178,150,22,'#7a1f2a');R(15,178,150,2,'#ff5a6a');ctext('VE CHON SUNG (MAT DIEM)',186,'#fff',1,'#3d0e14');
+    R(15,206,150,22,'#5a1a4a');R(15,206,150,2,'#d45ab0');ctext('VE MAN HINH CHINH (MAT DIEM)',214,'#fff',1,'#2a0a22');
   }
   if(state==='play'||state==='boom'||state==='evolve')crosshair();
   ctx.restore();
