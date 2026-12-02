@@ -67,6 +67,7 @@
     <div class="playframe">
       <div class="scene" id="scene" data-phase="day"></div>
       <div class="hud" id="hud"></div>
+      <div class="actbar" id="actbar"></div>
       <div class="tools">
         <button id="tbShop" title="Cửa hàng" aria-label="Cửa hàng">🛍️</button>
         <button id="tbWear" title="Tủ đồ" aria-label="Tủ đồ">👕</button>
@@ -74,18 +75,20 @@
         <button id="tbGame" title="Mini game" aria-label="Mini game">🎮</button>
         <button id="tbHome" title="Chỉnh nhà" aria-label="Chỉnh nhà">🏠</button>
       </div>
-      <div class="actbar" id="actbar"></div>
     </div>
 
-    <div class="tabs" id="tabs">
-      <button class="on" data-tab="mate">👀 Bạn ấy<i class="ond" id="mateDot"></i></button>
-      <button data-tab="log">📜 Nhật ký</button>
-      <button data-tab="chat">💬 Chat<i id="unread" hidden></i></button>
-    </div>
-    <div class="pager" id="pager">
-      <div class="pp" data-p="mate"><div class="panel card" id="otherCard"></div></div>
-      <div class="pp" data-p="log"><div class="card feed" id="tabLog"></div></div>
-      <div class="pp" data-p="chat"><div class="card feed" id="tabChat"><div id="chatList"></div><form id="chatForm" class="row"><input id="chatIn" maxlength="200" placeholder="Nhắn cho bạn đồng hành…" autocomplete="off"><button class="btn alt">Gửi</button></form></div></div>
+    <div class="sheet" id="sheet">
+      <button class="grab" id="grab" aria-label="Mở rộng / thu gọn"></button>
+      <div class="tabs" id="tabs">
+        <button class="on" data-tab="mate">👀 Bạn ấy<i class="ond" id="mateDot"></i></button>
+        <button data-tab="log">📜 Nhật ký</button>
+        <button data-tab="chat">💬 Chat<i id="unread" hidden></i></button>
+      </div>
+      <div class="pager" id="pager">
+        <div class="pp" data-p="mate"><div class="panel card" id="otherCard"></div></div>
+        <div class="pp" data-p="log"><div class="card feed" id="tabLog"></div></div>
+        <div class="pp" data-p="chat"><div class="card feed" id="tabChat"><div id="chatList"></div><form id="chatForm" class="row"><input id="chatIn" maxlength="200" placeholder="Nhắn cho bạn đồng hành…" autocomplete="off"><button class="btn alt">Gửi</button></form></div></div>
+      </div>
     </div>
   </section>
 </main>

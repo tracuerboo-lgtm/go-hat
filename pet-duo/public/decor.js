@@ -72,7 +72,7 @@
     rug_green: () => svg('0 0 200 80', shp('ellipse', 'cx="100" cy="40" rx="96" ry="36"', '#6cc57a') + shp('ellipse', 'cx="100" cy="40" rx="76" ry="27"', '#8fd98a', 3) + [30, 70, 110, 150].map((x, i) => `<path d="M${x + 12} ${44 + (i % 2) * 6} l3 -9 l3 9 l4 -11 l3 11" stroke="#3f9a5a" stroke-width="3" fill="none" stroke-linecap="round"/>`).join(''), 'rug'),
   };
   // vị trí mặc định theo ô; từng món có thể ghi đè
-  const SLOT_STYLE = { wallL: 'left:3%;top:21%;width:17%', wallR: 'right:3%;top:21%;width:17%', ceil: 'left:6%;top:0;width:14%', floorL: 'left:1%;bottom:31%;width:22%', floorR: 'right:1%;bottom:31%;width:21%', rug: 'left:16%;bottom:2%;width:68%' };
+  const SLOT_STYLE = { wallL: 'left:3%;top:21%;width:17%', wallR: 'right:3%;top:21%;width:17%', ceil: 'left:6%;top:0;width:14%', floorL: 'left:1%;bottom:31%;width:22%', floorR: 'right:1%;bottom:31%;width:21%', rug: 'left:16%;bottom:14%;width:68%' };
   const ITEM_STYLE = { pennants: 'left:1%;top:6%;width:34%', calendar: 'right:3%;top:20%;width:13%', shelf_plant: 'right:2%;top:23%;width:17%', bunting: 'left:0;top:0;width:100%', star_mobile: 'right:8%;top:0;width:15%', lamp_pendant: 'left:44%;top:0;width:11%', cat_tree: 'left:1%;bottom:31%;width:19%', bookcase: 'left:1%;bottom:31%;width:18%', toybox: 'left:2%;bottom:30%;width:17%', plant_pot: 'left:1%;bottom:30%;width:17%', lamp_floor: 'right:3%;bottom:30%;width:11%', fishtank: 'right:1%;bottom:30%;width:19%', armchair: 'right:1%;bottom:30%;width:21%', scratcher: 'right:3%;bottom:30%;width:14%', neon_heart: 'right:5%;top:22%;width:14%', clock: 'left:4%;top:21%;width:14%' };
 
   /* ---------------- bát ăn / bát nước / đồ chơi / giường ---------------- */
@@ -118,15 +118,15 @@
     const deco = ['wallL', 'wallR', 'ceil'].map(sl => slots[sl] && DECOR[slots[sl]] ? `<div class="dec ${slots[sl]}" style="${placeStyle(slots[sl], sl)}">${DECOR[slots[sl]]()}</div>` : '').join('');
     const floorItems = ['floorL', 'floorR'].map(sl => slots[sl] && DECOR[slots[sl]] ? `<div class="dec ${slots[sl]}" style="${placeStyle(slots[sl], sl)}">${DECOR[slots[sl]]()}</div>` : '').join('');
     const rug = slots.rug && DECOR[slots.rug] ? `<div class="dec rugd" style="${placeStyle(slots.rug, 'rug')}">${DECOR[slots.rug]()}</div>` : '';
-    const toy = TOY[equip.toy] ? `<div class="prop toy" style="left:60%;bottom:5%;width:9%">${TOY[equip.toy]()}</div>` : '';
+    const toy = TOY[equip.toy] ? `<div class="prop toy" style="left:60%;bottom:16%;width:9%">${TOY[equip.toy]()}</div>` : '';
     return `<div class="layer wall pat-${th.pat}"></div>
       <div class="layer deco"><div class="win-wrap">${windowSvg(home.theme)}</div>${deco}<div class="lamp"></div></div>
       <div class="layer floor"><div class="floor-plane fl-${home.floor}"></div></div>
       <div class="layer rugl">${rug}</div>
       <div class="layer props">${floorItems}
-        <div class="prop bed" style="left:68%;bottom:4%;width:27%">${bedSvg(th.bed)}</div>
-        <div class="prop bowl-food" style="left:8%;bottom:4.5%;width:17%">${bowlSvg(equip.food, false)}</div>
-        <div class="prop bowl-water" style="left:26%;bottom:4.5%;width:17%">${bowlSvg(equip.water, true)}</div>${toy}</div>`;
+        <div class="prop bed" style="left:68%;bottom:15%;width:27%">${bedSvg(th.bed)}</div>
+        <div class="prop bowl-food" style="left:8%;bottom:15%;width:17%">${bowlSvg(equip.food, false)}</div>
+        <div class="prop bowl-water" style="left:26%;bottom:15%;width:17%">${bowlSvg(equip.water, true)}</div>${toy}</div>`;
   }
   function applyTheme(el, home) {
     const th = THEME[home.theme] || THEME.cozy;

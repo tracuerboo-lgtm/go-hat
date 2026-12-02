@@ -211,7 +211,12 @@
     if (t === 'chat') { $('#unread').hidden = true; const f = $$('.pp')[2]; setTimeout(() => { f.scrollTop = f.scrollHeight; }, 60); }
   }
   pager.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const i = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth)); if (TABS[i] && TABS[i] !== tab) { tab = TABS[i]; $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); if (tab === 'chat') $('#unread').hidden = true; } }, 80); });
-  $$('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  const sheet = $('#sheet'), setOpen = (o) => sheet.classList.toggle('open', o);
+  $$('.tabs button').forEach(b => b.onclick = () => { setTab(b.dataset.tab); setOpen(true); });
+  $('#grab').onclick = () => setOpen(!sheet.classList.contains('open'));
+  let dragY = null; sheet.addEventListener('pointerdown', e => { if (e.target.closest('.grab, .tabs')) dragY = e.clientY; });
+  document.addEventListener('pointerup', e => { if (dragY == null) return; const dy = e.clientY - dragY; dragY = null; if (dy < -28) setOpen(true); else if (dy > 28) setOpen(false); });
+  $('.playframe').addEventListener('pointerdown', () => { if (sheet.classList.contains('open')) setOpen(false); });
   $('#chatForm').addEventListener('submit', async e => { e.preventDefault(); const t = $('#chatIn').value.trim(); if (!t) return; $('#chatIn').value = ''; await call('chat', { text: t }); });
   async function renamePet() { const n = prompt('Đổi tên bé:', S.pet.name); if (n && n.trim()) await call('rename', { name: n.trim() }); }
 

@@ -93,6 +93,22 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 .act .cd { border-radius: 11px; font-size: 15px; }
 .in-game .tabs { margin: 4px 0 0; } .tabs .ond { position: absolute; top: 5px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #c9bbb8; border: 2px solid var(--brown); } .tabs .ond.on { background: var(--green); }
 .mateinfo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .mateinfo .chip { font-size: 12.5px; }
-.petwrap > .pet-box { width: 54%; bottom: 2%; }
+.petwrap > .pet-box { width: 54%; bottom: 15%; }
 .in-game .bubble { top: 3%; max-width: 46%; font-size: 12px; }
 @media (max-height: 700px) { .playframe { height: 56dvh; } }
+
+/* ===== BỐ CỤC C: hai cột bên + thanh chỉ số trên + ngăn kéo vuốt lên ===== */
+.in-game #s-game { position: relative; }
+.in-game .playframe { height: 66dvh; min-height: 360px; display: block; }
+.in-game .playframe .scene { position: absolute; inset: 0; width: 100%; height: 100%; flex: none; }
+.in-game .hud { left: 50%; transform: translateX(-50%); top: 8px; flex-direction: row; gap: 8px; padding: 4px 12px; border-radius: 999px; }
+.in-game .hud .stat { grid-template-columns: 20px 58px; gap: 4px; }
+.in-game .actbar { position: absolute; left: 8px; top: 56px; bottom: 8px; z-index: 12; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding: 0; background: none; border: 0; overflow-y: auto; overflow-x: visible; width: 48px; }
+.in-game .actbar .act { width: 44px; height: 44px; flex: none; }
+.in-game .tools { top: 56px; }
+.in-game .bubble { max-width: 56%; top: 62px; font-size: 12px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(100dvh - 66dvh - 74px); min-height: 150px; display: flex; flex-direction: column; gap: 6px; padding: 4px 8px 6px; background: linear-gradient(180deg, #fffaf0, #fbe9cf); border: 4px solid var(--brown); border-bottom: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 14px rgba(58,31,58,.3); transition: height .32s cubic-bezier(.3,1,.4,1); }
+.sheet.open { height: 70dvh; }
+.sheet .grab { flex: none; width: 64px; height: 12px; margin: 0 auto; border: 0; padding: 0; background: transparent; cursor: pointer; position: relative; } .sheet .grab::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 6px; border-radius: 3px; background: #b9a3a3; }
+.sheet .tabs { margin: 0; flex: none; } .sheet .pager { flex: 1; min-height: 0; } .sheet .pp .card { box-shadow: 0 4px 0 var(--brown); }
+@media (max-height: 700px) { .in-game .playframe { height: 62dvh; } .sheet { height: calc(100dvh - 62dvh - 74px); } }
