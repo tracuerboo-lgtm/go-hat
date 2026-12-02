@@ -641,8 +641,8 @@ function shoot(){
         if(f.hp<=0){
           flyers.splice(i,1);sfx.pop();qEvent('fly');if(f.k==='ufo')qEvent('ufo');if(f.k==='sleigh')qEvent('santa');const pts=FLY[f.k].pts;score+=pts;floaters.push({x:q.x,y:q.y-4,t:'+'+pts,l:40});
           for(let k=0;k<16;k++)particles.push({x:q.x+f.w/2,y:q.y+f.h/2,vx:rnd(-2,2),vy:rnd(-2,1),l:rnd(15,35),c:['#fff','#ffd84a','#ff6a3a','#41d9ff'][k%4],s:1,g:.1});
-          if(f.k==='ufo'){tl=Math.min(5400,tl+180);floaters.push({x:q.x,y:q.y+6,t:'+3 SEC',l:50})}
-          else if(f.k==='sleigh'){tl=Math.min(5400,tl+300);floaters.push({x:q.x,y:q.y+6,t:'+5 SEC',l:50})}
+          if(f.k==='ufo'){tl=Math.min(5400,tl+300);floaters.push({x:q.x,y:q.y+6,t:'+5 SEC',l:50})}
+          else if(f.k==='sleigh'){if(lives<maxLives){lives++;floaters.push({x:q.x,y:q.y+6,t:'+1 TIM',l:60});sfx.ok()}else floaters.push({x:q.x,y:q.y+6,t:'TIM DAY',l:50})}
         }else particles.push({x:sx,y:sy,vx:rnd(-1,1),vy:rnd(-1,1),l:8,c:'#fff',s:1,g:0});
         break}}
     if(!fh)combo=0;
