@@ -28,6 +28,7 @@ Bấm **Mở sách**: bìa sách (vuốt sang trái hoặc chạm để mở) �
 
 ## Trong nhà
 
+- **Bé lớn lên theo thời gian thật**: nhận về ở tiệm là bé sơ sinh (đầu to, mắt to, thân bé), lớn qua 4 giai đoạn Sơ sinh → Bé con → Thiếu niên → Trưởng thành trong 14 ngày (chỉnh ở `GROW` trong `catalog.js`). Lên giai đoạn có thông báo, nhật ký và hiệu ứng.
 - **Bé biết di chuyển**: đi quanh nhà, làm nũng (giơ tay, nghiêng đầu), nhìn quanh, vươn vai, đánh hơi bát, chơi đồ chơi… Ngủ thì tự về giường.
 - **Mỗi hành động có hoạt ảnh riêng**: cho ăn/uống (tay đổ hạt/nước vào bát, bé bò ra ăn dần), ném bánh quy (bé nhảy lên đớp, thả xuống đất rồi ăn từng miếng), chải lông (lược chải, lông bay), tắm (vòi sen, bọt xà phòng, bé lắc nước), chơi (ném đồ chơi bé đuổi theo / cần câu lông vũ), vuốt ve, đi dạo (chạy ra khỏi khung rồi quay về).
 - **Cửa hàng** (xu dùng chung): đồ trang trí nhà (23 món, 6 ô), quần áo & phụ kiện (24 món, 5 vị trí, chọn màu), bát ăn/bát nước, đồ chơi, quà dùng một lần (pate, xương, sữa). **Tủ đồ** để mặc/đổi. **Chỉnh nhà** bất cứ lúc nào.

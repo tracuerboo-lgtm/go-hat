@@ -118,15 +118,15 @@
     const deco = ['wallL', 'wallR', 'ceil'].map(sl => slots[sl] && DECOR[slots[sl]] ? `<div class="dec ${slots[sl]}" style="${placeStyle(slots[sl], sl)}">${DECOR[slots[sl]]()}</div>` : '').join('');
     const floorItems = ['floorL', 'floorR'].map(sl => slots[sl] && DECOR[slots[sl]] ? `<div class="dec ${slots[sl]}" style="${placeStyle(slots[sl], sl)}">${DECOR[slots[sl]]()}</div>` : '').join('');
     const rug = slots.rug && DECOR[slots.rug] ? `<div class="dec rugd" style="${placeStyle(slots.rug, 'rug')}">${DECOR[slots.rug]()}</div>` : '';
-    const toy = TOY[equip.toy] ? `<div class="prop toy" style="left:60%;bottom:16%;width:9%">${TOY[equip.toy]()}</div>` : '';
+    const toy = TOY[equip.toy] ? `<div class="prop toy" style="left:60%;bottom:17%;width:9%">${TOY[equip.toy]()}</div>` : '';
     return `<div class="layer wall pat-${th.pat}"></div>
       <div class="layer deco"><div class="win-wrap">${windowSvg(home.theme)}</div>${deco}<div class="lamp"></div></div>
       <div class="layer floor"><div class="floor-plane fl-${home.floor}"></div></div>
       <div class="layer rugl">${rug}</div>
       <div class="layer props">${floorItems}
-        <div class="prop bed" style="left:68%;bottom:15%;width:27%">${bedSvg(th.bed)}</div>
-        <div class="prop bowl-food" style="left:8%;bottom:15%;width:17%">${bowlSvg(equip.food, false)}</div>
-        <div class="prop bowl-water" style="left:26%;bottom:15%;width:17%">${bowlSvg(equip.water, true)}</div>${toy}</div>`;
+        <div class="prop bed" style="left:4%;bottom:36%;width:22%">${bedSvg(th.bed)}</div>
+        <div class="prop bowl-food" style="left:6%;bottom:14%;width:15%">${bowlSvg(equip.food, false)}</div>
+        <div class="prop bowl-water" style="left:79%;bottom:14%;width:15%">${bowlSvg(equip.water, true)}</div>${toy}</div>`;
   }
   function applyTheme(el, home) {
     const th = THEME[home.theme] || THEME.cozy;

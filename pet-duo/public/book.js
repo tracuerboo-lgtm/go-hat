@@ -40,7 +40,7 @@
       pg({ html: () => cagesHtml(st), mount: (el, b) => cagesMount(el, b, st) }),
     ];
     const how = [
-      pg({ html: () => scn(SCN.S.how1(cfg()), 'Bé thú cưng này là của chung. Bạn và một người bạn đồng hành cùng nuôi bé <b>trong thời gian thật</b>: tắt máy rồi bé vẫn đói, vẫn buồn ngủ và vẫn nhớ hai bạn.'), next: true }),
+      pg({ html: () => scn(SCN.S.how1(cfg()), 'Bé thú cưng này là của chung. Hai bạn cùng nuôi bé <b>trong thời gian thật</b>: tắt máy bé vẫn đói, vẫn buồn ngủ, và bé sẽ <b>lớn dần</b> từ sơ sinh đến trưởng thành.'), next: true }),
       pg({ html: () => scn(SCN.S.how2(cfg()), '<b>Quản gia bụng</b> lo ăn, uống, tắm. <b>Bạn đồng hành</b> lo chơi, ôm, ru ngủ. Mỗi người chỉ thấy số liệu của vai mình, hãy nhìn bé và nhắn tin cho nhau nhé.'), next: true }),
       pg({ html: () => scn(SCN.S.how3(cfg()), 'Chăm bé, làm nhiệm vụ và chơi mini game để <b>kiếm xu</b>. Dùng xu mua đồ trang trí nhà, quần áo, bát ăn, đồ chơi và quà cho bé!'), next: true }),
     ];
@@ -54,19 +54,19 @@
   /* ----- trang chọn bé (6 lồng) ----- */
   function cagesHtml(st) {
     const zone = st.zone || 'cat'; if (!lineups[zone]) lineups[zone] = newLineup(zone);
-    return `<div class="scn">${SCN.S.cages(zone)}<div class="cages" id="cages"></div><div class="rowb cagebtns"><button class="btn mini alt" id="cBack">‹ Về sảnh</button><button class="btn mini alt" id="cShuf">🔄 Lô khác</button></div></div><div class="pick-sheet" id="pickSheet" hidden></div>`;
+    return `<div class="scn">${SCN.S.cages(zone)}<div class="cages" id="cages"></div><div class="rowb cagebtns"><button class="btn mini alt" id="cBack">‹ Về sảnh</button><button class="btn mini alt" id="cShuf">🔄 Lô khác</button></div><div class="cap">Các bạn nhỏ ở đây còn bé xíu. Bé sẽ <b>lớn dần theo thời gian thật</b>.</div></div><div class="pick-sheet" id="pickSheet" hidden></div>`;
   }
   function cagesMount(el, b, st) {
     const zone = st.zone, items = lineups[zone]; let chosen = -1;
     const grid = $('#cages', el), sheet = $('#pickSheet', el);
     const paint = () => {
-      grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = P.defaultConfig(br.id, it.coatIdx); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${headSvg(cfg, i === chosen ? 'ex-happy' : 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
+      grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = Object.assign(P.defaultConfig(br.id, it.coatIdx), { growth: .08 }); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${fullSvg(cfg, i === chosen ? 'ex-happy' : 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
       $$('.cage', grid).forEach(c => c.onclick = () => { chosen = +c.dataset.i; sfx.pop(); paint(); show(); });
     };
     const show = () => {
       if (chosen < 0) { sheet.hidden = true; return; } const it = items[chosen], br = P.BREED_BY_ID[it.breed], coat = br.coats[it.coatIdx];
       sheet.hidden = false; sheet.innerHTML = `<b>${esc(br.name)}</b><small>${esc(br.origin)} · lông ${esc(coat.name)}</small><p>${esc(br.blurb)}</p><div class="rowb"><button class="btn mini alt" id="pNo">Xem tiếp</button><button class="btn mini" id="pYes">💞 Chọn bé này</button></div>`;
-      $('#pNo', sheet).onclick = () => { chosen = -1; paint(); show(); }; $('#pYes', sheet).onclick = () => { st.pick = { breed: it.breed, coatIdx: it.coatIdx }; st.cfg = P.defaultConfig(it.breed, it.coatIdx); st.cfg.wear = { neck: { id: 'collar', c: '#e0524d' } }; sfx.yay(); b.next(); };
+      $('#pNo', sheet).onclick = () => { chosen = -1; paint(); show(); }; $('#pYes', sheet).onclick = () => { st.pick = { breed: it.breed, coatIdx: it.coatIdx }; st.cfg = P.defaultConfig(it.breed, it.coatIdx); st.cfg.growth = .08; st.cfg.wear = { neck: { id: 'collar', c: '#e0524d' } }; sfx.yay(); b.next(); };
     };
     $('#cBack', el).onclick = () => b.prev(); $('#cShuf', el).onclick = () => { sfx.pop(); lineups[zone] = newLineup(zone); items.length = 0; lineups[zone].forEach(x => items.push(x)); chosen = -1; paint(); show(); };
     paint();
@@ -74,7 +74,7 @@
 
   /* ----- trang đặt tên + cây bút ----- */
   function nameHtml(st) {
-    return `<div class="scn">${SCN.S.desk()}<div class="deskwrap"><h3 class="ph">Sổ nhận nuôi</h3><div class="cert"><div class="photo" id="photo">${fullSvg(st.cfg, 'ex-happy')}</div>
+    return `<div class="scn">${SCN.S.desk()}<div class="deskwrap"><h3 class="ph">Sổ nhận nuôi</h3><div class="cert"><div class="photo" id="photo">${fullSvg(st.cfg, 'ex-happy')}</div><p class="growhint">🍼 Bé còn nhỏ xíu, sẽ lớn dần theo thời gian thật.</p>
       <div class="lines"><label>Bé là:</label><div class="written-wrap"><input id="nName" maxlength="16" placeholder="Viết tên bé…" autocomplete="off"><div class="written" id="written"></div><svg class="penu" id="penu" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M2 6 Q50 1 100 6 T198 5" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="pen" id="pen"><svg viewBox="0 0 40 90"><path d="M20 88 L10 62 L30 62Z" fill="#ffe0b0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M20 88 L17 78 L23 78Z" fill="${INK}"/><rect x="10" y="10" width="20" height="54" rx="6" fill="#e0524d" stroke="${INK}" stroke-width="3.5"/><rect x="10" y="10" width="20" height="54" rx="6" fill="url(#dcOv)"/><rect x="13" y="2" width="14" height="12" rx="4" fill="#8a6fd6" stroke="${INK}" stroke-width="3"/></svg></div></div><button class="dice" id="nDice" title="Gợi ý tên">🎲</button></div>
       <div class="lines2"><label>Người nuôi:</label><span class="owner">${esc(PD.myName())}</span></div><div class="stampd" id="stamp"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#e0524d" stroke-width="5"/><g fill="#e0524d"><ellipse cx="40" cy="48" rx="13" ry="10"/><circle cx="25" cy="36" r="5.5"/><circle cx="34" cy="28" r="5.5"/><circle cx="46" cy="28" r="5.5"/><circle cx="55" cy="36" r="5.5"/></g></svg></div></div>
       <div class="chips" id="nCoats"></div>
@@ -83,7 +83,7 @@
   function nameMount(el, b, st) {
     const br = P.BREED_BY_ID[st.cfg.breed]; let coatIdx = st.pick.coatIdx, written = false;
     const draw = () => { $('#photo', el).innerHTML = fullSvg(st.cfg, 'ex-happy'); };
-    const chips = () => { const box = $('#nCoats', el); box.innerHTML = br.coats.map((c, i) => `<button class="${i === coatIdx ? 'on' : ''}" data-i="${i}"><i style="background:${c.base}"></i>${esc(c.name)}</button>`).join(''); $$('button', box).forEach(x => x.onclick = () => { if (written) return; coatIdx = +x.dataset.i; st.cfg = Object.assign(P.defaultConfig(br.id, coatIdx), { wear: st.cfg.wear }); chips(); draw(); }); };
+    const chips = () => { const box = $('#nCoats', el); box.innerHTML = br.coats.map((c, i) => `<button class="${i === coatIdx ? 'on' : ''}" data-i="${i}"><i style="background:${c.base}"></i>${esc(c.name)}</button>`).join(''); $$('button', box).forEach(x => x.onclick = () => { if (written) return; coatIdx = +x.dataset.i; st.cfg = Object.assign(P.defaultConfig(br.id, coatIdx), { wear: st.cfg.wear, growth: .08 }); chips(); draw(); }); };
     chips(); const input = $('#nName', el);
     $('#nDice', el).onclick = () => { if (written) return; sfx.pop(); input.value = NAMES[st.zone][Math.floor(Math.random() * NAMES[st.zone].length)]; };
     setTimeout(() => input.focus({ preventScroll: true }), 700);

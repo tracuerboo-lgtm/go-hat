@@ -493,6 +493,8 @@
       light: cfg.light || coatDef.light, pattern: cfg.pattern || coatDef.pattern, marks: coatDef.marks, tan: coatDef.tan, ragdoll: coatDef.ragdoll, muzzleColor: coatDef.muzzleColor,
     };
     const uid = 'u' + (++_uid);
+    const gr = cfg.growth == null ? 1 : Math.max(0, Math.min(1, +cfg.growth));
+    const gk = { scale: .56 + .44 * gr, head: 1.2 - .2 * gr, body: .76 + .24 * gr, eye: 1.55 - .55 * gr, ear: 1.2 - .2 * gr };
     const rnd = mulberry(hashStr(b.id + (cfg.coat || '')));
     const isCat = b.form === 'cat', hairless = b.fur === 'none';
     const base = c.base, light = c.light, accent = c.accent;
@@ -502,11 +504,11 @@
     const hasSocks = c.pattern === 'bicolor' && (c.marks || b.marks || []).includes('socks');
     const pointsDark = c.pattern === 'points' && !c.ragdoll;
     const limbCol = hasSocks || c.ragdoll ? light : (pointsDark ? accent : mix(shade(base, -.1), '#b9774a', .38));
-    const kx = 1.1 * (b.bodyType === 'wide' ? 1.06 : b.bodyType === 'chubby' ? 1.03 : b.bodyType === 'slim' ? .94 : 1);
-    const BODY_D = bodyPath(kx), HEAD_D = headPath(b.headScale);
+    const kx = gk.body * 1.1 * (b.bodyType === 'wide' ? 1.06 : b.bodyType === 'chubby' ? 1.03 : b.bodyType === 'slim' ? .94 : 1);
+    const BODY_D = bodyPath(kx), HEAD_D = headPath([b.headScale[0] * gk.head, b.headScale[1] * gk.head]);
 
     /* ----- khuôn mặt: bé xíu, đặt thấp, cách xa nhau ----- */
-    const eyeY = isCat ? 214 : 210, gap = b.eyeGap * 1.4, er = b.eyeR * .86, eyeX = [200 - gap, 200 + gap];
+    const eyeY = isCat ? 214 : 210, gap = b.eyeGap * 1.4, er = b.eyeR * .86 * gk.eye, eyeX = [200 - gap, 200 + gap];
     const muz = b.muzzle, flat = muz === 'flat';
     const noseY = isCat ? (flat ? 230 : muz === 'catShort' ? 232 : 234) : (flat ? 228 : muz === 'long' ? 234 : muz === 'short' ? 232 : 230);
     const mouthY = noseY + (isCat ? 12 : flat ? 16 : muz === 'long' ? 22 : 17);
@@ -529,7 +531,7 @@
     const tailG = `<g transform="translate(400 0) scale(-1 1)"><g transform="translate(40 0)"><g class="tail-g">${tail}</g></g></g>`;
 
     /* ----- tai ----- */
-    const es = b.earScale, spec = earSpec(b.ears);
+    const es = [b.earScale[0] * gk.ear, b.earScale[1] * gk.ear], spec = earSpec(b.ears);
     const innerCol = hairless ? '#f1aab0' : (pointsDark || (c.pattern === 'bicolor' && b.id === 'husky') ? mix(accent, '#f2a9b3', .35) : mix(base, '#f29aa8', .5));
     const mirror = (inner) => [false, true].map(m => `<g transform="${m ? 'translate(400 0) scale(-1 1)' : ''} translate(150 130) scale(${m ? 1.08 : .94}) translate(-150 -130)">${inner(m)}</g>`).join('');
     const earBack = !spec.back ? '' : mirror((m) => `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)">
@@ -657,7 +659,7 @@
       <g class="fx fx-zzz" fill="#6a78ff" stroke="${OL}" stroke-width="1.5" font-family="system-ui,sans-serif" font-weight="900"><text class="z1" x="318" y="132" font-size="38">Z</text><text class="z2" x="344" y="98" font-size="30">z</text><text class="z3" x="362" y="70" font-size="22">z</text></g>
       <g class="fx fx-growl"><path d="M110 350 q-10 -8 0 -16 M290 350 q10 -8 0 -16" stroke="#d0506a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
 
-    const sc = f1(b.size * .9);
+    const sc = f1(b.size * .9 * gk.scale);
     const defs = `<defs>
       <clipPath id="cbd_${uid}"><path d="${BODY_D}"/></clipPath><clipPath id="chd_${uid}"><path d="${HEAD_D}"/></clipPath>
       <clipPath id="ce_${uid}"><rect x="40" y="40" width="160" height="130"/></clipPath>

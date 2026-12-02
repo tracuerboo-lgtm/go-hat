@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const H = root.HOME;
-  const POS = { food: 16, water: 34, bed: 81, center: 50, toy: 65, outR: 135, outL: -35 };
+  const POS = { food: 19, water: 81, bed: 15, center: 50, toy: 62, outR: 135, outL: -35 };
   let R = null, el = null, cur = 50, running = false, q = [], sleeping = false, idleT = null, mood = 'normal', equip = {}, stopped = false;
   const ext = new Set(); let exOverride = '';
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -150,11 +150,12 @@
     R.petBox.style.left = POS.outL + '%'; cur = POS.outL; await wait(100); await walkTo(POS.center, { run: true });
     const q2 = petRect(); emoji(['🍃', '✨'], q2.cx, q2.top, 3); await wait(400); setEx('');
   }
+  const bedPose = (on) => { R.petBox.style.bottom = on ? '33%' : ''; R.petBox.style.width = on ? '38%' : ''; };
   async function sSleep() {
-    await walkTo(POS.bed); setExt('curled', true); await wait(600);
+    await walkTo(POS.bed); bedPose(true); await wait(500); setExt('curled', true); await wait(500);
   }
   async function sWake() {
-    setExt('curled', false); setEx('happy'); await anim(R.petBox, [{ transform: 'translateX(-50%) scale(1,1)' }, { transform: 'translateX(-50%) scale(.94,1.14)', offset: .5 }, { transform: 'translateX(-50%) scale(1,1)' }], { duration: 900 }); R.petBox.style.transform = 'translateX(-50%)'; setEx('');
+    bedPose(false); setExt('curled', false); setEx('happy'); await anim(R.petBox, [{ transform: 'translateX(-50%) scale(1,1)' }, { transform: 'translateX(-50%) scale(.94,1.14)', offset: .5 }, { transform: 'translateX(-50%) scale(1,1)' }], { duration: 900 }); R.petBox.style.transform = 'translateX(-50%)'; setEx('');
     await walkTo(POS.center);
   }
   const SCENES = { feed: sEat, water: sDrink, treat: sTreat, brush: sBrush, bath: sBath, play: sPlay, cuddle: sCuddle, walk: sWalk, sleep: sSleep, wake: sWake };
@@ -165,7 +166,7 @@
     { w: 3, f: async () => { await walkTo(rnd(26, 74)); await walkTo(rnd(26, 74)); } },
     { w: 3, f: async () => { setExt('look' + (Math.random() < .5 ? 'l' : 'r'), true); await wait(1800); setExt('lookl', false); setExt('lookr', false); } },
     { w: 3, f: async () => { setExt('begging', true); const p = petRect(); R.bubble.dataset.say = 'Chơi với bé đi~'; emoji(['💗'], p.cx, p.top, 2); await wait(2600); setExt('begging', false); } },
-    { w: 2, f: async () => { const t = Math.random() < .5 ? POS.food : POS.water; await walkTo(t + 6); setExt('lookl', true); await wait(1400); setExt('lookl', false); await walkTo(rnd(30, 70)); } },
+    { w: 2, f: async () => { const t = Math.random() < .5 ? POS.food + 7 : POS.water - 7; await walkTo(t); setExt('lookl', true); await wait(1400); setExt('lookl', false); await walkTo(rnd(30, 70)); } },
     { w: 2, f: async () => { await walkTo(POS.toy); await jump(petRect().height * .25, 480); await jump(petRect().height * .25, 480); } },
     { w: 2, f: async () => { setExt('stretch', true); await wait(1600); setExt('stretch', false); } },
     { w: 1, f: async () => { setExt('act-shake', true); await wait(700); setExt('act-shake', false); } },
@@ -183,7 +184,7 @@
 
   const Stage = {
     onChange: null, POS,
-    mount(refs, scene, eq, state) { stop(); R = refs; el = scene; equip = eq || {}; stopped = false; cur = 50; q = []; running = false; ext.clear(); exOverride = ''; sleeping = !!(state && state.sleeping); if (sleeping) { cur = POS.bed; R.petBox.style.left = POS.bed + '%'; ext.add('curled'); } scheduleIdle(); },
+    mount(refs, scene, eq, state) { stop(); R = refs; el = scene; equip = eq || {}; stopped = false; cur = 50; q = []; running = false; ext.clear(); exOverride = ''; sleeping = !!(state && state.sleeping); if (sleeping) { cur = POS.bed; R.petBox.style.left = POS.bed + '%'; bedPose(true); ext.add('curled'); } scheduleIdle(); },
     setEquip(eq) { equip = eq || {}; },
     play(name, variant) { if (!R) return; if (q.length > 5) q.shift(); q.push([name === 'sleep' ? 'sleep' : name, variant]); pump(); },
     // đồng bộ trạng thái ngủ/thức (kể cả khi vào lại phòng)

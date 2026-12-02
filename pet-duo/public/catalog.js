@@ -63,6 +63,8 @@
   const GAMES = { catch: { name: 'Hứng bánh quy', rate: 1, max: 35 }, memory: { name: 'Lật hình ghép đôi', rate: 0.4, max: 40 }, whack: { name: 'Bắt chuột nghịch ngợm', rate: 1, max: 35 } };
   const GAME_DAILY_CAP = 150;
   const START_COINS = 120;
+  // lớn lên theo thời gian thật: g = tuổi / days; mỗi mốc [id, tên, icon, g bắt đầu]
+  const GROW = { days: 14, stages: [['baby', 'Sơ sinh', '🍼', 0], ['kid', 'Bé con', '🐣', .12], ['teen', 'Thiếu niên', '🐾', .45], ['adult', 'Trưởng thành', '⭐', .85]] };
 
-  return { THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS };
+  return { THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
 });

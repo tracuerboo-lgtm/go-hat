@@ -35,7 +35,7 @@
       stats: { satiety: 58, water: 62, hygiene: 85, mood: 62, energy: 85, affection: 55 },
       trait: { tummy: 0, heart: 0 }, bond: 0, cd: {}, lastAct: [0, 0], log: [], chat: [],
       coins: C.START_COINS, inv: {}, equip: { wear: { neck: { id: 'collar', c: '#e0524d' } }, food: 'bowl_red', water: 'water_blue', toy: 'toy_ball' },
-      home: defaultHome(), day: null,
+      home: defaultHome(), day: null, stage: 0,
       players: [{ name: o.name, role: o.role, token: o.token, lastSeen: t }, null],
     };
     if (o.home) { const r = setHome(room, 0, o.home, true); if (r.error) room.home = defaultHome(); }
@@ -49,8 +49,19 @@
     return room.day;
   }
 
+  /* ---------- lớn lên theo thời gian thật ---------- */
+  function growthOf(room, t, speed) {
+    const age = Math.max(0, (t - room.born) * speed), g = Math.min(1, age / (C.GROW.days * 864e5));
+    let i = 0; C.GROW.stages.forEach((st, k) => { if (g >= st[3]) i = k; });
+    const st = C.GROW.stages[i], nx = C.GROW.stages[i + 1];
+    return { g, id: st[0], name: st[1], icon: st[2], idx: i, pct: nx ? Math.round((g - st[3]) / (nx[3] - st[3]) * 100) : 100, nextName: nx ? nx[1] : null };
+  }
+
   /* ---------- mô phỏng theo thời gian thật ---------- */
-  function advance(room, t, speed) {
+  function advance(room, t, speed, gspeed) {
+    const gr = growthOf(room, t, gspeed || speed);
+    if (room.stage != null && gr.idx > room.stage) pushLog(room, t, { who: '', slot: -1, system: true, text: `${room.pet.name} đã lớn thành ${gr.name}! ${gr.icon}`, grow: gr.id });
+    room.stage = gr.idx;
     let mins = ((t - room.t) / 60000) * speed; if (mins <= 0) return;
     room.t = t; mins = Math.min(mins, 60 * 48);
     const s = room.stats; let left = mins;
@@ -117,7 +128,7 @@
     for (const [id, a] of Object.entries(ACTIONS)) if (a.role === me.role) cd[id] = Math.max(0, (room.cd[a.base || id] || 0) - t);
     return Object.assign({
       code: room.code, serverNow: t, speed: ctx.speed,
-      pet: Object.assign({}, room.pet, { wear: room.equip.wear }), born: room.born, sleeping: room.sleeping, forcedSleep: !!room.forcedSleep,
+      pet: Object.assign({}, room.pet, { wear: room.equip.wear, growth: Math.round(growthOf(room, t, ctx.gspeed || ctx.speed).g * 100) / 100 }), stage: (({ id, name, icon, pct, nextName, g }) => ({ id, name, icon, pct, nextName, g }))(growthOf(room, t, ctx.gspeed || ctx.speed)), born: room.born, sleeping: room.sleeping, forcedSleep: !!room.forcedSleep,
       you: { slot, name: me.name, role: me.role },
       partner: other ? { name: other.name, role: other.role, online: ctx.online(1 - slot), lastSeen: other.lastSeen } : null,
       stats: myStats, rates: Object.fromEntries(Object.keys(myStats).map(k => [k, -DECAY[k][room.sleeping ? 1 : 0] * ctx.speed])), cooldowns: cd,
@@ -134,7 +145,7 @@
     const a = ACTIONS[id], me = room.players[slot];
     if (!a) return { error: 'Hành động không tồn tại.' };
     if (a.role !== me.role) return { error: `Việc này thuộc vai "${ROLES[a.role].name}" — hãy nhờ bạn đồng hành.` };
-    const t = ctx.now; advance(room, t, ctx.speed); ensureDay(room, t);
+    const t = ctx.now; advance(room, t, ctx.speed, ctx.gspeed); ensureDay(room, t);
     const base = a.base || id, s = room.stats, left = (room.cd[base] || 0) - t;
     if (left > 0) return { error: 'Chờ chút nhé, chưa dùng lại được.', wait: left };
     if (a.item && (room.inv[a.item] || 0) < 1) return { error: `Bạn chưa có ${C.BY_ID[a.item].name}. Ghé cửa hàng nhé!` };
@@ -269,7 +280,7 @@
 
   /* ---------- một cửa vào cho server và bản chơi thử ---------- */
   function handle(room, slot, route, b, ctx) {
-    room.players[slot].lastSeen = ctx.now; advance(room, ctx.now, ctx.speed);
+    room.players[slot].lastSeen = ctx.now; advance(room, ctx.now, ctx.speed, ctx.gspeed);
     const done = (r, ev) => (r.error ? { json: r } : { json: { ok: true, coins: r.coins }, event: ev, save: true });
     switch (route) {
       case 'action': { const r = doAction(room, slot, String(b.action), ctx); return done(r, { type: 'action', slot, action: String(b.action), anim: r.anim, variant: r.variant }); }

@@ -93,7 +93,7 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 .act .cd { border-radius: 11px; font-size: 15px; }
 .in-game .tabs { margin: 4px 0 0; } .tabs .ond { position: absolute; top: 5px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #c9bbb8; border: 2px solid var(--brown); } .tabs .ond.on { background: var(--green); }
 .mateinfo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .mateinfo .chip { font-size: 12.5px; }
-.petwrap > .pet-box { width: 54%; bottom: 15%; }
+.petwrap > .pet-box { width: 50%; bottom: 15%; transition: bottom .6s ease, width .6s ease; }
 .in-game .bubble { top: 3%; max-width: 46%; font-size: 12px; }
 @media (max-height: 700px) { .playframe { height: 56dvh; } }
 
@@ -112,3 +112,5 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 .sheet .grab { flex: none; width: 64px; height: 12px; margin: 0 auto; border: 0; padding: 0; background: transparent; cursor: pointer; position: relative; } .sheet .grab::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 6px; border-radius: 3px; background: #b9a3a3; }
 .sheet .tabs { margin: 0; flex: none; } .sheet .pager { flex: 1; min-height: 0; } .sheet .pp .card { box-shadow: 0 4px 0 var(--brown); }
 @media (max-height: 700px) { .in-game .playframe { height: 62dvh; } .sheet { height: calc(100dvh - 62dvh - 74px); } }
+
+.growrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 13px; font-weight: 800; } .growrow .bar { height: 12px; } .growrow small { color: var(--muted); font-weight: 700; }
