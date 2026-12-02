@@ -403,9 +403,9 @@ function pos(e){const r=cv.getBoundingClientRect();
   return {x:(e.clientX-r.left)/r.width*W,y:yy};
 }
 const inR=(p,x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
-const STARTB={x:10,y:292,w:160,h:24},DAILYP={x:10,y:248,w:160,h:40},BACKB={x:10,y:294,w:160,h:22};
+const STARTB={x:10,y:295,w:160,h:21},DAILYP={x:10,y:250,w:160,h:40},BACKB={x:10,y:294,w:160,h:22};
 let lbTab=0;
-const VT=40,VB=244;
+const VT=40,VB=238;
 function LAY(){let y=42,panelY=0;const cards=[];
   for(const k of WORDER){const ex=k===wsel,h=ex?40:24;cards.push({x:10,y,w:160,h,ex});y+=h+4;if(ex){panelY=y;y+=108}}
   return {cards,panelY,shopY:y,contentH:y+38-VT}}
@@ -1012,12 +1012,12 @@ function drawSelect(){
   {const dd=store.get('nullDD','')===dstr(),on=dailySel,r=dailyDesc();
    ctx.fillStyle=on?'rgba(92,242,255,.14)':'rgba(255,255,255,.05)';ctx.fillRect(DAILYP.x,DAILYP.y,DAILYP.w,DAILYP.h);
    ctx.strokeStyle=on?'#5cf2ff':'#3a2f60';ctx.strokeRect(DAILYP.x+.5,DAILYP.y+.5,DAILYP.w-1,DAILYP.h-1);
-   R(14,252,8,8,'#07050f');ctx.strokeStyle='#5cf2ff';ctx.strokeRect(14.5,252.5,7,7);if(on){R(16,254,4,4,'#5cf2ff')}
-   text('THU THACH HOM NAY',26,253,on?'#5cf2ff':'#c9c2e8');rtext(on?'DANG BAT':'CHAM DE BAT',166,253,on?'#5cffb0':'#6a5f90');
-   text(r.weapon,14,262,'#fff');text(r.mod,14,269,'#ffd84a');
-   text(dd?'DA NHAN THUONG HOM NAY, VAN CO BXH':'BXH RIENG + THUONG 1000 DIEM (LAN DAU)',14,276,'#9a8bd0')}
+   const py=DAILYP.y;R(14,py+4,8,8,'#07050f');ctx.strokeStyle='#5cf2ff';ctx.strokeRect(14.5,py+4.5,7,7);if(on){R(16,py+6,4,4,'#5cf2ff')}
+   text('THU THACH HOM NAY',26,py+5,on?'#5cf2ff':'#c9c2e8');rtext(on?'DANG BAT':'CHAM DE BAT',166,py+5,on?'#5cffb0':'#6a5f90');
+   text(r.weapon,14,py+14,'#fff');text(r.mod,14,py+21,'#ffd84a');
+   text(dd?'DA NHAN THUONG HOM NAY, VAN CO BXH':'BXH RIENG + THUONG 1000 DIEM (LAN DAU)',14,py+28,'#9a8bd0')}
   R(STARTB.x,STARTB.y,STARTB.w,STARTB.h,dailySel?'#1a4d7a':'#1f7a4c');R(STARTB.x,STARTB.y,STARTB.w,2,dailySel?'#5cf2ff':'#5cffb0');R(STARTB.x,STARTB.y+STARTB.h-2,STARTB.w,2,dailySel?'#0b2a44':'#0e3d26');
-  ctext(dailySel?'CHOI THU THACH':'BAT DAU',STARTB.y+9,'#fff',1,dailySel?'#0b2a44':'#0e3d26',STARTB.x+STARTB.w/2);
+  ctext(dailySel?'CHOI THU THACH':'BAT DAU',STARTB.y+8,'#fff',1,dailySel?'#0b2a44':'#0e3d26',STARTB.x+STARTB.w/2);
 }
 
 /* ---------- loop ---------- */
