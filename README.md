@@ -40,3 +40,10 @@ Firebase console → Firestore → Data:
 - `scores`: bảng xếp hạng
 - `ticketNo`: số vé 01–20 đã phát và người giữ
 - `tickets`: hòm vé của từng người chơi
+
+## Game bắn logo THE NULL (`null-shooter-m.html`)
+
+Game dọc cho điện thoại, một file duy nhất. Bảng xếp hạng online dùng Firestore của project `go-hat-or-go-home`:
+- Cần dán lại `src/public-src/firestore.rules` vào Firebase console → Firestore → Rules (đã thêm `nullScores` và `nullDaily`). Chưa dán thì game tự chuyển sang bảng lưu trên máy.
+- `nullScores/{uid}`: điểm cao nhất của từng máy. `nullDaily/{ngày}/scores/{uid}`: bảng thử thách ngày.
+- Thêm `#nolb` vào đường dẫn để tắt hẳn online khi thử.

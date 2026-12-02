@@ -43,6 +43,30 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---- THE NULL pixel shooter (null-shooter-m.html): online boards ----
+    // one doc per anonymous device uid; the score never goes down; public read, nobody deletes
+    match /nullScores/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'best', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 8
+        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 1000000
+        && request.resource.data.at is int
+        && (resource == null || request.resource.data.best >= resource.data.best);
+      allow delete: if false;
+    }
+    match /nullDaily/{date}/scores/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['name', 'score', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 8
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 1000000
+        && request.resource.data.at is int
+        && (resource == null || request.resource.data.score >= resource.data.score);
+      allow delete: if false;
+    }
+
     // who is online now, and the big moments feed
     match /presence/{dev} {
       allow read: if true;
