@@ -237,7 +237,7 @@ let mx=W/2,my=H*.5,tx=0,ty=0,isTouch=false;
 let level=1,score=0,combo=0,comboT=0,best=+store.get('nullbest',0)||0;
 let ammo=30,reloading=0,cool=0,kick=0,flash=0,shake=0,fire=false,hurtT=0;
 let state='title',stateT=0,time=0,tl=3600,lives=3,name=cleanName(store.get('nullname',''))||'PLAYER',lastRank=0,newBest=false,endWhy='',unlockedNow=[];
-let bombT=200,warnT=0,pendingBombs=0,ufoT=0,ufoCool=0,ufoWas=false,gSpin=0,paused=false,dailyOn=false,dailySel=false,dailyW='smg',dailyMod='',maxLives=3,curAtk='normal',onlineMsg='',toast=null,wtime=0,freezeT=0,freezeFx=0,gren=+store.get('nullGren',0)||0,playT=0,rageAt=-1,rageDone=false,rageT=0,rageBan=0;
+let bombT=200,warnT=0,pendingBombs=0,ufoT=0,reloadMax=1,ufoCool=0,ufoWas=false,gSpin=0,paused=false,dailyOn=false,dailySel=false,dailyW='smg',dailyMod='',maxLives=3,curAtk='normal',onlineMsg='',toast=null,wtime=0,freezeT=0,freezeFx=0,gren=+store.get('nullGren',0)||0,playT=0,rageAt=-1,rageDone=false,rageT=0,rageBan=0;
 const redCv=document.createElement('canvas'),redG=redCv.getContext('2d');
 const rings=[],particles=[],tracers=[],floaters=[],flyers=[],fw=[],bombs=[],shooting=[];
 inp.value=name==='PLAYER'?'':name;
@@ -491,7 +491,7 @@ function throwGrenade(){
   gren--;saveGren();qEvent('nade');freezeT=FREEZE;freezeFx=34;sfx.freeze();shake=6;
   for(let k=0;k<60;k++){const a=rnd(0,6.283),sp=rnd(1,4);particles.push({x:W/2,y:H*.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:rnd(30,60),c:['#ffffff','#bfeaff','#6fd8ff'][k%3],s:Math.random()<.3?2:1,g:.02})}
 }
-function startReload(){if(!reloading&&ammo<wp().mag&&state==='play'){reloading=wp().reload;sfx.reload()}}
+function startReload(){if(!reloading&&ammo<wp().mag&&state==='play'){reloading=wp().reload;reloadMax=reloading;sfx.reload()}}
 
 /* ---------- guns ---------- */
 function gunTip(){const w=wp();return {x:W/2+(mx-W/2)*.2,y:H-(48+w.sh+w.ba+4)+Math.round(kick*1.3)}}
@@ -836,10 +836,11 @@ function hud(){
   if(state==='play'||state==='boom'){
     // ammo + weapon
     const w=wp();text(w.name,3,H-30,w.col.d);
+    if(reloading>0){const f=1-reloading/reloadMax;R(2,H-38,42,5,'#000');R(3,H-37,40,3,'#2a1a08');R(3,H-37,Math.round(40*f),3,'#ffb13a');R(3+Math.round(40*f),H-37,1,3,'#fff')}
     R(3,H-22,40,4,'#1a1428');R(3,H-22,Math.round(40*ammo/w.mag),4,ammo/w.mag>.25?w.col.a:'#ff5a5a');
     text(ammo+'/'+w.mag,3,H-16,'#c9c2e8');
-    if(combo>=5&&comboT>0)text('COMBO X'+combo,3,H-40,'#5cffb0');
-    if(dailyOn)text('THU THACH',3,H-50,'#5cf2ff');
+    if(combo>=5&&comboT>0)text('COMBO X'+combo,3,H-46,'#5cffb0');
+    if(dailyOn)text('THU THACH',3,H-56,'#5cf2ff');
     // menu button
     R(MB.x,MB.y,MB.w,MB.h,'rgba(0,0,0,0)');ctx.fillStyle='rgba(28,21,48,.8)';ctx.fillRect(MB.x,MB.y,MB.w,MB.h);ctx.strokeStyle='#5a4a8a';ctx.strokeRect(MB.x+.5,MB.y+.5,MB.w-1,MB.h-1);
     for(let i=0;i<3;i++)R(MB.x+5,MB.y+3+i*3,12,1,'#c9c2e8');
