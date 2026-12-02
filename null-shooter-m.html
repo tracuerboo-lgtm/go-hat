@@ -1463,7 +1463,7 @@ function draw(){
     if(dailyBonus)ctext('THUONG THU THACH +'+dailyBonus,160,'#5cf2ff',1);
     ctext('TIEN '+wallet+'  DIEM '+pts,dailyBonus?172:160,'#c9c2e8',1);
     if(onlineMsg)ctext(onlineMsg,188,onlineMsg.startsWith('OFFLINE')?'#ff9a8a':'#5cffb0',1);
-    unlockedNow.forEach((k,i)=>ctext('MO KHOA '+WP[k].name+'! (MUA BANG TIEN)',204+i*12,'#ffd84a',1,'#000'));
+    unlockedNow.forEach((k,i)=>ctext('MO KHOA '+WP[k].name+'!',204+i*12,'#ffd84a',1,'#000'));
     if(stateT>40&&((time*2)|0)%2)ctext('CHAM DE CHON VU KHI',250,'#ffd84a',1);
   }
   if(state==='title'){
