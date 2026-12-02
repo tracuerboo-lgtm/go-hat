@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="ui2.css">
 <link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="games.css">
 </head>
 <body>
 <!-- lớp đổ bóng dùng chung cho đồ vật trong nhà -->
@@ -80,9 +81,9 @@
     <div class="sheet" id="sheet">
       <button class="grab" id="grab" aria-label="Mở rộng / thu gọn"></button>
       <div class="tabs" id="tabs">
-        <button class="on" data-tab="mate">👀 Bạn ấy<i class="ond" id="mateDot"></i></button>
-        <button data-tab="log">📜 Nhật ký</button>
-        <button data-tab="chat">💬 Chat<i id="unread" hidden></i></button>
+        <button class="on" data-tab="mate">Bạn ấy<i class="ond" id="mateDot"></i></button>
+        <button data-tab="log">Nhật ký</button>
+        <button data-tab="chat">Chat<i id="unread" hidden></i></button>
       </div>
       <div class="pager" id="pager">
         <div class="pp" data-p="mate"><div class="panel card" id="otherCard"></div></div>
@@ -93,6 +94,7 @@
   </section>
 </main>
 <div id="toasts"></div>
+<script src="icons.js"></script>
 <script src="catalog.js"></script>
 <script src="core.js"></script>
 <script src="pets.js"></script>

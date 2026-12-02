@@ -88,3 +88,6 @@
 .cages .cage .cbars { background: repeating-linear-gradient(90deg, rgba(184,196,224,.9) 0 3px, transparent 3px 17px); }
 .growhint { margin: 0 0 6px; text-align: center; font-weight: 800; font-size: 13px; color: #7b6a7c; }
 .cages { bottom: 30%; } .cagebtns { bottom: 22%; }
+
+.hp-card .home-editor .hprev { margin: 0 -16px 6px; padding: 6px 16px 8px; background: #fff4dc; }
+.bk-desk.hp { overflow-y: auto; }

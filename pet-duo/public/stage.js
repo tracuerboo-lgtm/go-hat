@@ -2,13 +2,13 @@
 (function (root) {
   'use strict';
   const H = root.HOME;
-  const POS = { food: 19, water: 81, bed: 15, center: 50, toy: 62, outR: 135, outL: -35 };
+  const POS = { food: 19, water: 81, bed: 37, center: 50, toy: 62, outR: 135, outL: -35 };
   let R = null, el = null, cur = 50, running = false, q = [], sleeping = false, idleT = null, mood = 'normal', equip = {}, stopped = false;
   const ext = new Set(); let exOverride = '';
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const anim = (e, k, o) => { try { return e.animate(k, Object.assign({ fill: 'forwards', easing: 'ease-in-out' }, o)).finished.catch(() => {}); } catch (err) { return wait((o && o.duration) || 0); } };
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const svgEl = () => R && R.petBox.querySelector('svg.pet');
+  const svgEl = () => R && R.art.querySelector('svg.pet');
 
   /* ----- lớp CSS bổ sung trên <svg> của bé (app.js đọc lại mỗi lần vẽ) ----- */
   function setExt(c, on) { on ? ext.add(c) : ext.delete(c); const s = svgEl(); if (s) s.classList.toggle(c, !!on); }

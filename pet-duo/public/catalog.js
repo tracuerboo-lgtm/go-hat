@@ -64,7 +64,7 @@
   const GAME_DAILY_CAP = 150;
   const START_COINS = 120;
   // lớn lên theo thời gian thật: g = tuổi / days; mỗi mốc [id, tên, icon, g bắt đầu]
-  const GROW = { days: 14, stages: [['baby', 'Sơ sinh', '🍼', 0], ['kid', 'Bé con', '🐣', .12], ['teen', 'Thiếu niên', '🐾', .45], ['adult', 'Trưởng thành', '⭐', .85]] };
+  const GROW = { days: 30, stages: [['baby', 'Sơ sinh', '🍼', 0], ['kid', 'Bé con', '🐣', .1], ['teen', 'Thiếu niên', '🐾', .33], ['adult', 'Trưởng thành', '⭐', .7]] };
 
   return { THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
 });

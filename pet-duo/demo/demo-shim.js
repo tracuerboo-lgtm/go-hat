@@ -6,18 +6,17 @@
 (function () {
   'use strict';
   const Core = window.PetCore, C = window.CATALOG;
-  // tuổi của bé trôi ×1500 so với giờ thật: bé qua mỗi giai đoạn trong khoảng 1-8 phút (bản thật chạy giờ thật, 14 ngày)
-  const GROW_BOOST = 50;
+  const GROW_BOOST = 1; // tuổi bé chạy theo ngày thật (30 ngày để trưởng thành)
   const SPEED = 30, KEY = 'petduo.demo.v2', BOT = 'Bạn Mochi';
   const now = () => Date.now();
-  const ctx = () => ({ now: now(), speed: SPEED, gspeed: SPEED * GROW_BOOST, online: () => true });
+  const ctx = () => ({ now: now(), speed: SPEED, gspeed: GROW_BOOST, online: () => true });
   let room = null;
   try { room = JSON.parse(localStorage.getItem(KEY)); } catch (e) { room = null; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(room)); } catch (e) { /* bỏ qua */ } };
 
   /* ---------- EventSource giả ---------- */
   const subs = new Set();
-  const broadcast = (extra) => { if (!room) return; Core.advance(room, now(), SPEED, SPEED * GROW_BOOST); subs.forEach(s => s.emit(extra)); };
+  const broadcast = (extra) => { if (!room) return; Core.advance(room, now(), SPEED, GROW_BOOST); subs.forEach(s => s.emit(extra)); };
   class FakeES {
     constructor() { this.l = {}; subs.add(this); setTimeout(() => { if (!room) { try { sessionStorage.removeItem('petduo.session'); } catch (e) { /* bỏ qua */ } location.reload(); return; } this.emit(); }, 30); }
     addEventListener(t, f) { this.l[t] = f; } close() { subs.delete(this); }
@@ -30,7 +29,7 @@
   const REPLIES = ['Ok nha, mình lo phần của mình rồi!', 'Để mình xem bé thế nào…', 'Bé đáng yêu quá trời ✨', 'Được luôn! Cứ để mình.', 'Mình vừa nhìn bé, bé ổn đó 😄'];
   let lastPoke = 0;
   function botTick() {
-    if (!room) return; Core.advance(room, now(), SPEED, SPEED * GROW_BOOST); const s = room.stats, r = room.players[1].role;
+    if (!room) return; Core.advance(room, now(), SPEED, GROW_BOOST); const s = room.stats, r = room.players[1].role;
     const act = (id) => { const res = Core.handle(room, 1, 'action', { action: id }, ctx()); if (res.save) { save(); broadcast(res.event); return true; } return false; };
     if (r === 'tummy') {
       if (!room.sleeping) { if (s.satiety < 45 && act('feed')) return; if (s.water < 45 && act('water')) return; if (s.hygiene < 35 && act('bath')) return; if (s.hygiene < 75 && Math.random() < .25) act('brush'); }

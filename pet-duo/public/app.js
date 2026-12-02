@@ -124,14 +124,20 @@
 
   /* ----- vẽ cảnh + bé ----- */
   function applyPetClasses() {
-    const svg = refs && refs.petBox.querySelector('svg.pet'); if (!svg || !S) return;
+    const svg = refs && refs.art.querySelector('svg.pet'); if (!svg || !S) return;
     const ex = window.Stage.ex(), cl = ['pet', 'ex-' + (ex || S.face)];
     if (!(ex === 'eat')) S.fx.forEach(f => cl.push('fxs-' + f)); else S.fx.forEach(f => { if (f !== 'drool') cl.push('fxs-' + f); });
     window.Stage.extras().forEach(x => cl.push(x)); svg.setAttribute('class', cl.join(' '));
   }
   function mountScene() {
     refs = window.HOME.mount(sceneEl, S.home, S.equip); window.Stage.onChange = applyPetClasses; window.Stage.mount(refs, sceneEl, S.equip, S);
-    refs.petBox.innerHTML = petSvg(S.pet); petKey = JSON.stringify(S.pet); homeKey = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy]);
+    refs.art.innerHTML = petSvg(S.pet); placeBubble(); petKey = JSON.stringify(S.pet); homeKey = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy]);
+  }
+  // bong bóng nói nằm ngay trên đầu bé (cao thấp theo tuổi/cỡ của bé)
+  function placeBubble() {
+    const bb = $('#bubble'); if (!bb || !S) return; const br = P.BREED_BY_ID[S.pet.breed] || { size: 1 };
+    const gk = .56 + .44 * Math.max(0, Math.min(1, S.pet.growth == null ? 1 : S.pet.growth)), sc = br.size * .9 * gk, top = Math.max(2, (300 - 288 * sc) / 320 * 100 - 3);
+    bb.style.top = top + '%';
   }
   function render() {
     if (!S) return;
@@ -139,7 +145,7 @@
     else {
       const hk = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy]);
       if (hk !== homeKey) { homeKey = hk; window.HOME.refresh(sceneEl, S.home, S.equip); window.Stage.setEquip(S.equip); }
-      const pk = JSON.stringify(S.pet); if (pk !== petKey) { petKey = pk; refs.petBox.innerHTML = petSvg(S.pet); }
+      const pk = JSON.stringify(S.pet); if (pk !== petKey) { petKey = pk; refs.art.innerHTML = petSvg(S.pet); }
     }
     if (lastStage != null && S.stage.id !== lastStage) { toast(`${S.pet.name} đã lớn thành ${S.stage.name}! ${S.stage.icon}`, 'good', 5500); if (refs) { const r = refs.petBox.getBoundingClientRect(), sr = sceneEl.getBoundingClientRect(); for (let i = 0; i < 6; i++) { const d = document.createElement('span'); d.className = 'ptc'; d.textContent = ['✨', '⭐', '💗'][i % 3]; d.style.cssText = `position:absolute;left:${r.left - sr.left + r.width / 2 + (Math.random() - .5) * 90}px;top:${r.top - sr.top + r.height * .3}px;--dx:${(Math.random() - .5) * 60}px;--rot:${(Math.random() - .5) * 40}deg;animation-delay:${i * .1}s`; sceneEl.appendChild(d); setTimeout(() => d.remove(), 2400); } } }
     lastStage = S.stage.id;
@@ -147,8 +153,8 @@
     sceneEl.dataset.phase = phase(); sceneEl.classList.toggle('sleeping', S.sleeping);
     $('#roomCode').textContent = S.code;
     $('#petHead').innerHTML = `<b id="petNameB">${esc(S.pet.name)}</b><small id="persBadge">${S.stage.icon} ${esc(S.stage.name)} · ${S.personality.icon} ${esc(S.personality.title)}</small>`;
-    $('#petNameB').onclick = renamePet; $('#persBadge').onclick = () => toast(`${S.stage.icon} ${S.stage.name}${S.stage.nextName ? ` — ${S.stage.pct}% để thành ${S.stage.nextName}` : ''}. ${S.personality.icon} ${S.personality.desc}`, '', 5200);
-    $('#bubble').textContent = S.speech;
+    $('#petNameB').onclick = renamePet; $('#persBadge').onclick = () => toast(`${S.stage.icon} ${S.stage.name}${S.stage.nextName ? ` — ${S.stage.pct}%, còn khoảng ${S.stage.daysLeft} ngày nữa thành ${S.stage.nextName}` : ''}. ${S.personality.icon} ${S.personality.desc}`, '', 5600);
+    $('#bubble').textContent = S.speech; placeBubble();
     $('#mateDot').className = 'ond' + (S.partner && S.partner.online ? ' on' : '');
     $('#coinChip').innerHTML = `<span class="coin"></span><b>${S.coins}</b>`;
     const claimable = S.missions.some(m => m.progress >= m.target && !m.claimed); $('#dotMission').hidden = !claimable;
@@ -201,7 +207,7 @@
     const card = $('#otherCard');
     if (!S.partner) { card.innerHTML = `<h3>💌 Chưa có bạn đồng hành</h3><p class="sub" style="margin:0">Gửi mã phòng <b>${S.code}</b> hoặc bấm 🔑 để chép link. Khi bạn ấy vào, hai người sẽ cùng chăm bé!</p>`; return; }
     const pr = S.partner.role, hints = S.hints.filter(h => h.role === pr), bn = S.bondNext, pct = clamp(((S.bond - bn.from) / (bn.to - bn.from)) * 100);
-    card.innerHTML = `<div class="mateinfo"><span class="chip"><span class="dot ${S.partner.online ? 'on' : ''}"></span>${esc(S.partner.name)} ${S.partner.online ? 'đang online' : 'offline · ' + ago(S.partner.lastSeen)}</span><span class="chip bond">💞 Lv.${S.bondLevel}<i style="width:${pct}%"></i></span><span class="chip">🎂 <span id="ageV">${ageText()}</span></span></div><div class="growrow"><span>${S.stage.icon} <b>${esc(S.stage.name)}</b></span><div class="bar mid"><i style="width:${S.stage.pct}%"></i></div><small>${S.stage.nextName ? S.stage.pct + '% → ' + esc(S.stage.nextName) : 'Đã lớn hẳn'}</small></div><h3>${ROLE[pr].icon} Phần của ${esc(S.partner.name)}: ${ROLE[pr].name}<small>không thấy số</small></h3><div class="hintbox">${hints.length ? hints.map(h => '👀 ' + esc(h.text)).join('<br>') : '👀 Bé có vẻ ổn ở phần này.'}</div><div class="pokes">${POKES[pr].map((t, i) => `<button data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+    card.innerHTML = `<div class="mateinfo"><span class="chip"><span class="dot ${S.partner.online ? 'on' : ''}"></span>${esc(S.partner.name)} ${S.partner.online ? 'đang online' : 'offline · ' + ago(S.partner.lastSeen)}</span><span class="chip bond">💞 Lv.${S.bondLevel}<i style="width:${pct}%"></i></span><span class="chip">Tuổi <span id="ageV">${ageText()}</span></span></div><div class="growrow"><span>${S.stage.icon} <b>${esc(S.stage.name)}</b></span><div class="bar mid"><i style="width:${S.stage.pct}%"></i></div><small>${S.stage.nextName ? 'còn ~' + S.stage.daysLeft + ' ngày → ' + esc(S.stage.nextName) : 'Đã lớn hẳn'}</small></div><h3>${ROLE[pr].icon} Phần của ${esc(S.partner.name)}: ${ROLE[pr].name}<small>không thấy số</small></h3><div class="hintbox">${hints.length ? hints.map(h => '👀 ' + esc(h.text)).join('<br>') : '👀 Bé có vẻ ổn ở phần này.'}</div><div class="pokes">${POKES[pr].map((t, i) => `<button data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
     $$('.pokes button', card).forEach(b => b.onclick = async () => { await call('poke', { text: POKES[pr][+b.dataset.i] }); toast('Đã nhắc ' + S.partner.name + ' 📣', 'good', 1800); b.disabled = true; setTimeout(() => b.disabled = false, 8000); });
   }
   function renderLog() { $('#tabLog').innerHTML = S.log.slice().reverse().map(e => `<div class="log-i ${e.system ? 'sys' : ''}"><span>${e.system ? '✨' : ROLE[e.role] ? ROLE[e.role].icon : '•'}</span><span>${esc(e.text)}</span><time>${ago(e.t)}</time></div>`).join('') || '<p class="sub">Chưa có gì.</p>'; }
@@ -236,6 +242,7 @@
   window.PD = PD; window.Shop.init(PD, null);
 
   /* ----- khởi động ----- */
+  window.ICON.start();
   renderHome();
   const hash = location.hash.replace('#', '').toUpperCase(), saved = sess.get();
   if (saved && saved.room) enterGame(saved);

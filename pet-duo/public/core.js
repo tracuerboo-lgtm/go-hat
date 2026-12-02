@@ -54,7 +54,7 @@
     const age = Math.max(0, (t - room.born) * speed), g = Math.min(1, age / (C.GROW.days * 864e5));
     let i = 0; C.GROW.stages.forEach((st, k) => { if (g >= st[3]) i = k; });
     const st = C.GROW.stages[i], nx = C.GROW.stages[i + 1];
-    return { g, id: st[0], name: st[1], icon: st[2], idx: i, pct: nx ? Math.round((g - st[3]) / (nx[3] - st[3]) * 100) : 100, nextName: nx ? nx[1] : null };
+    return { g, id: st[0], name: st[1], icon: st[2], idx: i, pct: nx ? Math.round((g - st[3]) / (nx[3] - st[3]) * 100) : 100, nextName: nx ? nx[1] : null, daysLeft: nx ? Math.max(1, Math.ceil((nx[3] * C.GROW.days * 864e5 - age) / speed / 864e5)) : 0 };
   }
 
   /* ---------- mô phỏng theo thời gian thật ---------- */
@@ -128,7 +128,7 @@
     for (const [id, a] of Object.entries(ACTIONS)) if (a.role === me.role) cd[id] = Math.max(0, (room.cd[a.base || id] || 0) - t);
     return Object.assign({
       code: room.code, serverNow: t, speed: ctx.speed,
-      pet: Object.assign({}, room.pet, { wear: room.equip.wear, growth: Math.round(growthOf(room, t, ctx.gspeed || ctx.speed).g * 100) / 100 }), stage: (({ id, name, icon, pct, nextName, g }) => ({ id, name, icon, pct, nextName, g }))(growthOf(room, t, ctx.gspeed || ctx.speed)), born: room.born, sleeping: room.sleeping, forcedSleep: !!room.forcedSleep,
+      pet: Object.assign({}, room.pet, { wear: room.equip.wear, growth: Math.round(growthOf(room, t, ctx.gspeed || ctx.speed).g * 100) / 100 }), stage: (({ id, name, icon, pct, nextName, g, daysLeft }) => ({ id, name, icon, pct, nextName, g, daysLeft }))(growthOf(room, t, ctx.gspeed || ctx.speed)), born: room.born, sleeping: room.sleeping, forcedSleep: !!room.forcedSleep,
       you: { slot, name: me.name, role: me.role },
       partner: other ? { name: other.name, role: other.role, online: ctx.online(1 - slot), lastSeen: other.lastSeen } : null,
       stats: myStats, rates: Object.fromEntries(Object.keys(myStats).map(k => [k, -DECAY[k][room.sleeping ? 1 : 0] * ctx.speed])), cooldowns: cd,

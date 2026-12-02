@@ -24,10 +24,8 @@
       <rect x="125" y="38" width="10" height="154" fill="#e8a95e" stroke="${OL}" stroke-width="4"/><rect x="50" y="106" width="160" height="10" fill="#e8a95e" stroke="${OL}" stroke-width="4"/>
       <path d="M52 40 H208 V190 H52Z" fill="url(#dcOv)"/><path d="M60 46 L96 46 L66 188 L52 188 L52 120Z" fill="#fff" opacity=".16"/>
       <rect x="32" y="196" width="196" height="15" rx="5" fill="#c97f45" stroke="${OL}" stroke-width="5"/><rect x="6" y="10" width="248" height="11" rx="5" fill="#8a6fd6" stroke="${OL}" stroke-width="4.5"/>
-      <path d="M12 20 H74 Q62 120 82 218 H16 Q22 120 12 20Z" fill="var(--curtain)" stroke="${OL}" stroke-width="5"/><path d="M248 20 H186 Q198 120 178 218 H244 Q238 120 248 20Z" fill="var(--curtain)" stroke="${OL}" stroke-width="5"/>
-      <path d="M12 20 H74 Q62 120 82 218 H16 Q22 120 12 20Z M248 20 H186 Q198 120 178 218 H244 Q238 120 248 20Z" fill="url(#dcOv)"/>
-      <path d="M32 26 Q38 120 34 212 M52 26 Q56 120 56 212 M228 26 Q222 120 226 212 M208 26 Q204 120 204 212" stroke="${OL}" stroke-width="3" fill="none" opacity=".3"/>
-      <path d="M16 140 Q48 152 80 140 L80 158 Q48 170 16 158Z" fill="#ffc94a" stroke="${OL}" stroke-width="4"/><path d="M244 140 Q212 152 180 140 L180 158 Q212 170 244 158Z" fill="#ffc94a" stroke="${OL}" stroke-width="4"/>`;
+      <g class="curt cl"><path d="M12 20 H74 Q62 120 82 218 H16 Q22 120 12 20Z" fill="var(--curtain)" stroke="${OL}" stroke-width="5"/><path d="M12 20 H74 Q62 120 82 218 H16 Q22 120 12 20Z" fill="url(#dcOv)"/><path d="M32 26 Q38 120 34 212 M52 26 Q56 120 56 212" stroke="${OL}" stroke-width="3" fill="none" opacity=".3"/><path d="M16 140 Q48 152 80 140 L80 158 Q48 170 16 158Z" fill="#ffc94a" stroke="${OL}" stroke-width="4"/></g>
+      <g class="curt cr"><path d="M248 20 H186 Q198 120 178 218 H244 Q238 120 248 20Z" fill="var(--curtain)" stroke="${OL}" stroke-width="5"/><path d="M248 20 H186 Q198 120 178 218 H244 Q238 120 248 20Z" fill="url(#dcOv)"/><path d="M228 26 Q222 120 226 212 M208 26 Q204 120 204 212" stroke="${OL}" stroke-width="3" fill="none" opacity=".3"/><path d="M244 140 Q212 152 180 140 L180 158 Q212 170 244 158Z" fill="#ffc94a" stroke="${OL}" stroke-width="4"/></g>`;
     const sun = `<circle class="sun" cx="170" cy="82" r="20" fill="#ffd24d" stroke="${OL}" stroke-width="4"/><circle class="moon" cx="168" cy="80" r="18" fill="#fff3c4" stroke="${OL}" stroke-width="4"/>`;
     const stars = `<g class="stars" fill="#fff"><circle cx="80" cy="62" r="2"/><circle cx="120" cy="52" r="1.6"/><circle cx="168" cy="70" r="2"/><circle cx="188" cy="54" r="1.5"/><circle cx="98" cy="96" r="1.5"/></g>`;
     const hills = `<path d="M52 170 Q90 130 130 160 Q170 132 208 164 V190 H52Z" fill="var(--hill)" stroke="${OL}" stroke-width="4"/><path d="M52 184 Q80 162 112 180 Q150 158 208 184 V190 H52Z" fill="var(--hill2)" stroke="${OL}" stroke-width="4"/>`;
@@ -124,7 +122,7 @@
       <div class="layer floor"><div class="floor-plane fl-${home.floor}"></div></div>
       <div class="layer rugl">${rug}</div>
       <div class="layer props">${floorItems}
-        <div class="prop bed" style="left:4%;bottom:36%;width:22%">${bedSvg(th.bed)}</div>
+        <div class="prop bed" style="left:27%;bottom:34%;width:20%">${bedSvg(th.bed)}</div>
         <div class="prop bowl-food" style="left:6%;bottom:14%;width:15%">${bowlSvg(equip.food, false)}</div>
         <div class="prop bowl-water" style="left:79%;bottom:14%;width:15%">${bowlSvg(equip.water, true)}</div>${toy}</div>`;
   }
@@ -137,11 +135,11 @@
   function mount(el, home, equip) {
     el.classList.add('scene'); applyTheme(el, home);
     el.innerHTML = `<div class="statics">${staticLayers(home, equip)}</div>
-      <div class="layer petwrap"><div class="pet-box" id="petSvg"></div><div id="particles"></div><div id="bubble" class="bubble"></div></div>
+      <div class="layer petwrap"><div class="pet-box" id="petSvg"><div class="pet-art"></div><div id="bubble" class="bubble"></div></div><div id="particles"></div></div>
       <div class="layer fxl" id="fxl"></div><div class="tint"></div><div class="sleep-veil"></div><div class="conn" id="conn">Mất kết nối… đang thử lại</div>`;
     return refs(el);
   }
-  function refs(el) { return { scene: el, petBox: el.querySelector('#petSvg'), particles: el.querySelector('#particles'), bubble: el.querySelector('#bubble'), fx: el.querySelector('#fxl') }; }
+  function refs(el) { return { scene: el, petBox: el.querySelector('#petSvg'), art: el.querySelector('.pet-art'), particles: el.querySelector('#particles'), bubble: el.querySelector('#bubble'), fx: el.querySelector('#fxl') }; }
   // đổi nhà/đồ mà không động tới bé
   function refresh(el, home, equip) { applyTheme(el, home); el.querySelector('.statics').innerHTML = staticLayers(home, equip); }
 
