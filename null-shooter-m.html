@@ -972,8 +972,8 @@ function destroy(){
   for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const i=(y*LW+x)*4;if(d[i+3]&&particles.length<1100&&Math.random()<.8)
     particles.push({x:p.x+x,y:p.y+y,vx:rnd(-3,3)+(x-LW/2)*.04,vy:rnd(-4,1),l:rnd(40,110),c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,s:1,g:.12})}
   for(let i=0;i<d.length;i+=4)d[i+3]=0;logoCtx.putImageData(mask,0,0);alive=0;
-  score+=500*level;tl=Math.min(5400,tl+900);
-  floaters.push({x:W/2-14,y:60,t:'+15 SEC',l:90});
+  score+=500*level;tl=(dailyOn&&dailyMod==='short')?2700:3600;   // beating a boss resets the clock to a full run
+  floaters.push({x:W/2-22,y:60,t:'RESET TIME',l:90});
   if(score>best){best=score;store.set('nullbest',best)}
 }
 function hurt(d){
