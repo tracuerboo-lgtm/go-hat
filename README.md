@@ -41,7 +41,7 @@ Firebase console → Firestore → Data:
 - `ticketNo`: số vé 01–20 đã phát và người giữ
 - `tickets`: hòm vé của từng người chơi
 
-## Game bắn logo THE NULL (`null-shooter-m.html`)
+## PIXEL FORCE (`null-shooter-m.html`) — phát triển bởi THE NULL
 
 Game dọc cho điện thoại, một file duy nhất. Bảng xếp hạng online dùng Firestore của project `go-hat-or-go-home`:
 - Cần dán lại `src/public-src/firestore.rules` vào Firebase console → Firestore → Rules (đã thêm `nullScores` và `nullDaily`). Chưa dán thì game tự chuyển sang bảng lưu trên máy.
