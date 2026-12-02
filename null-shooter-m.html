@@ -19,7 +19,8 @@
 <script>
 (()=>{
 const W=180,H=320,HZ=205;
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),inp=document.getElementById('nm');
+const cv=document.getElementById('c'),inp=document.getElementById('nm');
+let ctx=cv.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 function fit(){const vw=window.innerWidth,vh=window.innerHeight,s=Math.min(vw/W,vh/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
 addEventListener('resize',fit);fit();
@@ -118,6 +119,12 @@ const WP={
   cannon: {name:'NULL CANNON',r:10,rate:22,mag:6,spread:0,reload:110,bomb:7,  kick:12,ufo:16, unlock:250000,acc:'#c78bff',sh:14,ba:6,secret:true}
 };
 const WORDER=['smg','rifle','mg','sniper','gatling','cannon'];
+const RESET_ID='r2'; // bump this string to wipe every player's progress once
+if(store.get('nullVer','')!==RESET_ID||location.hash.includes('reset')){
+  for(const k of ['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullLB2','nullbest','nullWpn']){try{localStorage.removeItem(k)}catch(e){}}
+  store.set('nullVer',RESET_ID);
+  if(location.hash.includes('reset')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+}
 const DEV=location.hash.includes('unlock');
 let wallet=store.get('nullWallet',null);
 const oldTotal=+store.get('nullTotal',0)||0;
@@ -246,7 +253,7 @@ function logoPos(){
 function reset(){buildLogo();ammo=wp().mag;reloading=0;combo=0;particles.length=0;tracers.length=0;floaters.length=0;bombs.length=0;bombT=220;warnT=0;pendingBombs=0}
 function checkUnlocks(){const nu=WORDER.filter(k=>!isOpen(k)&&wallet>=WP[k].unlock);
   if(nu.length){wOwn=wOwn.concat(nu);if(!DEV)store.set('nullWOwn',JSON.stringify(wOwn));selMsg='MO KHOA '+nu.map(k=>WP[k].name).join(', ')+'!';selMsgT=240;sfx.ok()}}
-function goSelect(){scrollY=0;checkUnlocks();name=cleanName(inp.value)||name||'PLAYER';store.set('nullname',name);state='select';stateT=0;fire=false}
+function goSelect(){checkUnlocks();focusSel();name=cleanName(inp.value)||name||'PLAYER';store.set('nullname',name);state='select';stateT=0;fire=false}
 function startGame(){paused=false;freezeT=0;freezeFx=0;ufoT=0;playT=0;rageT=0;rageBan=0;rageDone=false;rageAt=location.hash.includes('rage')?180:Math.random()<.2?Math.round(rnd(8,38)*60):-1;cur=effStats(wsel);state='play';stateT=0;level=1;score=0;tl=3600;lives=3;newBest=false;unlockedNow=[];store.set('nullWpn',wsel);reset()}
 function endRun(why){
   paused=false;freezeT=0;rageT=0;ufoT=0;state='over';stateT=0;fire=false;endWhy=why;sfx.end();bombs.length=0;
@@ -344,10 +351,14 @@ function pos(e){const r=cv.getBoundingClientRect();
   return {x:(e.clientX-r.left)/r.width*W,y:yy};
 }
 const inR=(p,x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
-const CARD=i=>({x:10,y:42+i*44,w:160,h:40}),STARTB={x:30,y:294,w:120,h:22};
-const VT=40,VB=282,PY=42+WORDER.length*44+4,CONTENT_H=PY+148-VT;
+const STARTB={x:30,y:294,w:120,h:22};
+const VT=40,VB=282;
+function LAY(){let y=42,panelY=0;const cards=[];
+  for(const k of WORDER){const ex=k===wsel,h=ex?40:24;cards.push({x:10,y,w:160,h,ex});y+=h+4;if(ex){panelY=y;y+=108}}
+  return {cards,panelY,shopY:y,contentH:y+38-VT}}
+function focusSel(){const L=LAY();scrollY=clampScroll(L.cards[WORDER.indexOf(wsel)].y-VT-4)}
 let scrollY=0,selDown=null;
-const maxScroll=()=>Math.max(0,CONTENT_H-(VB-VT));
+const maxScroll=()=>Math.max(0,LAY().contentH-(VB-VT));
 const clampScroll=v=>Math.max(0,Math.min(maxScroll(),v));
 cv.addEventListener('pointermove',e=>{const q=pos(e);
   if(selDown&&state==='select'){const dy=q.y-selDown.y;if(Math.abs(dy)>3)selDown.moved=true;if(selDown.moved)scrollY=clampScroll(selDown.sy-dy)}});
@@ -369,16 +380,18 @@ function selectTap(p){
   if(inR(p,30,17,120,10)){state='title';return}
   if(inR(p,STARTB.x,STARTB.y,STARTB.w,STARTB.h)){sfx.ok();startGame();return}
     if(p.y<VT||p.y>VB)return;
-    for(let i=0;i<WORDER.length;i++){const c=CARD(i);if(inR(p,c.x,c.y-scrollY,c.w,c.h)){const k=WORDER[i];
-      if(isOpen(k)){wsel=k;pend=null;cur=effStats(wsel);sfx.ok();selFlash=12}else{sfx.no();selMsg=(WP[k].secret?'???':WP[k].name)+' CAN DAT '+WP[k].unlock+' DIEM';selMsgT=100}return}}
-    {const pp={x:p.x,y:p.y-(PY-172-scrollY)};
-    if(inR(pp,118,284,50,26)){
+    const L=LAY(),cy=p.y+scrollY;
+    for(let i=0;i<WORDER.length;i++){const c=L.cards[i];if(inR(p,c.x,c.y-scrollY,c.w,c.h)){const k=WORDER[i];
+      if(isOpen(k)){if(k!==wsel){wsel=k;pend=null;cur=effStats(wsel);sfx.ok();selFlash=12;focusSel()}else sfx.hit()}else{sfx.no();selMsg=(WP[k].secret?'???':WP[k].name)+' CAN DAT '+WP[k].unlock+' DIEM';selMsgT=100}return}}
+    {const pp={x:p.x,y:p.y-(L.panelY-172-scrollY)},ps={x:p.x,y:p.y-(L.shopY-280-scrollY)};
+    if(inR(ps,118,284,50,26)){
       if(gren>=GREN_MAX){sfx.no();selMsg='DA DAY '+GREN_MAX+' LUU DAN';selMsgT=90;return}
       if(pend&&pend.sl==='gren'){
         if(wallet>=GREN_PRICE){wallet-=GREN_PRICE;saveWallet();gren++;saveGren();sfx.ok();pend=null;selMsg='DA MUA LUU DAN BANG! -'+GREN_PRICE;selMsgT=90}
         else{sfx.no();selMsg='THIEU '+(GREN_PRICE-wallet)+' DIEM';selMsgT=90;pend=null}
       }else{pend={sl:'gren',q:0};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+GREN_PRICE;selMsgT=200}
       return}
+    if(cy<L.panelY||cy>L.panelY+104)return;
     const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['g',ATT[wsel].g]];
     for(let i=0;i<3;i++){const y0=184+i*30;
       for(let q=0;q<sl[i][1].length;q++)if(inR(pp,10+q*40,y0+8,38,19)){const f=sl[i][0];
@@ -404,7 +417,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(e.code==='Space')fire=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-function quitToSelect(){paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='select';scrollY=0;checkUnlocks()}
+function quitToSelect(){paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='select';checkUnlocks();focusSel()}
 function menuTap(p){
   if(inR(p,30,150,120,22)){paused=false;sfx.ok();return}
   if(inR(p,30,178,120,22)){sfx.no();quitToSelect()}
@@ -677,40 +690,63 @@ function iconExtras(t,x,y,st){const v=st.vis,tx_={smg:39,rifle:47,mg:47,sniper:4
   if(v.g>0){const gx_=x+({smg:26,rifle:34,sniper:36}[t]||30);R(gx_,y+11,6,3,'#9aa6c0');R(gx_,y+11,6,1,'#fff')}}
 const fmtK=n=>n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':String(n);
 function barsOf(st){return [Math.min(5,st.r+(st.rate>8?1:0)),Math.max(1,Math.min(5,Math.round(20/st.rate))),Math.max(1,Math.min(5,Math.round(st.mag/20)))]}
+const icCache={};
+function iconCanvas(k,st){
+  const key=k+'|'+st.vis.m+st.vis.u+st.vis.g+'|'+st.col.d;
+  if(icCache[key])return icCache[key];
+  const c=document.createElement('canvas');c.width=54;c.height=32;
+  const main=ctx;ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  icon(k,2,4,st);iconExtras(k,2,4,st);
+  ctx=main;icCache[key]=c;return c;
+}
 function drawSelect(){
   bg();
   ctx.fillStyle='rgba(5,3,14,.84)';ctx.fillRect(0,0,W,H);
   ctext('CHON VU KHI',4,'#ffd84a',2,'#000');
   ctext(name,19,'#5cffb0',1);
   ctext('DIEM '+wallet,27,'#ffd84a',1);
+  const L=LAY();
   ctx.save();ctx.beginPath();ctx.rect(0,VT,W,VB-VT);ctx.clip();
   ctx.translate(0,-scrollY);
   for(let i=0;i<WORDER.length;i++){
-    const k=WORDER[i],w=WP[k],c=CARD(i),open=isOpen(k),sel=wsel===k,st=effStats(k),sec=w.secret&&!open;
+    const k=WORDER[i],w=WP[k],c=L.cards[i],open=isOpen(k),sel=wsel===k,st=effStats(k),sec=w.secret&&!open;
     if(c.y-scrollY>VB||c.y+c.h-scrollY<VT)continue;
-    ctx.fillStyle=sel?'rgba(92,255,176,.14)':'rgba(255,255,255,.05)';ctx.fillRect(c.x,c.y,c.w,c.h);
-    ctx.strokeStyle=sel?'#5cffb0':open?'#4a3d78':'#2a2244';ctx.lineWidth=1;ctx.strokeRect(c.x+.5,c.y+.5,c.w-1,c.h-1);
-    if(sel&&selFlash>0)R(c.x,c.y,c.w,2,'#fff');
-    if(sec)ctx.globalAlpha=.3;
-    icon(k,c.x+5,c.y+13,st);iconExtras(k,c.x+5,c.y+13,st);
-    ctx.globalAlpha=1;
-    text(sec?'???':w.name,c.x+5,c.y+3,open?st.col.d:'#6a5f90');
     const lab=['DMG','ROF','MAG'],bs=barsOf(st);
-    for(let b=0;b<3;b++){const by=c.y+4+b*11;text(lab[b],c.x+100,by,'#9a8bd0');
-      for(let q=0;q<5;q++){if(sec)text('?',c.x+118+q*8,by,'#6a5f90');else R(c.x+116+q*8,by+1,7,4,q<bs[b]?(open?st.col.d:'#4a4066'):'#1c1530')}}
-    text(sec?'??? DAN':st.mag+' DAN',c.x+62,c.y+32,'#6a5f90');
+    if(c.ex){
+      ctx.fillStyle='rgba(92,255,176,.14)';ctx.fillRect(c.x,c.y,c.w,c.h);
+      ctx.strokeStyle='#5cffb0';ctx.lineWidth=1;ctx.strokeRect(c.x+.5,c.y+.5,c.w-1,c.h-1);
+      if(selFlash>0)R(c.x,c.y,c.w,2,'#fff');
+      icon(k,c.x+5,c.y+13,st);iconExtras(k,c.x+5,c.y+13,st);
+      text(w.name,c.x+5,c.y+3,st.col.d);
+      for(let b=0;b<3;b++){const by=c.y+4+b*11;text(lab[b],c.x+100,by,'#9a8bd0');
+        for(let q=0;q<5;q++)R(c.x+116+q*8,by+1,7,4,q<bs[b]?st.col.d:'#1c1530')}
+      text(st.mag+' DAN',c.x+62,c.y+32,'#6a5f90');
+    }else{
+      ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(c.x,c.y,c.w,c.h);
+      ctx.strokeStyle=open?'#3a2f60':'#2a2244';ctx.lineWidth=1;ctx.strokeRect(c.x+.5,c.y+.5,c.w-1,c.h-1);
+      if(sec)ctx.globalAlpha=.3;
+      ctx.drawImage(iconCanvas(k,st),0,0,54,32,c.x+2,c.y+3,27,16);ctx.globalAlpha=1;
+      text(sec?'???':w.name,c.x+32,c.y+4,open?st.col.d:'#6a5f90');
+      text(sec?'??? DAN':st.mag+' DAN',c.x+32,c.y+13,'#6a5f90');
+      for(let b=0;b<3;b++){const by=c.y+3+b*7;text(lab[b].charAt(0),c.x+96,by,'#9a8bd0');
+        for(let q=0;q<5;q++){if(sec)text('?',c.x+108+q*8+2,by,'#6a5f90');else R(c.x+108+q*8,by+1,7,3,q<bs[b]?(open?st.col.d:'#4a4066'):'#1c1530')}}
+    }
     if(!open){
-      ctx.fillStyle=sec?'rgba(8,5,20,.5)':'rgba(8,5,20,.92)';ctx.fillRect(c.x+1,c.y+1,c.w-2,c.h-2);
-      const lx=sec?c.x+52:c.x+8,tx_=sec?c.x+66:c.x+32;
-      lock(lx,c.y+14,'#ffd84a');
-      if(!sec)text(w.name,c.x+5,c.y+3,'#6a5f90');
-      text('CAN '+w.unlock+' DIEM DE MO',tx_,c.y+9,'#ffd84a');
-      const f=Math.min(1,wallet/w.unlock),bw_=c.w-(tx_-c.x)-8;R(tx_,c.y+19,bw_,5,'#1c1530');R(tx_,c.y+19,Math.round(bw_*f),5,'#5cffb0');
-      text(wallet+'/'+w.unlock,tx_,c.y+28,'#c9c2e8');
+      if(c.ex){
+        ctx.fillStyle=sec?'rgba(8,5,20,.5)':'rgba(8,5,20,.92)';ctx.fillRect(c.x+1,c.y+1,c.w-2,c.h-2);
+        const lx=sec?c.x+52:c.x+8,tx_=sec?c.x+66:c.x+32;
+        lock(lx,c.y+14,'#ffd84a');
+        text('CAN '+w.unlock+' DIEM DE MO',tx_,c.y+9,'#ffd84a');
+        const f=Math.min(1,wallet/w.unlock),bw_=c.w-(tx_-c.x)-8;R(tx_,c.y+19,bw_,5,'#1c1530');R(tx_,c.y+19,Math.round(bw_*f),5,'#5cffb0');
+        text(wallet+'/'+w.unlock,tx_,c.y+28,'#c9c2e8');
+      }else{
+        ctx.fillStyle=sec?'rgba(8,5,20,.45)':'rgba(8,5,20,.85)';ctx.fillRect(c.x+1,c.y+1,c.w-2,c.h-2);
+        text('CAN '+w.unlock+' DIEM',c.x+80,c.y+9,'#ffd84a');
+      }
     }
   }
-  // attachments panel for the selected weapon (buy with points)
-  ctx.save();ctx.translate(0,PY-172);
+  // attachments panel, right under the selected weapon
+  ctx.save();ctx.translate(0,L.panelY-172);
   const cu=cust[wsel],AT=ATT[wsel];
   ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,104);
   ctext('LINH KIEN '+WP[wsel].name,175,'#ffd84a',1);
@@ -725,7 +761,9 @@ function drawSelect(){
       if(ow)text(o.n,x+19-tw(o.n)/2,y0+14,on?'#fff':'#9a8bd0');
       else{text(o.n,x+19-tw(o.n)/2,y0+11,'#6a5f90');const ps=fmtK(pr);text(ps,x+19-tw(ps)/2,y0+19,wallet>=pr?'#ffd84a':'#ff5a5a')}});
   });
-  // ice grenade shop row
+  ctx.restore();
+  // ice grenade shop row, at the end of the list
+  ctx.save();ctx.translate(0,L.shopY-280);
   ctx.fillStyle='rgba(111,216,255,.07)';ctx.fillRect(10,280,160,34);ctx.strokeStyle='#2a5a78';ctx.strokeRect(10.5,280.5,159,33);
   ctx.drawImage(ICE,16,287);
   text('LUU DAN BANG',34,285,'#bfeaff');text('DONG BANG 3 GIAY',34,293,'#9a8bd0');text('DANG CO: '+gren+'/'+GREN_MAX,34,301,'#ffd84a');
@@ -737,7 +775,7 @@ function drawSelect(){
   ctx.restore();
   // scroll bar + hint
   const ms=maxScroll();
-  if(ms>0){const th=Math.max(14,Math.round((VB-VT)*(VB-VT)/CONTENT_H)),ty_=VT+Math.round((VB-VT-th)*scrollY/ms);
+  if(ms>0){const th=Math.max(14,Math.round((VB-VT)*(VB-VT)/L.contentH)),ty_=VT+Math.round((VB-VT-th)*scrollY/ms);
     R(W-4,VT,2,VB-VT,'#1c1530');R(W-4,ty_,2,th,'#5cffb0');
     if(scrollY<ms-4&&((time*2)|0)%2){R(W/2-3,VB-5,7,1,'#ffd84a');R(W/2-2,VB-4,5,1,'#ffd84a');R(W/2-1,VB-3,3,1,'#ffd84a');R(W/2,VB-2,1,1,'#ffd84a')}}
   // fixed bottom bar
