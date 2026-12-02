@@ -105,9 +105,9 @@ function rtext(s,xr,y,col){text(s,xr-tw(s),y,col)}
 
 /* ---------- weapons + unlock ---------- */
 const WP={
-  smg:  {name:'SMG',  r:2,rate:4, mag:40, spread:1.0,reload:55, bomb:1,  kick:3, unlock:0,    bars:[2,5,3],acc:'#5cffb0',sh:10,ba:4, tip:'SMG'},
-  rifle:{name:'RIFLE',r:4,rate:13,mag:10, spread:0,  reload:75, bomb:3,  kick:9, unlock:15000, bars:[5,2,1],acc:'#ffb13a',sh:16,ba:14,tip:'RIFLE'},
-  mg:   {name:'MG',   r:2,rate:3, mag:100,spread:1.8,reload:150,bomb:1.5,kick:2, unlock:45000,bars:[3,5,5],acc:'#ff5a5a',sh:14,ba:6, tip:'MG'}
+  smg:  {name:'SMG',  r:2,rate:4, mag:40, spread:1.0,reload:55, bomb:1,  kick:3, ufo:2.5,unlock:0,    bars:[2,5,3],acc:'#5cffb0',sh:10,ba:4, tip:'SMG'},
+  rifle:{name:'RIFLE',r:4,rate:13,mag:10, spread:0,  reload:75, bomb:3,  kick:9, ufo:6,  unlock:15000, bars:[5,2,1],acc:'#ffb13a',sh:16,ba:14,tip:'RIFLE'},
+  mg:   {name:'MG',   r:2,rate:3, mag:100,spread:1.8,reload:150,bomb:1.5,kick:2, ufo:1.2,unlock:45000,bars:[3,5,5],acc:'#ff5a5a',sh:14,ba:6, tip:'MG'}
 };
 const WORDER=['smg','rifle','mg'];
 const DEV=location.hash.includes('unlock');
@@ -144,7 +144,7 @@ function effStats(k){
     mag:Math.max(5,b.mag+M.d),reload:Math.round(b.reload*M.rel),
     r:b.r+(U.r||0),rate:Math.max(2,Math.round(b.rate*(U.rate||1)*(G.rate||1))),
     spread:Math.max(0,b.spread+(M.sp||0)+(U.sp||0)+(G.sp||0)),kick:Math.round(b.kick*(U.kick||1)*(G.kick||1)),
-    tol:1+(G.tol||0),bomb:b.bomb*(1+.3*(U.r||0)),
+    tol:1+(G.tol||0),bomb:b.bomb*(1+.3*(U.r||0)),ufo:b.ufo*(1+.2*(U.r||0)),
     col:{a:'#ffd84a',d:b.acc,r:'#41d9ff'},vis:{m:c.m,u:c.u,g:c.g}};
 }
 const PRICE={"smg.m.0": 6500, "smg.m.2": 2000, "smg.m.3": 7500, "smg.u.1": 2800, "smg.u.2": 4100, "smg.u.3": 3800, "smg.g.1": 7300, "smg.g.2": 4300, "rifle.m.0": 9400, "rifle.m.2": 4600, "rifle.m.3": 4400, "rifle.u.1": 3400, "rifle.u.2": 7100, "rifle.u.3": 5800, "rifle.g.1": 7300, "rifle.g.2": 2200, "mg.m.0": 5600, "mg.m.2": 7400, "mg.m.3": 6400, "mg.u.1": 5800, "mg.u.2": 9300, "mg.u.3": 2100, "mg.g.1": 2100, "mg.g.2": 4200};
@@ -197,6 +197,7 @@ const SLEIGH=(()=>{const c=document.createElement('canvas');c.width=31;c.height=
   f('#8a5a2a',20,9,1,3);f('#8a5a2a',25,9,1,3);f('#8a5a2a',26,4,2,3);f('#8a5a2a',27,3,3,2);
   f('#ff2a2a',30,4,1,1);f('#c8b48a',27,1,1,2);f('#c8b48a',29,1,1,2);
   return c})();
+const UFO_W=(()=>{const c=document.createElement('canvas');c.width=UFO.width;c.height=UFO.height;const g=c.getContext('2d');g.drawImage(UFO,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return c})();
 const HEART=sprite(['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff3a5a',w:'#ffd0d8'});
 const HEART0=sprite(['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#3a2a50'});
 
@@ -231,12 +232,12 @@ function endRun(why){
 }
 
 /* ---------- flyers ---------- */
-const FLY={bird:{w:7,h:3,hp:1,pts:30},plane:{w:16,h:6,hp:1,pts:80},ufo:{w:15,h:7,hp:3,pts:200},balloon:{w:9,h:13,hp:1,pts:100},sleigh:{w:31,h:12,hp:2,pts:250},drone:{w:7,h:4,hp:1,pts:60}};
+const FLY={bird:{w:7,h:3,hp:1,pts:30},plane:{w:16,h:6,hp:1,pts:80},ufo:{w:15,h:7,hp:100,pts:200},balloon:{w:9,h:13,hp:1,pts:100},sleigh:{w:31,h:12,hp:2,pts:250},drone:{w:7,h:4,hp:1,pts:60}};
 function spawnFlyer(){
   const r=Math.random(),dir=Math.random()<.5?1:-1;
-  const k=r<.28?'bird':r<.46?'plane':r<.58?'ufo':r<.7?'balloon':r<.8?'sleigh':'drone';
+  const k=location.hash.includes('ufo')?'ufo':r<.28?'bird':r<.46?'plane':r<.58?'ufo':r<.7?'balloon':r<.8?'sleigh':'drone';
   const d=FLY[k],x0=dir>0?-d.w-12:W+12;
-  const mk=(o)=>flyers.push(Object.assign({k,dir,t:rnd(0,6),hp:d.hp,w:d.w,h:d.h,trail:[]},o));
+  const mk=(o)=>flyers.push(Object.assign({k,dir,t:rnd(0,6),hp:d.hp,mhp:d.hp,hit:0,w:d.w,h:d.h,trail:[]},o));
   if(k==='bird'){const n=4+((Math.random()*3)|0),y=rnd(30,110),v=rnd(.6,1);for(let i=0;i<n;i++){const o=Math.abs(i-(n-1)/2);mk({x:x0-dir*(o*7+(i>1?4:0)),y:y+o*4,vx:dir*v,by:y+o*4})}}
   else if(k==='plane')mk({x:x0,y:rnd(30,90),by:0,vx:dir*1.3});
   else if(k==='ufo')mk({x:x0,y:rnd(40,110),by:rnd(40,110),vx:dir*.5});
@@ -248,7 +249,7 @@ function fpos(f){return {x:f.x-tx*.15,y:f.y-ty*.15}}
 function dspr(s,x,y,dir){x=Math.round(x);y=Math.round(y);if(dir>0)ctx.drawImage(s,x,y);else{ctx.save();ctx.translate(x+s.width,y);ctx.scale(-1,1);ctx.drawImage(s,0,0);ctx.restore()}}
 function updateSky(){
   if(--flyT<=0&&flyers.length<8){spawnFlyer();flyT=rnd(60,150)}
-  for(const f of flyers){f.t+=.05;f.x+=f.vx;
+  for(const f of flyers){f.t+=.05;f.x+=f.vx;if(f.hit>0)f.hit--;
     if(f.k==='plane'){f.trail.push({x:f.x+(f.dir>0?0:f.w),y:f.y+3,l:50});if(f.trail.length>40)f.trail.shift()}
     else if(f.k==='ufo')f.y=f.by+Math.sin(f.t*2)*6;
     else if(f.k==='bird')f.y=f.by+Math.sin(f.t*2+f.x*.05)*1.5;
@@ -278,6 +279,10 @@ function drawFlyers(){
     else if(f.k==='ufo'){
       if(((time*.5)%4)<1.4){ctx.fillStyle='rgba(255,240,150,.16)';ctx.beginPath();ctx.moveTo(p.x+4,p.y+7);ctx.lineTo(p.x+11,p.y+7);ctx.lineTo(p.x+24,p.y+60);ctx.lineTo(p.x-9,p.y+60);ctx.fill()}
       dspr(UFO,p.x,p.y,f.dir);if(((time*4)|0)%2)R(p.x+7,p.y+4,1,1,'#fff');
+      if(f.hit>0){ctx.globalAlpha=.7;ctx.drawImage(UFO_W,Math.round(p.x),Math.round(p.y));ctx.globalAlpha=1}
+      if(f.hp<f.mhp){const r=Math.max(0,f.hp/f.mhp),bx=Math.round(p.x-1),by=Math.round(p.y-6);
+        R(bx-1,by-1,19,5,'#000');R(bx,by,17,3,'#2a1020');R(bx,by,Math.round(17*r),3,r>.5?'#41d96f':r>.25?'#f1c232':'#e2453c');
+        const pc=Math.ceil(r*100)+'%';text(pc,Math.round(p.x+7.5-tw(pc)/2),by-7,'#fff')}
     }
     else if(f.k==='balloon')dspr(BALLOON,p.x,p.y,1);
     else if(f.k==='sleigh'){dspr(SLEIGH,p.x,p.y,f.dir);if(((time*8)|0)%2)R(p.x+(f.dir>0?-2:f.w+1),p.y+9,1,1,'#fff6c2')}
@@ -454,7 +459,7 @@ function shoot(){
     let fh=false;
     for(let i=flyers.length-1;i>=0;i--){const f=flyers[i],q=fpos(f);
       if(sx>=q.x-1&&sx<=q.x+f.w+1&&sy>=q.y-1&&sy<=q.y+f.h+1){
-        fh=true;sfx.hit();f.hp-=(w.r>=4?2:1);
+        fh=true;sfx.hit();f.hit=5;f.hp-=(f.k==='ufo'?w.ufo:(w.r>=4?2:1));
         if(f.hp<=0){
           flyers.splice(i,1);sfx.pop();const pts=FLY[f.k].pts;score+=pts;floaters.push({x:q.x,y:q.y-4,t:'+'+pts,l:40});
           for(let k=0;k<16;k++)particles.push({x:q.x+f.w/2,y:q.y+f.h/2,vx:rnd(-2,2),vy:rnd(-2,1),l:rnd(15,35),c:['#fff','#ffd84a','#ff6a3a','#41d9ff'][k%4],s:1,g:.1});
