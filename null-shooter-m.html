@@ -137,7 +137,7 @@ const TEST_UNLOCK_ALL=true; // true = every gun open (testing only)
 const isOpen=k=>DEV||TEST_UNLOCK_ALL||WP[k].unlock===0||wOwn.includes(k);
 let wsel=store.get('nullWpn','smg');if(!WP[wsel]||!isOpen(wsel))wsel='smg';
 let selFlash=0,selMsg='',selMsgT=0;
-const MUZ=[{n:'STD',e:'CO BAN'},{n:'GIAM',e:'GIAM GIAT, DE KIEM TAM',kick:.5,sp:-.3},{n:'NANG',e:'LO TO, BAN CHAM',r:1,rate:1.3,kick:1.3},{n:'NHANH',e:'BAN NHANH, LECH TAM',rate:.8,sp:.4}];
+const MUZ=[{n:'STD',e:'CO BAN'},{n:'GIAM',e:'IT RUNG MAN HINH, IT LECH',kick:.5,sp:-.5,shk:.35},{n:'NANG',e:'LO TO, BAN CHAM',r:1,rate:1.3,kick:1.3},{n:'NHANH',e:'BAN NHANH, LECH TAM',rate:.8,sp:.4}];
 const ATT={
   smg:{gl:'TAY CAM',
     mag:[{n:'NGAN',e:'-10 DAN, NAP NHANH',d:-10,rel:.7},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'DAI',e:'+20 DAN, NAP CHAM HON',d:20,rel:1.15},{n:'DRUM',e:'+40 DAN, NAP CHAM, LECH',d:40,rel:1.4,sp:.3}],
@@ -168,7 +168,7 @@ function effStats(k){
   return {name:b.name,acc:b.acc,sh:b.sh,ba:b.ba,
     mag:Math.max(3,b.mag+M.d),reload:Math.round(b.reload*M.rel),
     r:b.r+(U.r||0),rate:Math.max(2,Math.round(b.rate*(U.rate||1)*(G.rate||1))),
-    spread:Math.max(0,b.spread+(M.sp||0)+(U.sp||0)+(G.sp||0)),kick:Math.round(b.kick*(U.kick||1)*(G.kick||1)),
+    spread:Math.max(0,b.spread+(M.sp||0)+(U.sp||0)+(G.sp||0)),kick:Math.round(b.kick*(U.kick||1)*(G.kick||1)),shk:(U.shk||1),
     tol:1+(G.tol||0),bomb:b.bomb*(1+.3*(U.r||0)),ufo:b.ufo*(1+.2*(U.r||0)),
     col:{a:'#ffd84a',d:b.acc,r:'#41d9ff'},vis:{m:c.m,u:c.u,g:c.g}};
 }
@@ -554,7 +554,7 @@ function shoot(){
   const w=wp();
   if(reloading||cool>0||state!=='play')return;
   if(ammo<=0){sfx.empty();cool=10;startReload();return}
-  ammo--;cool=w.rate;kick=w.kick;flash=w.rate>8?4:2;shake=w.rate>8?4:1.5;sfx[wsel]();
+  ammo--;cool=w.rate;kick=w.kick;flash=w.rate>8?4:2;shake=(w.rate>8?4:1.5)*(w.shk||1);sfx[wsel]();
   const gt=gunTip();
   particles.push({x:gt.x+8,y:H-34,vx:rnd(1,2),vy:rnd(-2.2,-1),l:26,c:w.col.a,s:1,g:.14});
   const sx=mx+rnd(-w.spread,w.spread),sy=my+rnd(-w.spread,w.spread);
@@ -575,7 +575,7 @@ function shoot(){
     const tl_=w.tol||1;for(let y=ly-tl_;y<=ly+tl_&&!hit;y++)for(let x=lx-tl_;x<=lx+tl_;x++){if(x>=0&&y>=0&&x<LW&&y<LH&&d[(y*LW+x)*4+3]){hit=true;break}}
     if(hit){
       const n=punch(lx,ly,w.r);scorch(lx,ly,w.r);sfx.hit();
-      if(w.r>=6){rings.push({x:sx,y:sy,l:16,r:w.r});for(let i=0;i<22;i++){const a=rnd(0,6.283),sp=rnd(1,3.5);particles.push({x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:rnd(14,30),c:[w.col.d,'#fff','#ffd84a'][i%3],s:Math.random()<.4?2:1,g:.04})}shake=Math.max(shake,5)}
+      if(w.r>=6){rings.push({x:sx,y:sy,l:16,r:w.r});for(let i=0;i<22;i++){const a=rnd(0,6.283),sp=rnd(1,3.5);particles.push({x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:rnd(14,30),c:[w.col.d,'#fff','#ffd84a'][i%3],s:Math.random()<.4?2:1,g:.04})}shake=Math.max(shake,5*(w.shk||1))}
       combo++;comboT=60;const pts=n*(1+Math.floor(combo/10));score+=pts;
       floaters.push({x:sx,y:sy-4,t:'+'+pts,l:30});
       for(let i=0;i<4;i++)particles.push({x:sx,y:sy,vx:rnd(-2,2),vy:rnd(-2,1),l:14,c:w.col.d,s:1,g:.12});
