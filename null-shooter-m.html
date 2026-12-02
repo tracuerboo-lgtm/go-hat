@@ -281,9 +281,9 @@ const WP={
   cannon: {name:'NULL CANNON',r:10,rate:22,mag:6,spread:0,reload:110,bomb:7,  kick:12,ufo:16, unlock:250000,acc:'#c78bff',sh:14,ba:6,secret:true}
 };
 const WORDER=['smg','rifle','mg','sniper','gatling','cannon'];
-const RESET_ID='r3'; // bump this string to wipe every player's progress once
+const RESET_ID='r4'; // bump this string to wipe every player's progress once
 if(store.get('nullVer','')!==RESET_ID||location.hash.includes('reset')){
-  for(const k of ['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullLB2','nullbest','nullWpn']){try{localStorage.removeItem(k)}catch(e){}}
+  for(const k of ['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullLB2','nullbest','nullWpn','nullBestDmg','nullSkin','nullKills','nullQ','nullDD','nullDB']){try{localStorage.removeItem(k)}catch(e){}}
   store.set('nullVer',RESET_ID);
   if(location.hash.includes('reset')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 }
@@ -295,7 +295,7 @@ let wOwn=[];try{const a=JSON.parse(store.get('nullWOwn','null'));wOwn=Array.isAr
 if(wOwn===null){wOwn=Object.keys(WP).filter(k=>Math.max(oldTotal,wallet)>=WP[k].unlock);store.set('nullWOwn',JSON.stringify(wOwn))}
 if(DEV)wallet=999999;
 const saveWallet=()=>{if(!DEV)store.set('nullWallet',wallet)};
-const TEST_UNLOCK_ALL=true; // true = every gun open (testing only)
+const TEST_UNLOCK_ALL=false; // true = every gun and skin open (testing only)
 const isOpen=k=>DEV||TEST_UNLOCK_ALL||WP[k].unlock===0||wOwn.includes(k);
 
 /* ---------- boss logo skins: unlocked by how much of the CLASSIC logo you destroy (30% / 70% / 100%) ---------- */
