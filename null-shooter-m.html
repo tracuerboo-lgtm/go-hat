@@ -225,6 +225,7 @@ const SLEIGH=(()=>{const c=document.createElement('canvas');c.width=31;c.height=
   f('#8a5a2a',20,9,1,3);f('#8a5a2a',25,9,1,3);f('#8a5a2a',26,4,2,3);f('#8a5a2a',27,3,3,2);
   f('#ff2a2a',30,4,1,1);f('#c8b48a',27,1,1,2);f('#c8b48a',29,1,1,2);
   return c})();
+const SLEIGH_W=(()=>{const c=document.createElement('canvas');c.width=SLEIGH.width;c.height=SLEIGH.height;const g=c.getContext('2d');g.drawImage(SLEIGH,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return c})();
 const UFO_W=(()=>{const c=document.createElement('canvas');c.width=UFO.width;c.height=UFO.height;const g=c.getContext('2d');g.drawImage(UFO,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return c})();
 const HEART=sprite(['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff3a5a',w:'#ffd0d8'});
 const HEART0=sprite(['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#3a2a50'});
@@ -267,10 +268,10 @@ function endRun(why){
 }
 
 /* ---------- flyers ---------- */
-const FLY={bird:{w:7,h:3,hp:1,pts:30},plane:{w:16,h:6,hp:1,pts:80},ufo:{w:15,h:7,hp:100/3,pts:200},balloon:{w:9,h:13,hp:1,pts:100},sleigh:{w:31,h:12,hp:2,pts:250},drone:{w:7,h:4,hp:1,pts:60}};
+const FLY={bird:{w:7,h:3,hp:1,pts:30},plane:{w:16,h:6,hp:1,pts:80},ufo:{w:15,h:7,hp:100/3,pts:200},balloon:{w:9,h:13,hp:1,pts:100},sleigh:{w:31,h:12,hp:100/3,pts:250},drone:{w:7,h:4,hp:1,pts:60}};
 function spawnFlyer(){
   const r=Math.random(),dir=Math.random()<.5?1:-1;
-  const k=location.hash.includes('ufo')?'ufo':r<.28?'bird':r<.46?'plane':r<.58?'ufo':r<.7?'balloon':r<.8?'sleigh':'drone';
+  const k=location.hash.includes('ufo')?'ufo':location.hash.includes('sleigh')?'sleigh':r<.30?'bird':r<.49?'plane':r<.62?'ufo':r<.75?'balloon':r<.80?'sleigh':'drone';
   const d=FLY[k],x0=dir>0?-d.w-12:W+12;
   const mk=(o)=>flyers.push(Object.assign({k,dir,t:rnd(0,6),hp:d.hp,mhp:d.hp,hit:0,w:d.w,h:d.h,trail:[]},o));
   if(k==='bird'){const n=4+((Math.random()*3)|0),y=rnd(30,110),v=rnd(.6,1);for(let i=0;i<n;i++){const o=Math.abs(i-(n-1)/2);mk({x:x0-dir*(o*7+(i>1?4:0)),y:y+o*4,vx:dir*v,by:y+o*4})}}
@@ -320,7 +321,11 @@ function drawFlyers(){
         const pc=Math.ceil(r*100)+'%';text(pc,Math.round(p.x+7.5-tw(pc)/2),by-7,'#fff')}
     }
     else if(f.k==='balloon')dspr(BALLOON,p.x,p.y,1);
-    else if(f.k==='sleigh'){dspr(SLEIGH,p.x,p.y,f.dir);if(((wtime*8)|0)%2)R(p.x+(f.dir>0?-2:f.w+1),p.y+9,1,1,'#fff6c2')}
+    else if(f.k==='sleigh'){dspr(SLEIGH,p.x,p.y,f.dir);if(((wtime*8)|0)%2)R(p.x+(f.dir>0?-2:f.w+1),p.y+9,1,1,'#fff6c2')
+      if(f.hit>0){ctx.globalAlpha=.7;dspr(SLEIGH_W,p.x,p.y,f.dir);ctx.globalAlpha=1}
+      if(f.hp<f.mhp){const r=Math.max(0,f.hp/f.mhp),bw=f.w+2,bx=Math.round(p.x-1),by=Math.round(p.y-6);
+        R(bx-1,by-1,bw+2,5,'#000');R(bx,by,bw,3,'#2a1020');R(bx,by,Math.round(bw*r),3,r>.5?'#41d96f':r>.25?'#f1c232':'#e2453c');
+        const pc=Math.ceil(r*100)+'%';text(pc,Math.round(p.x+f.w/2-tw(pc)/2),by-7,'#fff')}}
     else{dspr(DRONE,p.x,p.y,1);if(((wtime*3)|0)%2)R(p.x+3,p.y+1,1,1,'#fff')}
   }
   for(const p of fw)R(p.x,p.y,1,1,p.l<18?'#5a4a8a':p.c);
@@ -576,11 +581,12 @@ function shoot(){
     let fh=false;
     for(let i=flyers.length-1;i>=0;i--){const f=flyers[i],q=fpos(f);
       if(sx>=q.x-1&&sx<=q.x+f.w+1&&sy>=q.y-1&&sy<=q.y+f.h+1){
-        fh=true;sfx.hit();f.hit=5;if(f.k==='ufo')ufoT=120;f.hp-=(f.k==='ufo'?w.ufo:(w.r>=4?2:1));
+        fh=true;sfx.hit();f.hit=5;if(f.k==='ufo')ufoT=120;f.hp-=((f.k==='ufo'||f.k==='sleigh')?w.ufo:(w.r>=4?2:1));
         if(f.hp<=0){
           flyers.splice(i,1);sfx.pop();const pts=FLY[f.k].pts;score+=pts;floaters.push({x:q.x,y:q.y-4,t:'+'+pts,l:40});
           for(let k=0;k<16;k++)particles.push({x:q.x+f.w/2,y:q.y+f.h/2,vx:rnd(-2,2),vy:rnd(-2,1),l:rnd(15,35),c:['#fff','#ffd84a','#ff6a3a','#41d9ff'][k%4],s:1,g:.1});
-          if(f.k==='sleigh'||f.k==='ufo'){tl=Math.min(5400,tl+300);floaters.push({x:q.x,y:q.y+6,t:'+5 SEC',l:50})}
+          if(f.k==='ufo'){tl=Math.min(5400,tl+180);floaters.push({x:q.x,y:q.y+6,t:'+3 SEC',l:50})}
+          else if(f.k==='sleigh'){tl=Math.min(5400,tl+300);floaters.push({x:q.x,y:q.y+6,t:'+5 SEC',l:50})}
         }else particles.push({x:sx,y:sy,vx:rnd(-1,1),vy:rnd(-1,1),l:8,c:'#fff',s:1,g:0});
         break}}
     if(!fh)combo=0;
