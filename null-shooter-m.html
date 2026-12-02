@@ -29,7 +29,20 @@ function fit(){const vw=window.innerWidth,vh=window.innerHeight,s=Math.min(vw/W,
 addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
-const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// Every player name has its own profile: progress keys are stored per name; settings and the shared local board stay global.
+const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills'];
+const PSET=new Set(PKEYS);
+const PROF=(()=>{try{return (localStorage.getItem('nullname')||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,8)||'PLAYER'}catch(e){return 'PLAYER'}})();
+const pkey=k=>PSET.has(k)?k+'@'+PROF:k;
+const store={get(k,d){try{const v=localStorage.getItem(pkey(k));return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(pkey(k),v)}catch(e){}}};
+try{ // one-time: progress saved before profiles existed becomes the current player's profile
+  if(!localStorage.getItem('nullProfMig')){for(const k of PKEYS){const v=localStorage.getItem(k);if(v!==null&&localStorage.getItem(k+'@'+PROF)===null)localStorage.setItem(k+'@'+PROF,v)}localStorage.setItem('nullProfMig','1')}
+}catch(e){}
+function listProfiles(){
+  const out=new Set([PROF]);
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('nullWallet@')===0)out.add(k.slice(11))}}catch(e){}
+  return [...out].sort((a,b)=>a.localeCompare(b));
+}
 
 /* ---------- audio ---------- */
 let AC=null;
@@ -286,7 +299,7 @@ const WP={
 const WORDER=['smg','rifle','mg','sniper','gatling','cannon'];
 const RESET_ID='r4'; // bump this string to wipe every player's progress once
 if(store.get('nullVer','')!==RESET_ID||location.hash.includes('reset')){
-  for(const k of ['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullLB2','nullbest','nullWpn','nullBestDmg','nullSkin','nullKills','nullQ','nullDD','nullDB']){try{localStorage.removeItem(k)}catch(e){}}
+  try{const RK=PKEYS.concat(['nullLB2']);Object.keys(localStorage).forEach(k=>{if(RK.some(r=>k===r||k.indexOf(r+'@')===0))localStorage.removeItem(k)})}catch(e){}
   store.set('nullVer',RESET_ID);
   if(location.hash.includes('reset')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 }
@@ -490,7 +503,13 @@ function goSelect(){
   const cheat=raw===CHEAT_NAME;
   dailySel=false;fetchBoards(false);
   if(cheat){inp.value=name==='PLAYER'?'':name;applyCheat()}   // the secret word is never kept as the player name
-  else{name=cleanName(inp.value)||name||'PLAYER';store.set('nullname',name)}
+  else{
+    const nn=cleanName(inp.value)||name||'PLAYER';
+    if(nn!==PROF){ // another player name = another profile: reload so every saved value comes from that profile
+      try{localStorage.setItem('nullname',nn);if(localStorage.getItem('nullname')===nn){localStorage.setItem('nullGoSelect','1');location.reload();return}}catch(e){}
+    }
+    name=nn;store.set('nullname',name);
+  }
   checkUnlocks();focusSel();state='select';stateT=0;fire=false;
 }
 const INTRO_HOLD=4,INTRO_START=5,INTRO_END=(10-INTRO_START+1)*INTRO_HOLD+4; // key-frames 5..10 of 10 (starts mid-way), 4 game frames each, + a short hold
@@ -671,7 +690,11 @@ cv.addEventListener('pointerdown',e=>{
   isTouch=e.pointerType==='touch';const p=pos(e);audio();e.preventDefault();
   if(paused){menuTap(p);return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(state==='title'){if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}goSelect();return}
+  if(state==='title'){
+    if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}
+    const pl=listProfiles().slice(0,9);
+    for(let i=0;i<pl.length;i++)if(inR(p,10+(i%3)*54,224+((i/3)|0)*13,52,11)){inp.value=pl[i];sfx.ok();goSelect();return}
+    goSelect();return}
   if(state==='over'){if(stateT>40)goSelect();return}
   if(state==='quests'||state==='lb'){panelTap(p);return}
   if(state==='select'){selDown={x:p.x,y:p.y,sy:scrollY,moved:false};return}
@@ -1399,7 +1422,12 @@ function draw(){
     ctext('BAN BOM LOGO NEM RA!',120,'#ff7a7a',1);
     ctext('BAN MAY BAY UFO = BONUS',130,'#c9c2e8',1);
     ctext('NHAP TEN CUA BAN:',184,'#ffd84a',1);
-    if(((time*2)|0)%2)ctext('CHAM DE VAO CHON SUNG',236,'#ffd84a',1);
+    {const pl=listProfiles().slice(0,9);
+     if(pl.length>1||pl[0]!=='PLAYER'){ctext('HO SO TREN MAY - CHAM DE DOI',213,'#6a5f90',1);
+      pl.forEach((nm,i)=>{const x=10+(i%3)*54,y=224+((i/3)|0)*13,cur_=nm===PROF;
+        R(x,y,52,11,cur_?'#1f7a4c':'#1c1530');ctx.strokeStyle=cur_?'#5cffb0':'#3a2f60';ctx.strokeRect(x+.5,y+.5,51,10);
+        text(nm,x+26-tw(nm)/2,y+3,cur_?'#fff':'#c9c2e8')})}}
+    if(((time*2)|0)%2)ctext('CHAM DE VAO CHON SUNG',266,'#ffd84a',1);
     drawMute();
   }
   hud();
@@ -1417,6 +1445,7 @@ function draw(){
   ctx.restore();
 }
 reset();
+try{if(localStorage.getItem('nullGoSelect')==='1'){localStorage.removeItem('nullGoSelect');inp.value=name==='PLAYER'?'':name;goSelect()}}catch(e){}
 let last=performance.now(),acc=0;
 function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(frame)}
 if(LOGO_IMG.complete)requestAnimationFrame(frame);else LOGO_IMG.onload=()=>{reset();requestAnimationFrame(frame)};
