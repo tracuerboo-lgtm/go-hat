@@ -15,7 +15,7 @@
 </head>
 <body>
 <canvas id="c" width="180" height="320"></canvas>
-<input id="nm" maxlength="8" placeholder="TEN" autocomplete="off" spellcheck="false">
+<input id="nm" maxlength="12" placeholder="TEN" autocomplete="off" spellcheck="false">
 <script>
 (()=>{
 const W=180,H=320,HZ=205;
@@ -469,7 +469,24 @@ function logoPos(){
 function reset(){buildLogo();ammo=wp().mag;reloading=0;combo=0;particles.length=0;tracers.length=0;floaters.length=0;bombs.length=0;bombT=220;warnT=0;pendingBombs=0}
 function checkUnlocks(){const nu=WORDER.filter(k=>!isOpen(k)&&wallet>=WP[k].unlock);
   if(nu.length){wOwn=wOwn.concat(nu);if(!DEV)store.set('nullWOwn',JSON.stringify(wOwn));selMsg='MO KHOA '+nu.map(k=>WP[k].name).join(', ')+'!';selMsgT=240;sfx.ok()}}
-function goSelect(){dailySel=false;fetchBoards(false);checkUnlocks();focusSel();name=cleanName(inp.value)||name||'PLAYER';store.set('nullname',name);state='select';stateT=0;fire=false}
+// secret name typed on the title screen: unlocks everything and gives 99999 points
+const CHEAT_NAME='CHINHDEPTRAI';
+function applyCheat(){
+  wallet=Math.max(wallet,99999);saveWallet();
+  wOwn=WORDER.slice();store.set('nullWOwn',JSON.stringify(wOwn));
+  for(const k in PRICE)owned[k]=1;store.set('nullOwn',JSON.stringify(owned));
+  for(const k of ['classic','gb','ice'])bestDmg[k]=100;store.set('nullBestDmg',JSON.stringify(bestDmg));
+  gren=GREN_MAX;saveGren();
+  selMsg='CHEAT: MO KHOA TAT CA + 99999 DIEM';selMsgT=260;sfx.ok();
+}
+function goSelect(){
+  const raw=(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const cheat=raw===CHEAT_NAME;
+  dailySel=false;fetchBoards(false);
+  if(cheat){inp.value=name==='PLAYER'?'':name;applyCheat()}   // the secret word is never kept as the player name
+  else{name=cleanName(inp.value)||name||'PLAYER';store.set('nullname',name)}
+  checkUnlocks();focusSel();state='select';stateT=0;fire=false;
+}
 const INTRO_HOLD=4,INTRO_START=5,INTRO_END=(10-INTRO_START+1)*INTRO_HOLD+4; // key-frames 5..10 of 10 (starts mid-way), 4 game frames each, + a short hold
 let introT=0,asm=null;
 function buildAssemble(){
