@@ -1377,10 +1377,11 @@ function step(){
   for(const f of floaters){f.y-=.5;f.l--}for(let i=floaters.length-1;i>=0;i--)if(floaters[i].l<=0)floaters.splice(i,1);
   if(state==='boom'&&stateT>150){level++;reset();state='play'}
   if(state==='title'){const r=cv.getBoundingClientRect(),k=r.height/H;
-    inp.style.display='block';inp.style.width=(104*k)+'px';inp.style.height=(14*k)+'px';
-    inp.style.left=(r.left+12*k)+'px';inp.style.top=(r.top+196*k)+'px';inp.style.fontSize=(8*k)+'px';
-    okb.style.display='block';okb.style.width=(48*k)+'px';okb.style.height=(14*k)+'px';
-    okb.style.left=(r.left+120*k)+'px';okb.style.top=(r.top+196*k)+'px';okb.style.fontSize=(8*k)+'px'}
+    // centred column: label (drawn on the canvas) -> name box -> OK button underneath
+    inp.style.display='block';inp.style.width=(104*k)+'px';inp.style.height=(15*k)+'px';
+    inp.style.left=(r.left+r.width/2-52*k)+'px';inp.style.top=(r.top+196*k)+'px';inp.style.fontSize=(8*k)+'px';
+    okb.style.display='block';okb.style.width=(64*k)+'px';okb.style.height=(15*k)+'px';
+    okb.style.left=(r.left+r.width/2-32*k)+'px';okb.style.top=(r.top+216*k)+'px';okb.style.fontSize=(8*k)+'px'}
   else if(inp.style.display!=='none'){inp.style.display='none';okb.style.display='none'}
 }
 function draw(){
@@ -1429,7 +1430,7 @@ function draw(){
     ctext('BAN BOM LOGO NEM RA!',120,'#ff7a7a',1);
     ctext('BAN MAY BAY UFO = BONUS',130,'#c9c2e8',1);
     ctext('NHAP TEN CUA BAN:',184,'#ffd84a',1);
-    if(((time*2)|0)%2)ctext('NHAP TEN ROI BAM OK',266,'#ffd84a',1);
+    if(((time*2)|0)%2)ctext('NHAP TEN ROI BAM OK',246,'#ffd84a',1);
     if((!AC||AC.state!=='running')&&!muted&&((time*1.5)|0)%2)ctext('CHAM MAN HINH DE BAT NHAC',150,'#9a8bd0',1);
     drawMute();
   }
