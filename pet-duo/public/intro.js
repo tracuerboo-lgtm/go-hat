@@ -90,6 +90,34 @@
     <path d="M38 66 Q36 32 70 31 Q104 32 102 66 Q92 46 70 46 Q48 46 38 66Z" fill="#8a7a8a" stroke="${INK}" stroke-width="4"/><circle cx="70" cy="26" r="15" fill="#8a7a8a" stroke="${INK}" stroke-width="4"/>
     <circle cx="57" cy="73" r="10" fill="rgba(255,255,255,.55)" stroke="${INK}" stroke-width="3.5"/><circle cx="83" cy="73" r="10" fill="rgba(255,255,255,.55)" stroke="${INK}" stroke-width="3.5"/><path d="M67 73 H73" stroke="${INK}" stroke-width="3.5"/>
     <circle cx="57" cy="74" r="3" fill="#231a1d"/><circle cx="83" cy="74" r="3" fill="#231a1d"/><ellipse cx="46" cy="86" rx="6" ry="4" fill="#ff8aa0" opacity=".5"/><ellipse cx="94" cy="86" rx="6" ry="4" fill="#ff8aa0" opacity=".5"/><path d="M60 90 Q70 100 80 90" stroke="#231a1d" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+
+  // thú thật (cùng nét vẽ với trong game) đặt vào SVG ngoài tiệm
+  function nestedPet(breed, coatIdx, x, y, w, cls) {
+    const svg = P.renderPet(P.defaultConfig(breed, coatIdx), { anim: true });
+    return svg.replace(/^<svg class="pet [^"]*"/, `<svg class="pet ex-happy ${cls}" x="${x}" y="${y}" width="${w}" height="${f(w * 392 / 400)}"`);
+  }
+  const f = (n) => Math.round(n * 10) / 10;
+  function shopWindow() {
+    return `<rect x="40" y="146" width="150" height="116" rx="12" fill="#ffd98a" stroke="${INK}" stroke-width="4.5"/>
+      <g clip-path="url(#winClip)">
+        <g filter="url(#shopBlur)">
+          <rect x="48" y="154" width="134" height="100" fill="url(#shopGlow)"/>
+          <rect x="48" y="200" width="134" height="7" fill="#d9a05f"/><rect x="62" y="206" width="6" height="48" fill="#c98a55"/><rect x="162" y="206" width="6" height="48" fill="#c98a55"/>
+          <circle cx="115" cy="161" r="9" fill="#fff9d6"/><path d="M115 154 V148" stroke="${INK}" stroke-width="2.5"/>
+          <rect x="52" y="168" width="22" height="30" rx="3" fill="#8a6fd6" opacity=".55"/><rect x="156" y="170" width="22" height="28" rx="3" fill="#3b9bb5" opacity=".5"/>
+          <rect x="48" y="248" width="134" height="8" fill="#eeb55a"/>
+          <g class="walk w1"><g class="hop h1">${nestedPet('meo-ta', 2, 48, 170, 82, 'shop-hop')}</g></g>
+          <g class="walk w2"><g class="hop h2">${nestedPet('shiba', 0, 98, 168, 86, 'shop-hop')}</g></g>
+        </g>
+        <rect x="48" y="154" width="134" height="100" fill="url(#fogG)"/>
+        <path d="M58 154 L92 154 L66 254 L48 254 L48 232Z" fill="#fff" opacity=".2"/><path d="M104 154 L118 154 L92 254 L80 254Z" fill="#fff" opacity=".16"/>
+      </g>
+      <rect x="48" y="154" width="134" height="100" rx="8" fill="none" stroke="${INK}" stroke-width="3.5"/>
+      <rect x="32" y="262" width="166" height="14" rx="5" fill="#9a6238" stroke="${INK}" stroke-width="4"/>
+      <g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M44 262 h22 l-3 -14 h-16Z" fill="#e8734a"/><path d="M55 248 q-14 -4 -14 -18 q14 0 16 14 q2 -16 16 -18 q0 14 -14 22Z" fill="#6cc57a"/>
+        <path d="M156 262 h22 l-3 -14 h-16Z" fill="#e8734a"/><path d="M167 248 q-14 -4 -14 -18 q14 0 16 14 q2 -16 16 -18 q0 14 -14 22Z" fill="#6cc57a"/></g>`;
+  }
+  function archPet(breed, coatIdx) { return P.renderPet(P.defaultConfig(breed, coatIdx), { anim: true }).replace(/^<svg class="pet [^"]*"/, '<svg class="pet ex-happy shop-hop"'); }
   function shopSvg() {
     let awn = ''; for (let i = 0; i < 8; i++) awn += `<path d="M${20 + i * 45} 94 h45 v32 q-22.5 14 -45 0Z" fill="${i % 2 ? '#fff6e6' : '#f2a03d'}" stroke="${INK}" stroke-width="4"/>`;
     return `<svg viewBox="0 0 400 380" xmlns="http://www.w3.org/2000/svg">
@@ -97,14 +125,14 @@
       <path d="M20 318h360M20 338h360M70 300v18M130 318v20M190 300v18M250 318v20M310 300v18M360 318v20" stroke="#b86e4c" stroke-width="4"/>
       <g class="signglow"><rect x="84" y="12" width="232" height="54" rx="14" fill="#7a5a9a" stroke="${INK}" stroke-width="4.5"/><text x="214" y="48" text-anchor="middle" font-family="Baloo 2, Nunito, sans-serif" font-weight="800" font-size="24" fill="#ffe9b8">TIỆM THÚ CƯNG</text><circle cx="108" cy="40" r="9" fill="#ffe9b8"/><circle cx="102" cy="29" r="3.4" fill="#ffe9b8"/><circle cx="110" cy="27" r="3.4" fill="#ffe9b8"/><circle cx="118" cy="30" r="3.4" fill="#ffe9b8"/></g>
       ${awn}
-      <rect x="40" y="146" width="150" height="116" rx="12" fill="#ffd98a" stroke="${INK}" stroke-width="4.5"/><rect x="48" y="154" width="134" height="100" rx="8" fill="url(#shopGlow)"/><text x="100" y="236" font-size="64" text-anchor="middle">🐱</text><text x="152" y="238" font-size="50" text-anchor="middle">🐶</text><text x="75" y="178" font-size="26">🌿</text>
-      <rect x="32" y="262" width="166" height="14" rx="5" fill="#9a6238" stroke="${INK}" stroke-width="4"/><text x="50" y="262" font-size="26">🪴</text><text x="150" y="262" font-size="26">🪴</text>
+      ${shopWindow()}
+
       <rect x="226" y="138" width="112" height="196" rx="12" fill="#2a8f89" stroke="${INK}" stroke-width="4.5"/>
-      <g class="glow"><rect x="236" y="148" width="92" height="186" rx="6" fill="url(#doorGlow)"/><text x="282" y="260" text-anchor="middle" font-size="40">🐾</text></g>
+      <g class="glow"><rect x="236" y="148" width="92" height="186" rx="6" fill="url(#doorGlow)"/><g fill="#fff6e0" stroke="${INK}" stroke-width="4"><ellipse cx="282" cy="276" rx="21" ry="17"/><circle cx="256" cy="250" r="8.5"/><circle cx="272" cy="238" r="8.5"/><circle cx="292" cy="238" r="8.5"/><circle cx="308" cy="250" r="8.5"/></g></g>
       <g class="doorPanel"><rect x="236" y="148" width="92" height="186" rx="6" fill="#3fb8b0" stroke="${INK}" stroke-width="4.5"/><circle cx="282" cy="204" r="26" fill="#ffd98a" stroke="${INK}" stroke-width="4.5"/><rect x="246" y="250" width="72" height="70" rx="6" fill="#35a39b" stroke="${INK}" stroke-width="4"/><circle cx="312" cy="262" r="5" fill="#f6c844" stroke="${INK}" stroke-width="2"/></g>
       <rect x="338" y="196" width="40" height="24" rx="6" fill="#e8607a" stroke="${INK}" stroke-width="4"/><text x="358" y="213" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="sans-serif">OPEN</text>
       <rect x="214" y="332" width="136" height="16" rx="5" fill="#b89ccf" stroke="${INK}" stroke-width="4"/>
-      <defs><linearGradient id="shopGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffb866"/></linearGradient><linearGradient id="doorGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff9f5a"/></linearGradient></defs></svg>`;
+      <defs><filter id="shopBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter><clipPath id="winClip"><rect x="48" y="154" width="134" height="100" rx="8"/></clipPath><linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient><linearGradient id="shopGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffb866"/></linearGradient><linearGradient id="doorGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff9f5a"/></linearGradient></defs></svg>`;
   }
   function skylineSvg(color, seed, h) {
     let s = '', x = 0, k = seed; const rnd = () => { k = (k * 9301 + 49297) % 233280; return k / 233280; };
@@ -145,8 +173,8 @@
       <div class="sign paint">Tiệm Thú Cưng · Bé Nhỏ</div>
       <span class="deco-e" style="left:42%;top:28%">🪴</span><span class="deco-e" style="left:8%;top:22%">🐟</span><span class="deco-e" style="right:8%;top:22%">🧶</span><span class="deco-e" style="left:20%;top:30%;font-size:26px">🦴</span><span class="deco-e" style="right:20%;top:31%;font-size:26px">🎾</span>
       <div class="keeper paint">${KEEPER}</div><div class="counter paint"></div>
-      <button class="arch l" id="goDog"><div class="door paint">🐶</div><span class="lbl">Khu Chó</span></button>
-      <button class="arch r" id="goCat"><div class="door paint">🐱</div><span class="lbl">Khu Mèo</span></button>
+      <button class="arch l" id="goDog"><div class="door paint"><div class="archpet">${archPet('shiba', 0)}</div></div><span class="lbl">Khu Chó</span></button>
+      <button class="arch r" id="goCat"><div class="door paint"><div class="archpet">${archPet('meo-ta', 2)}</div></div><span class="lbl">Khu Mèo</span></button>
       <div class="hlamp"></div>`, 'hall', false);
     if (first) sfx.bell();
     const choice = new Promise(res => { $('#goDog').onclick = () => res('dog'); $('#goCat').onclick = () => res('cat'); });
@@ -167,7 +195,7 @@
     const cat = zone === 'cat';
     const sc = await toScene(`<div class="zwall"></div><div class="zfloor paint"></div>
       <span class="deco-e" style="left:5%;top:11%">${cat ? '🐟' : '🦴'}</span><span class="deco-e" style="right:5%;top:11%">${cat ? '🧶' : '🎾'}</span>
-      <h2 class="paint" style="color:#fff">${cat ? '🐱 Khu Mèo' : '🐶 Khu Chó'}<small>Chạm vào một chiếc lồng để làm quen với bé</small></h2>
+      <h2 class="paint" style="color:#fff">${cat ? 'Khu Mèo' : 'Khu Chó'}<small>Chạm vào một chiếc lồng để làm quen với bé</small></h2>
       <div class="cages" id="cages"></div>
       <div class="zbtns"><button class="cine-btn" id="zBack">‹ Về sảnh</button><button class="cine-btn" id="zShuf">🔄 Xem lô thú khác</button></div>`, 'zone ' + zone, false);
     const grid = $('#cages'); let chosen = -1, sheet = null;

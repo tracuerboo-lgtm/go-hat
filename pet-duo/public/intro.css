@@ -160,3 +160,15 @@
 .naming .basket { top: 33%; height: 10%; }
 .cage:hover .cin, .cage.pick .cin { }
 .tut .vis .faces .pet-box { height: 84px; margin-bottom: 4px; } .tut .vis .faces .pet { overflow: hidden; } .tut .vis .faces div { line-height: 1.1; }
+
+/* thú thật nhảy sau lớp kính ngoài tiệm + trong cửa vòm ở sảnh */
+.pet.shop-hop .pet-all { animation: shopHop .9s ease-in-out infinite; }
+.pet.shop-hop.ex-happy .tail-g { animation-duration: .5s; }
+@keyframes shopHop { 0%,100% { transform: translateY(0) scale(1, .96); } 45% { transform: translateY(-46px) scale(.97, 1.04); } }
+.walk.w1 { animation: shopWalk 5.2s ease-in-out infinite alternate; } .walk.w2 { animation: shopWalk 4.4s ease-in-out infinite alternate-reverse; }
+.hop.h2 { animation-delay: -.45s; }
+@keyframes shopWalk { from { transform: translateX(-4px); } to { transform: translateX(34px); } }
+.arch .door { align-items: end; padding-bottom: 5%; }
+.arch .archpet { width: 92%; aspect-ratio: 400 / 392; margin: 0 auto; } .arch .archpet .pet { overflow: visible; }
+.hall .arch:hover .archpet .pet-all, .hall .arch:focus-visible .archpet .pet-all { animation-duration: .5s; }
+.walk svg.pet { width: auto; height: auto; }
