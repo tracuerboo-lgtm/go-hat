@@ -529,23 +529,10 @@ function logoPos(){
 }
 function reset(){buildLogo();ammo=wp().mag;reloading=0;combo=0;particles.length=0;tracers.length=0;floaters.length=0;bombs.length=0;bombT=220;warnT=0;pendingBombs=0}
 function checkUnlocks(){}
-// secret name typed on the title screen: unlocks everything and gives 99999 points
-const CHEAT_NAME='CHINHDEPTRAI';
-function applyCheat(){
-  wallet=Math.max(wallet,99999);pts=Math.max(pts,999999);saveWallet();savePts();
-  wOwn=WORDER.filter(k=>!WP[k].nph);store.set('nullWOwn',JSON.stringify(wOwn));
-  for(const k in PRICE)owned[k]=1;store.set('nullOwn',JSON.stringify(owned));
-  for(const k of ['classic','gb','ice','ice2'])bestDmg[k]=100;store.set('nullBestDmg',JSON.stringify(bestDmg));
-  gren=GREN_MAX;saveGren();
-  selMsg='CHEAT: MO KHOA TAT CA + 99999 TIEN';selMsgT=260;sfx.ok();
-}
 function goSelect(){
   endTrialRun();
-  const raw=(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  const cheat=raw===CHEAT_NAME;
   dailySel=false;fetchBoards(false);
-  if(cheat){inp.value=name==='PLAYER'?'':name;applyCheat()}   // the secret word is never kept as the player name
-  else{
+  {
     const nn=cleanName(inp.value)||name||'PLAYER';
     if(nn!==PROF){ // another player name = another profile: reload so every saved value comes from that profile
       try{localStorage.setItem('nullname',nn);if(localStorage.getItem('nullname')===nn){localStorage.setItem('nullGoSelect','1');location.reload();return}}catch(e){}
