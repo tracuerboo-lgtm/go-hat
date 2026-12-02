@@ -174,6 +174,8 @@ function effStats(k){
 }
 const PRICE={"smg.m.0": 6500, "smg.m.2": 2000, "smg.m.3": 7500, "smg.u.1": 2800, "smg.u.2": 4100, "smg.u.3": 3800, "smg.g.1": 7300, "smg.g.2": 4300, "rifle.m.0": 9400, "rifle.m.2": 4600, "rifle.m.3": 4400, "rifle.u.1": 3400, "rifle.u.2": 7100, "rifle.u.3": 5800, "rifle.g.1": 7300, "rifle.g.2": 2200, "mg.m.0": 5600, "mg.m.2": 7400, "mg.m.3": 6400, "mg.u.1": 5800, "mg.u.2": 9300, "mg.u.3": 2100, "mg.g.1": 2100, "mg.g.2": 4200};
 Object.assign(PRICE,{"sniper.m.0": 6400, "sniper.m.2": 7500, "sniper.m.3": 6900, "sniper.u.1": 4600, "sniper.u.2": 8100, "sniper.u.3": 4500, "sniper.g.1": 7400, "sniper.g.2": 3500, "gatling.m.0": 4100, "gatling.m.2": 7400, "gatling.m.3": 8000, "gatling.u.1": 9800, "gatling.u.2": 5300, "gatling.u.3": 4400, "gatling.g.1": 8300, "gatling.g.2": 7000, "cannon.m.0": 8400, "cannon.m.2": 9000, "cannon.m.3": 7300, "cannon.u.1": 4700, "cannon.u.2": 8600, "cannon.u.3": 2400, "cannon.g.1": 4800, "cannon.g.2": 3200});
+const TIER={smg:1,rifle:2,mg:3,sniper:3.5,gatling:5,cannon:7}; // attachment price multiplier by gun tier
+for(const k in PRICE)PRICE[k]=Math.round(PRICE[k]*TIER[k.split('.')[0]]/100)*100;
 let owned={};try{owned=JSON.parse(store.get('nullOwn','{}'))||{}}catch(e){owned={}}
 const ownKey=(w,sl,q)=>w+'.'+sl+'.'+q;
 const isOwn=(w,sl,q)=>DEV||PRICE[ownKey(w,sl,q)]===undefined||!!owned[ownKey(w,sl,q)];
