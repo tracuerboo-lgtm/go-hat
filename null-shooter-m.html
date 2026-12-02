@@ -32,7 +32,7 @@ addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 // Every player name has its own profile: progress keys are stored per name; settings and the shared local board stay global.
-const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills','nullBoss2','nullTrial','nullTrialDay'];
+const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills','nullBoss2','nullTrial','nullTrialDay','nullTicket'];
 const PSET=new Set(PKEYS);
 const PROF=(()=>{try{return (localStorage.getItem('nullname')||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,8)||'PLAYER'}catch(e){return 'PLAYER'}})();
 const pkey=k=>PSET.has(k)?k+'@'+PROF:k;
@@ -228,7 +228,7 @@ function musicPump(){
 setInterval(musicPump,40);
 function musicTick(){
   if(!AC||!mGain)return;
-  const want=(state==='play'||state==='boom'||state==='intro'||state==='evolve')?'game':state==='over'?'over':'menu';
+  const want=(state==='play'||state==='boom'||state==='intro'||state==='evolve'||state==='ticket')?'game':state==='over'?'over':'menu';
   if(want!==curTrack)startTrack(want);
   mGain.gain.setTargetAtTime(muted?0:(paused?.08:.55),AC.currentTime,.12);
 }
@@ -336,6 +336,8 @@ let boss2={};try{boss2=JSON.parse(store.get('nullBoss2','{}'))||{}}catch(e){boss
 const boss2N=()=>BOSS2K.filter(k=>boss2[k]).length;
 function grantFrost(){if(!wOwn.includes('frost')){wOwn.push('frost');store.set('nullWOwn',JSON.stringify(wOwn))}}
 if(boss2N()>=4)grantFrost();
+const TICKET_CODE='121';   // prize ticket for beating the GUNDAM boss on level 3 (once per profile)
+let ticketNo=store.get('nullTicket',''),ticketPending=false;
 function endTrialRun(){trialActive=false;if(!isOpen(wsel)){wsel='smg';cur=effStats('smg')}}
 function trialTap(k){
   const now=performance.now();if(now-trialTapT>2500)trialTaps=0;trialTapT=now;trialTaps++;
@@ -562,6 +564,7 @@ function drawAssemble(p,tt){
     for(let i=0;i<g.x.length;i++){let u=(t-.35*g.d[i])/.65;u=u<0?0:u>1?1:u;const k=Math.pow(1-u,3);
       const z=(u<1&&g.b[i])?2:1;ctx.fillRect(Math.round(p.x+g.x[i]+g.sx[i]*k),Math.round(p.y+g.y[i]+g.sy[i]*k),z,z)}}
 }
+function startEvolve(){level++;reset();buildAssemble();state='evolve';evolveT=0;sfx.evolve()}
 function startGame(daily){
   dailyOn=!!daily;
   if(!dailyOn&&trialOnly(wsel)&&trialLeft>0){trialLeft--;store.set('nullTrial',String(trialLeft));trialActive=true}
@@ -710,7 +713,7 @@ let lbTab=0;
 const VT=40,VB=238;
 function LAY(){let y=42,panelY=0;const cards=[];
   for(const k of WORDER){const ex=k===wsel,h=ex?40:24;cards.push({x:10,y,w:160,h,ex});y+=h+4;if(ex){panelY=y;y+=108}}
-  return {cards,panelY,shopY:y,skinY:y+40,contentH:y+40+104-VT}}
+  return {cards,panelY,shopY:y,skinY:y+40,contentH:y+40+104+38-VT}}
 function focusSel(){const L=LAY();scrollY=clampScroll(L.cards[WORDER.indexOf(wsel)].y-VT-4)}
 let scrollY=0,selDown=null;
 const maxScroll=()=>Math.max(0,LAY().contentH-(VB-VT));
@@ -726,6 +729,7 @@ cv.addEventListener('pointerdown',e=>{
     if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}
     if(inR(p,35,262,110,18)){state='quests';questFrom='title';qTab=1;sfx.ok();return}
     return}
+  if(state==='ticket'){if(stateT>50)startEvolve();return}
   if(state==='over'){if(stateT>40)goSelect();return}
   if(state==='quests'||state==='lb'){panelTap(p);return}
   if(state==='select'){selDown={x:p.x,y:p.y,sy:scrollY,moved:false};return}
@@ -802,6 +806,7 @@ inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase().replace(/[^A
 addEventListener('keydown',e=>{
   if(e.target===inp)return;
   if(e.code==='Space'){fire=true;e.preventDefault();audio();if(state==='title')goSelect();else if(state==='over'&&stateT>40)goSelect();else if(state==='select'&&isOpen(wsel))startGame(dailySel)}
+  if(e.code==='Space'&&state==='ticket'&&stateT>50)startEvolve();
   if(e.code==='KeyR')startReload();
   if(e.code==='KeyG')throwGrenade();
   if(e.code==='KeyM')toggleMute();
@@ -1006,6 +1011,7 @@ function shoot(){
 function destroy(){
   sfx.boom();shake=14;state='boom';stateT=0;bombs.length=0;rageT=0;ufoT=0;qEvent('logo');
   trackDmg(100);
+  if(skinSel==='gundam'&&level===3&&(DEV||!ticketNo)){ticketPending=true;if(!DEV){ticketNo=TICKET_CODE;store.set('nullTicket',ticketNo)}}
   if(!DEV&&level===2&&!boss2[skinSel]){boss2[skinSel]=1;store.set('nullBoss2',JSON.stringify(boss2));
     if(boss2N()>=4){grantFrost();toast={t:'MO KHOA AURUM CRYO!',l:260};sfx.ok()}else toast={t:'BOSS LV2 '+SKIN_N[skinSel]+' '+boss2N()+'/4',l:200}}
   const p=logoPos(),d=mask.data;
@@ -1348,6 +1354,28 @@ function drawAch(){
   ctext(all.sum>0?'NHAN TAT CA +'+fmtK(all.sum)+' TIEN':'CHUA CO GI DE NHAN',276,all.sum>0?'#fff':'#6a5f90',1);
   if(qMsgT>0)ctext(qMsg,21,'#ffb13a',1);
 }
+function drawTicket(){   // BOSS DOWN / TICKET EARN: the prize ticket screen
+  const st=stateT,Y='#f7c52b',RD='#d22a30';
+  ctx.fillStyle='rgba(11,16,48,.94)';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<34;i++){const x=(i*37)%W,y=((i*53+time*45*(1+i%3*.4))%H);R(x,y,2,2,[Y,RD,'#5a82ff','#eef1f6'][i%4])}
+  for(let i=0;i<20;i++){R(86-i,56-i+20,2,2,Y);R(92+i,56-i+20,2,2,Y)}R(80,74,20,6,RD);R(84,72,12,2,'#fff');
+  ctext('GUNDAM',86,'#eef1f6',2,'#223');
+  const a=Math.min(1,st/14);
+  if(a>0){const w=Math.round((W+8)*a);for(let y=0;y<30;y++){const sk=Math.round((15-y)*.5);R(-4+sk,106+y,w,1,y<2||y>27?'#ff7a80':RD)}
+    if(a>=1)ctext('BOSS DOWN!',113,'#fff',2,'#5a0a10')}
+  if(st>16){const b=Math.min(1,(st-16)/12),w=Math.round(150*b);for(let y=0;y<24;y++){const sk=Math.round((12-y)*.5);R(15+sk,142+y,w,1,'#2f56c4')}
+    if(b>=1)ctext('TICKET EARN',149,'#fff',2,'#0a1a5a')}
+  if(st>30){const k=Math.min(1,(st-30)/16),ty=Math.round(178-Math.pow(1-k,2)*150),x0=20,w=140,h=78;
+    R(x0,ty,w,h,'#e8b923');R(x0,ty,w,2,'#ffe27a');R(x0,ty+h-2,w,2,'#a8801a');
+    R(x0-6,ty+h/2-9,12,18,'#0b1030');R(x0+w-6,ty+h/2-9,12,18,'#0b1030');
+    R(x0+6,ty+5,w-12,12,'#7a1030');ctext('VE THUONG',ty+8,'#fff',1,'#3a0818');
+    ctext('MA SO',ty+22,'#5a3d00',1);
+    ctext(TICKET_CODE,ty+31,'#7a1030',4,'#ffe27a');
+    for(let x=x0+8;x<x0+w-8;x+=6)R(x,ty+56,3,1,'#7a5a10');
+    for(let i=0;i<26;i++)R(x0+12+i*4+((i*5)%2),ty+62,(i%3)+1,10,'#3a2a00');
+    if(k>=1&&((time*6)|0)%2){R(x0-2,ty-2,5,1,'#fff');R(x0-2,ty-2,1,5,'#fff');R(x0+w-3,ty+h-3,5,1,'#fff');R(x0+w+1,ty+h-7,1,5,'#fff')}}
+  if(st>50){const on=Math.sin(time*6)>-.3;R(30,272,120,22,on?Y:'#d8a820');R(30,272,120,2,'#fff6c2');R(30,292,120,2,'#a8801a');ctext('TIEP TUC',279,'#3a2a00',1)}
+}
 function drawQuests(){
   bg();ctx.fillStyle='rgba(5,3,14,.88)';ctx.fillRect(0,0,W,H);
   const all=achAllPending();
@@ -1473,6 +1501,11 @@ function drawSelect(){
        sk.req.forEach((r,j)=>{const a=SKIN_N[r.from],b=Math.min(bestDmg[r.from],r.pct)+'/'+r.pct+'%',yy=y0+j*20;
          text(a,x+19-tw(a)/2,yy,'#9a8bd0');text(b,x+19-tw(b)/2,yy+8,bestDmg[r.from]>=r.pct?'#5cffb0':'#ffd84a')})}text(sk.n,x+19-tw(sk.n)/2,y+73,'#6a5f90')}
   });
+  {const y=106;   // prize ticket for beating GUNDAM at level 3
+   if(ticketNo){ctx.fillStyle='#e8b923';ctx.fillRect(10,y,160,30);ctx.fillStyle='#120d22';ctx.fillRect(10,y+11,3,8);ctx.fillRect(167,y+11,3,8);ctx.fillStyle='#ffe27a';ctx.fillRect(10,y,160,1);
+    text('VE THUONG - GUNDAM LV3',18,y+4,'#7a1030');text('NO.',18,y+16,'#3a2a00');text(ticketNo,34,y+14,'#7a1030',2);text('DA NHAN',166-tw('DA NHAN'),y+19,'#1f7a4c')}
+   else{ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,y,160,30);ctx.strokeStyle='#3a2f60';ctx.strokeRect(10.5,y+.5,159,29);
+    lock(16,y+10,'#6a5f90');text('VE THUONG',32,y+6,'#6a5f90');text('HA GUNDAM LV3 DE NHAN',32,y+17,'#6a5f90')}}
   ctx.restore();
   ctx.restore();
   // scroll bar + hint
@@ -1535,7 +1568,7 @@ function step(){
   for(const r_ of rings)r_.l--;for(let i=rings.length-1;i>=0;i--)if(rings[i].l<=0)rings.splice(i,1);
   for(const t of tracers)t.l--;for(let i=tracers.length-1;i>=0;i--)if(tracers[i].l<=0)tracers.splice(i,1);
   for(const f of floaters){f.y-=.5;f.l--}for(let i=floaters.length-1;i>=0;i--)if(floaters[i].l<=0)floaters.splice(i,1);
-  if(state==='boom'&&stateT>40){level++;reset();buildAssemble();state='evolve';evolveT=0;sfx.evolve()}
+  if(state==='boom'&&stateT>40){if(ticketPending){ticketPending=false;state='ticket';stateT=0;sfx.ok();setTimeout(()=>sfx.evolve(),300);shake=8}else startEvolve()}
   if(evoFlash>0)evoFlash--;
   if(state==='evolve'){
     const lp=logoPos(),cx=lp.x+LW/2,cy=lp.y+LH/2,ev=EVC[Math.min(level-2,3)];
@@ -1586,6 +1619,7 @@ function draw(){
   if(state!=='title'&&state!=='over')drawGun(PW(),Math.round(W/2+(mx-W/2)*.2),H+Math.round(kick*1.3)+Math.round((my-H/2)*.03),{flash,reload:reloading>0,ammo,ca:cur.col.a,cd:cur.col.d,cr:cur.col.r,spin:gSpin,vis:cur.vis});
   if(hurtT>0){ctx.fillStyle=`rgba(255,30,60,${hurtT/60})`;ctx.fillRect(0,0,W,H)}
   if(state==='boom'&&stateT>8)ctext('NULL DELETED!',100,'#ffd84a',2,'#000');
+  if(state==='ticket')drawTicket();
   if(state==='evolve'&&evolveT>5){const ev=EVC[Math.min(level-2,3)],pop=Math.min(1,(evolveT-5)/6),bl=((evolveT/3)|0)%2,col=bl?'#fff':'rgb('+ev+')';
     ctext('LEVEL UP!',(60+(1-pop)*-12)|0,col,pop<1?2:3,'#000');
     ctext('BOSS TIEN HOA',92,'#ffd84a',1,'#000');
