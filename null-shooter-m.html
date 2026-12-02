@@ -52,6 +52,9 @@ let mGain=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(AC&&!mGain){mGain=AC.createGain();mGain.gain.value=0;mGain.connect(AC.destination)}
   if(AC&&AC.state==='suspended')AC.resume();return AC}
+// browsers only allow sound after a first touch or key: unlock on the very first one, anywhere on the page (the name box included)
+['pointerdown','touchstart','mousedown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{audio()},{capture:true,passive:true}));
+try{audio()}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 function noise(dur,vol,freq,ft){const a=audio();if(!a)return;const n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
@@ -694,8 +697,6 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(state==='title'){
     if(inR(p,MUTEB.x,MUTEB.y,MUTEB.w,MUTEB.h)){toggleMute();return}
-    const pl=listProfiles().slice(0,9);
-    for(let i=0;i<pl.length;i++)if(inR(p,10+(i%3)*54,224+((i/3)|0)*13,52,11)){inp.value=pl[i];sfx.ok();goSelect();return}
     return}
   if(state==='over'){if(stateT>40)goSelect();return}
   if(state==='quests'||state==='lb'){panelTap(p);return}
@@ -1428,12 +1429,8 @@ function draw(){
     ctext('BAN BOM LOGO NEM RA!',120,'#ff7a7a',1);
     ctext('BAN MAY BAY UFO = BONUS',130,'#c9c2e8',1);
     ctext('NHAP TEN CUA BAN:',184,'#ffd84a',1);
-    {const pl=listProfiles().slice(0,9);
-     if(pl.length>1||pl[0]!=='PLAYER'){ctext('HO SO TREN MAY - CHAM DE DOI',213,'#6a5f90',1);
-      pl.forEach((nm,i)=>{const x=10+(i%3)*54,y=224+((i/3)|0)*13,cur_=nm===PROF;
-        R(x,y,52,11,cur_?'#1f7a4c':'#1c1530');ctx.strokeStyle=cur_?'#5cffb0':'#3a2f60';ctx.strokeRect(x+.5,y+.5,51,10);
-        text(nm,x+26-tw(nm)/2,y+3,cur_?'#fff':'#c9c2e8')})}}
     if(((time*2)|0)%2)ctext('NHAP TEN ROI BAM OK',266,'#ffd84a',1);
+    if((!AC||AC.state!=='running')&&!muted&&((time*1.5)|0)%2)ctext('CHAM MAN HINH DE BAT NHAC',150,'#9a8bd0',1);
     drawMute();
   }
   hud();
