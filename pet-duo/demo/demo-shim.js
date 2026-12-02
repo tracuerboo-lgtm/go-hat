@@ -164,8 +164,4 @@
   }
   setInterval(botTick, 12000); setInterval(() => broadcast(), 15000);
 
-  /* nhãn nhỏ báo đây là bản chơi thử */
-  document.addEventListener('DOMContentLoaded', () => {
-    const el = document.createElement('div'); el.className = 'demo-note'; el.textContent = '🧪 Bản chơi thử · thời gian chạy nhanh ×30 · bạn đồng hành là bot'; document.body.appendChild(el);
-  });
 })();
