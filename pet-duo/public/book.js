@@ -60,7 +60,7 @@
     const zone = st.zone, items = lineups[zone]; let chosen = -1;
     const grid = $('#cages', el), sheet = $('#pickSheet', el);
     const paint = () => {
-      grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = P.defaultConfig(br.id, it.coatIdx); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${headSvg(cfg, i === chosen ? 'ex-happy' : 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
+      grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = Object.assign(P.defaultConfig(br.id, it.coatIdx), { growth: .08 }); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${headSvg(cfg, i === chosen ? 'ex-happy' : 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
       $$('.cage', grid).forEach(c => c.onclick = () => { chosen = +c.dataset.i; sfx.pop(); paint(); show(); });
     };
     const show = () => {
