@@ -907,7 +907,8 @@ function crosshair(){
 
 /* ---------- shooting ---------- */
 function shoot(){
-  const w=wp();
+  const w0=wp(),rm=rageT>0?1.5:1;   // enraged logo: +50% of the gun's damage
+  const w=Object.assign({},w0,{r:w0.r*Math.sqrt(rm),bomb:w0.bomb*rm,ufo:w0.ufo*rm});
   if(reloading||cool>0||state!=='play')return;
   if(ammo<=0){sfx.empty();cool=10;startReload();return}
   ammo--;cool=Math.max(-1,cool)+w.rate;kick=w.kick;flash=w.rate>8?4:2;shake=(w.rate>8?4:1.5)*(w.shk||1);sfx[PW()]();
@@ -1143,7 +1144,7 @@ function hud(){
     ctx.fillRect(0,0,W,3);ctx.fillRect(0,H-3,W,3);ctx.fillRect(0,0,3,H);ctx.fillRect(W-3,0,3,H);
     if(((time*4)|0)%2||rageBan>0)ctext('!! GIAN DU !!',58,'#ff3a4a',1,'#000');
     R(W/2-40,68,80,3,'#1a0a14');R(W/2-40,68,Math.round(80*rageT/600),3,'#ff3a4a');
-    if(rageBan>0){ctext('BOM NHANH GAP 3',78,'#ffd84a',1,'#000');ctext('DINH BOM MAT 2 MAU',87,'#ffd84a',1,'#000');ctext('NAP DAN NHANH GAP 2.5',96,'#5cffb0',1,'#000')}
+    if(rageBan>0){ctext('BOM NHANH GAP 3',78,'#ffd84a',1,'#000');ctext('DINH BOM MAT 2 MAU',87,'#ffd84a',1,'#000');ctext('TANG DMG, TANG SPEED',96,'#5cffb0',1,'#000')}
   }
   ctx.fillStyle='rgba(6,4,16,.5)';ctx.fillRect(0,0,84,52);
   text('SCORE '+score,3,3,'#fff');text('BEST '+best,3,10,'#9a8bd0');
