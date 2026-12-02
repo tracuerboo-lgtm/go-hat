@@ -52,6 +52,7 @@ const sfx={
   cannon(){beep(1500,70,.45,.2,'sawtooth');beep(300,1100,.3,.12,'square');noise(.3,.25,2000,'bandpass');setTimeout(()=>beep(60,30,.5,.3,'sine'),60)},
   freeze(){noise(.4,.2,6000,'highpass');beep(1800,2600,.12,.1,'triangle');setTimeout(()=>beep(2600,900,.5,.12,'sine'),90)},
   thaw(){noise(.12,.2,4500,'highpass');beep(900,500,.1,.06,'triangle')},
+  assemble(){noise(.5,.16,5000,'highpass');beep(260,1900,.5,.07,'triangle');setTimeout(()=>beep(900,1500,.12,.09,'square'),520)},
   hit(){beep(900,300,.05,.06,'square')},
   empty(){beep(200,150,.04,.1)},
   reload(){beep(300,600,.08,.1);setTimeout(()=>beep(500,900,.08,.1),180)},
@@ -126,7 +127,7 @@ function musicPump(){
 setInterval(musicPump,40);
 function musicTick(){
   if(!AC||!mGain)return;
-  const want=(state==='play'||state==='boom')?'game':state==='over'?'over':'menu';
+  const want=(state==='play'||state==='boom'||state==='intro')?'game':state==='over'?'over':'menu';
   if(want!==curTrack)startTrack(want);
   mGain.gain.setTargetAtTime(muted?0:(paused?.08:.55),AC.currentTime,.12);
 }
@@ -337,15 +338,33 @@ function reset(){buildLogo();ammo=wp().mag;reloading=0;combo=0;particles.length=
 function checkUnlocks(){const nu=WORDER.filter(k=>!isOpen(k)&&wallet>=WP[k].unlock);
   if(nu.length){wOwn=wOwn.concat(nu);if(!DEV)store.set('nullWOwn',JSON.stringify(wOwn));selMsg='MO KHOA '+nu.map(k=>WP[k].name).join(', ')+'!';selMsgT=240;sfx.ok()}}
 function goSelect(){dailySel=false;fetchBoards(false);checkUnlocks();focusSel();name=cleanName(inp.value)||name||'PLAYER';store.set('nullname',name);state='select';stateT=0;fire=false}
+const INTRO_HOLD=4,INTRO_END=44; // 10 key-frames x 4 game frames, + a short hold on the finished logo
+let introT=0,asm=null;
+function buildAssemble(){
+  const d=mask.data,groups={};
+  for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){
+    const i=(y*LW+x)*4;if(!d[i+3])continue;
+    const k=d[i]+','+d[i+1]+','+d[i+2];let g=groups[k];if(!g)g=groups[k]={c:'rgb('+k+')',x:[],y:[],sx:[],sy:[],d:[]};
+    const a=Math.random()*6.283,r=40+Math.random()*130;
+    g.x.push(x);g.y.push(y);g.sx.push(Math.cos(a)*r+LW/2-x);g.sy.push(Math.sin(a)*r*.8+LH/2-y);g.d.push(Math.random());
+  }
+  asm=Object.values(groups);
+}
+function drawAssemble(p){
+  const t=Math.min(1,(Math.floor(introT/INTRO_HOLD)+1)/10);
+  for(const g of asm){ctx.fillStyle=g.c;
+    for(let i=0;i<g.x.length;i++){let u=(t-.35*g.d[i])/.65;u=u<0?0:u>1?1:u;const k=Math.pow(1-u,3);
+      ctx.fillRect(Math.round(p.x+g.x[i]+g.sx[i]*k),Math.round(p.y+g.y[i]+g.sy[i]*k),1,1)}}
+}
 function startGame(daily){
   dailyOn=!!daily;
   if(dailyOn){const r=dailyRule();dailyW=r.w;dailyMod=r.mod.id}else dailyMod='';
   maxLives=(dailyOn&&dailyMod==='hearts5')?5:3;
   ufoCool=Math.round(rnd(300,480));ufoWas=false;paused=false;freezeT=0;freezeFx=0;ufoT=0;playT=0;rageT=0;rageBan=0;rageDone=false;curAtk='normal';
   rageAt=location.hash.includes('rage')?180:Math.random()<.2?Math.round(rnd(8,38)*60):-1;
-  cur=effStats(PW(),dailyOn);state='play';stateT=0;level=1;score=0;tl=(dailyOn&&dailyMod==='short')?2700:3600;lives=maxLives;newBest=false;unlockedNow=[];onlineMsg='';dailyBonus=0;
+  cur=effStats(PW(),dailyOn);state='intro';introT=0;stateT=0;level=1;score=0;tl=(dailyOn&&dailyMod==='short')?2700:3600;lives=maxLives;newBest=false;unlockedNow=[];onlineMsg='';dailyBonus=0;
   if(!dailyOn)store.set('nullWpn',wsel);
-  reset();
+  reset();buildAssemble();sfx.assemble();
 }
 function endRun(why){
   paused=false;freezeT=0;rageT=0;ufoT=0;state='over';stateT=0;fire=false;endWhy=why;sfx.end();bombs.length=0;
@@ -880,7 +899,7 @@ function drawLogo(){
   ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
   R(p.x+6,p.y+LH+2,LW-12,3,'#05030c');
   if(alive>0){
-    ctx.drawImage(logoCv,p.x,p.y);
+    if(state==='intro'&&asm&&introT<INTRO_END-4)drawAssemble(p);else ctx.drawImage(logoCv,p.x,p.y);
     if(rage||warn||frz){
       if(redCv.width!==LW){redCv.width=LW;redCv.height=LH}
       redG.globalCompositeOperation='source-over';redG.clearRect(0,0,LW,LH);redG.drawImage(logoCv,0,0);
@@ -910,10 +929,10 @@ function hud(){
   rows.forEach((r,i)=>{const y=21+i*7,me=r.n===name,col=me?'#5cffb0':'#c9c2e8';
     text(r.r,3,y,i===0?'#ffd84a':col);text(r.n,11,y,col);rtext(r.s,81,y,me?'#5cffb0':'#9a8bd0')});
   const sec=Math.max(0,Math.ceil(tl/60));
-  if(state==='play'||state==='boom'){const lowT=sec<=10&&((time*3)|0)%2;rtext('TIME '+sec,W-3,3,lowT?'#ff5a5a':'#fff')}
+  if(state==='play'||state==='boom'||state==='intro'){const lowT=sec<=10&&((time*3)|0)%2;rtext('TIME '+sec,W-3,3,lowT?'#ff5a5a':'#fff')}
   rtext('LV '+level,W-3,10,'#ffd84a');
   for(let i=0;i<maxLives;i++)ctx.drawImage(i<lives?HEART:HEART0,W-9-i*9,18);
-  if(state==='play'||state==='boom'){
+  if(state==='play'||state==='boom'||state==='intro'){
     // ammo + weapon
     const w=wp();text(w.name,3,H-30,w.col.d);
     {// one bar: shows the rounds left, and turns into the reload timer while reloading
@@ -1108,6 +1127,7 @@ function step(){
   musicTick();
   if(paused){time+=1/60;return}
   time+=1/60;stateT++;
+  if(state==='intro'&&++introT>=INTRO_END){state='play';stateT=0;{const lp=logoPos();rings.push({x:lp.x+LW/2,y:lp.y+LH/2,l:16,r:30})}shake=6}
   const fz=freezeT>0;if(fz){if(--freezeT===0)sfx.thaw()}else wtime+=1/60;
   if(freezeFx>0)freezeFx--;
   if(toast&&--toast.l<=0)toast=null;
