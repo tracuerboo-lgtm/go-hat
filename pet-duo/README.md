@@ -15,6 +15,13 @@ node server.js            # mở http://localhost:3000  (cần Node >= 18, khôn
 - `PORT=8080 node server.js` đổi cổng. `PET_SPEED=60 node server.js` cho thời gian chạy nhanh 60 lần (để thử). Mặc định là tốc độ thật.
 - Dữ liệu lưu ở `data/rooms.json` (bị `.gitignore`).
 
+## Bản chơi thử 1 file (không cần server)
+
+```bash
+python3 demo/build-demo.py chung-mot-be-demo.html   # dựng 1 file HTML chạy ngay trong trình duyệt
+```
+Server được giả lập trong trang (`demo/demo-shim.js`), bạn đồng hành là bot "Bạn Mochi", thời gian chạy nhanh ×30. Dùng để xem thử hoặc đưa lên host tĩnh. Luật trong shim phải khớp `server.js`.
+
 ## Mở đầu (phim + tiệm thú cưng)
 
 Bấm **Đến tiệm thú cưng**: phim ngắn bạn đi dọc phố và bước vào tiệm → cô chủ tiệm chào, bạn chọn **Khu Chó** hoặc **Khu Mèo** → mỗi khu có **6 chiếc lồng, 6 giống khác nhau** (bấm "Xem lô thú khác" để tiệm đổi lô) → chọn bé, **đặt tên** (đổi dòng màu, phụ kiện) → **hướng dẫn chơi** → chọn vai và đón bé về nhà. Có nút **Bỏ qua** phần phim. Người được mời vào phòng sẽ xem hướng dẫn một lần. Muốn chọn nhanh trong cả 25 giống: link "Chọn nhanh" ở trang chủ.
