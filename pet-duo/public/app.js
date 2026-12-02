@@ -17,7 +17,7 @@
   const get = (p) => fetch('/api/' + p).then(r => r.json()).catch(() => ({ error: 'Không kết nối được máy chủ.' }));
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let lite = store.get('petduo.lite', false);
+  const lite = false;
   function petSvg(cfg, opt) { return P.renderPet(cfg, opt).replace('<svg class="pet ', '<svg class="pet ' + (lite || (opt && opt.lite) ? 'lite ' : '')); }
 
   /* ---------------- chuyển màn hình ---------------- */
@@ -52,7 +52,8 @@
     });
     $('#homeErr').textContent = '';
   }
-  $('#btnNew').onclick = () => { if (!myName()) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; } startMake(); };
+  $('#btnNew').onclick = () => { if (!myName()) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; } window.PDIntro.start(); };
+  $('#linkQuick').onclick = () => { if (!myName()) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; } startMake(); };
   $('#btnJoin').onclick = async () => {
     const code = $('#joinCode').value.trim().toUpperCase();
     if (!myName()) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; }
@@ -116,20 +117,23 @@
     cfg.accColor = ['#e0524d', '#3fb8b0', '#8a6fd6', '#f2a03d', '#e8607a'][Math.floor(Math.random() * 5)];
     refreshMake(true);
   };
-  $('#btnCreate').onclick = async () => {
-    const btn = $('#btnCreate'); btn.disabled = true;
-    const pet = Object.assign({}, cfg, { name: $('#mkName').value.trim() || 'Bé Bông' });
+  async function createRoom(pet, role) {
     const r = await api('create', { pet, name: myName(), role });
-    btn.disabled = false;
-    if (r.error) { $('#mkErr').textContent = r.error; return; }
+    if (r.error) return r;
     enterGame({ room: r.room, token: r.token, slot: r.slot, name: myName() });
     toast('Bé đã về nhà! Gửi mã phòng ' + r.room + ' cho bạn đồng hành nhé 💌', 'good', 5000);
+    return { ok: true };
+  }
+  $('#btnCreate').onclick = async () => {
+    const btn = $('#btnCreate'); btn.disabled = true;
+    const r = await createRoom(Object.assign({}, cfg, { name: $('#mkName').value.trim() || 'Bé Bông' }), role);
+    btn.disabled = false; if (r.error) $('#mkErr').textContent = r.error;
   };
 
   /* ---------------- VÀO PHÒNG ---------------- */
   let joinTarget = null;
   function showJoinPreview(code, info, rejoin) {
-    joinTarget = { code, rejoin };
+    joinTarget = { code, rejoin, pet: info.pet };
     $('#jnPet').innerHTML = petSvg(info.pet);
     $('#jnTitle').textContent = info.pet.name;
     const otherRole = info.hostRole === 'tummy' ? 'heart' : 'tummy';
@@ -146,6 +150,7 @@
   async function joinRoom(code, name, silent) {
     const r = await api('join', { room: code, name });
     if (r.error) { if (silent) { toast(r.error, 'bad'); return r.error; } return r.error; }
+    if (!r.rejoin && !silent && joinTarget && joinTarget.pet && window.PDIntro) await window.PDIntro.guest(joinTarget.pet);
     enterGame({ room: r.room, token: r.token, slot: r.slot, name });
     return null;
   }
@@ -346,14 +351,14 @@
   $('#chatForm').addEventListener('submit', async e => { e.preventDefault(); const t = $('#chatIn').value.trim(); if (!t) return; $('#chatIn').value = ''; await api('chat', { room: me.room, token: me.token, text: t }); });
   async function renamePet() { const n = prompt('Đổi tên bé:', S.pet.name); if (n && n.trim()) await api('rename', { room: me.room, token: me.token, name: n.trim() }); }
 
-  /* ----- chế độ nhẹ + hiệu ứng thị sai (parallax) ----- */
-  $('#liteMode').checked = lite;
-  $('#liteMode').onchange = e => { lite = e.target.checked; store.set('petduo.lite', lite); petKey = ''; if (S) render(); };
+  /* ----- hiệu ứng thị sai nhẹ (parallax) ----- */
   scene.addEventListener('pointermove', e => { const r = scene.getBoundingClientRect(); scene.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * 2); scene.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * 2); });
   scene.addEventListener('pointerleave', () => { scene.style.setProperty('--px', 0); scene.style.setProperty('--py', 0); });
   window.addEventListener('deviceorientation', e => { if (e.gamma == null) return; scene.style.setProperty('--px', Math.max(-1, Math.min(1, e.gamma / 25))); scene.style.setProperty('--py', Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25))); });
   // bấm vào bé = vuốt nhẹ (hiệu ứng thôi, không tính điểm)
   $('#petSvg').addEventListener('click', () => { spawn(['💗']); });
+
+  window.PD = { store, show, toast, petSvg, createRoom };
 
   /* ----- khởi động ----- */
   renderHome();
