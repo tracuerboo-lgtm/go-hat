@@ -373,25 +373,25 @@ function skinPreview(id){
 }
 let wsel=store.get('nullWpn','smg');if(!WP[wsel]||!isOpen(wsel))wsel='smg';
 let selFlash=0,selMsg='',selMsgT=0;
-const MUZ=[{n:'STD',e:'CO BAN'},{n:'GIAM',e:'IT RUNG MAN HINH, IT LECH',kick:.5,sp:-.5,shk:.35},{n:'NANG',e:'LO TO, CHAM, RUNG MANH',r:1,rate:1.3,kick:1.3,shk:2.5},{n:'NHANH',e:'BAN NHANH, LECH TAM',rate:.8,sp:.4}];
+const MUZ=[{n:'STANDARD',e:'CO BAN'},{n:'SUPPRESSOR',e:'IT RUNG MAN HINH, IT LECH',kick:.5,sp:-.5,shk:.35},{n:'FLASH HIDER',e:'LO TO, CHAM, RUNG MANH',r:1,rate:1.3,kick:1.3,shk:2.5},{n:'MUZZLE BRAKE',e:'BAN NHANH, LECH TAM',rate:.8,sp:.4}];
 const ATT={
   smg:{gl:'TAY CAM',
-    mag:[{n:'NGAN',e:'-10 DAN, NAP NHANH',d:-10,rel:.7},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'DAI',e:'+20 DAN, NAP CHAM HON',d:20,rel:1.15},{n:'DRUM',e:'+40 DAN, NAP CHAM, LECH',d:40,rel:1.4,sp:.3}],
+    mag:[{n:'SHORT',e:'-10 DAN, NAP NHANH',d:-10,rel:.7},{n:'STANDARD',e:'CO BAN',d:0,rel:1},{n:'EXTENDED',e:'+20 DAN, NAP CHAM HON',d:20,rel:1.15},{n:'DRUM',e:'+40 DAN, NAP CHAM, LECH',d:40,rel:1.4,sp:.3}],
     g:[{n:'STD',e:'CO BAN'},{n:'DOC',e:'IT LECH TAM',sp:-.5},{n:'LASER',e:'RAT IT LECH, GIAT HON',sp:-.8,kick:1.1}]},
   rifle:{gl:'KINH NGAM',
-    mag:[{n:'NGAN',e:'-4 DAN, NAP NHANH',d:-4,rel:.7},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'DAI',e:'+5 DAN, NAP CHAM HON',d:5,rel:1.15},{n:'SIEU DAI',e:'+10 DAN, NAP CHAM',d:10,rel:1.35}],
+    mag:[{n:'SHORT',e:'-4 DAN, NAP NHANH',d:-4,rel:.7},{n:'STANDARD',e:'CO BAN',d:0,rel:1},{n:'EXTENDED',e:'+5 DAN, NAP CHAM HON',d:5,rel:1.15},{n:'DRUM',e:'+10 DAN, NAP CHAM',d:10,rel:1.35}],
     g:[{n:'STD',e:'CO BAN'},{n:'ZOOM',e:'DE NGAM TRUNG',tol:1},{n:'ZOOM X2',e:'NGAM RONG, BAN CHAM HON',tol:2,rate:1.15}]},
   mg:{gl:'CHAN DE',
-    mag:[{n:'NHO',e:'-30 DAN, NAP NHANH',d:-30,rel:.75},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'LON',e:'+50 DAN, NAP CHAM HON',d:50,rel:1.2},{n:'BANG TAI',e:'+100 DAN, NAP CHAM, LECH',d:100,rel:1.5,sp:.3}],
+    mag:[{n:'SHORT',e:'-30 DAN, NAP NHANH',d:-30,rel:.75},{n:'STANDARD',e:'CO BAN',d:0,rel:1},{n:'EXTENDED',e:'+50 DAN, NAP CHAM HON',d:50,rel:1.2},{n:'DRUM',e:'+100 DAN, NAP CHAM, LECH',d:100,rel:1.5,sp:.3}],
     g:[{n:'STD',e:'CO BAN'},{n:'CHAN DE',e:'IT LECH, IT GIAT',sp:-.8,kick:.7},{n:'LAM MAT',e:'BAN NHANH HON',rate:.85}]}
   ,sniper:{gl:'KINH NGAM',
-    mag:[{n:'NGAN',e:'-2 DAN, NAP NHANH',d:-2,rel:.7},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'DAI',e:'+3 DAN, NAP CHAM HON',d:3,rel:1.15},{n:'SIEU DAI',e:'+5 DAN, NAP CHAM',d:5,rel:1.3}],
+    mag:[{n:'SHORT',e:'-2 DAN, NAP NHANH',d:-2,rel:.7},{n:'STANDARD',e:'CO BAN',d:0,rel:1},{n:'EXTENDED',e:'+3 DAN, NAP CHAM HON',d:3,rel:1.15},{n:'DRUM',e:'+5 DAN, NAP CHAM',d:5,rel:1.3}],
     g:[{n:'STD',e:'CO BAN'},{n:'ZOOM',e:'DE NGAM TRUNG',tol:1},{n:'ZOOM X2',e:'NGAM RONG, BAN CHAM HON',tol:2,rate:1.2}]},
   gatling:{gl:'LAM MAT',
-    mag:[{n:'NHO',e:'-100 DAN, NAP NHANH',d:-100,rel:.75},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'LON',e:'+150 DAN, NAP CHAM HON',d:150,rel:1.2},{n:'THUNG',e:'+300 DAN, NAP CHAM, LECH',d:300,rel:1.5,sp:.3}],
+    mag:[{n:'SHORT',e:'-100 DAN, NAP NHANH',d:-100,rel:.75},{n:'STANDARD',e:'CO BAN',d:0,rel:1},{n:'EXTENDED',e:'+150 DAN, NAP CHAM HON',d:150,rel:1.2},{n:'DRUM',e:'+300 DAN, NAP CHAM, LECH',d:300,rel:1.5,sp:.3}],
     g:[{n:'STD',e:'CO BAN'},{n:'ON DINH',e:'IT LECH, IT GIAT',sp:-.8,kick:.7},{n:'TAN NHIET',e:'QUAY NHANH HON',rate:.8}]},
   cannon:{gl:'LOI NANG LUONG',
-    mag:[{n:'NGAN',e:'-3 DAN, NAP NHANH',d:-3,rel:.7},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'DAI',e:'+4 DAN, NAP CHAM HON',d:4,rel:1.2},{n:'SIEU DAI',e:'+8 DAN, NAP CHAM',d:8,rel:1.4}],
+    mag:[{n:'SHORT',e:'-3 DAN, NAP NHANH',d:-3,rel:.7},{n:'STANDARD',e:'CO BAN',d:0,rel:1},{n:'EXTENDED',e:'+4 DAN, NAP CHAM HON',d:4,rel:1.2},{n:'DRUM',e:'+8 DAN, NAP CHAM',d:8,rel:1.4}],
     g:[{n:'STD',e:'CO BAN'},{n:'TU TAM',e:'DE NGAM TRUNG',tol:1},{n:'QUA TAI',e:'BAN NHANH, LECH TAM',rate:.8,sp:.3}]}
 };
 const SCOPE=[
@@ -694,7 +694,7 @@ const STARTB={x:10,y:295,w:160,h:21},DAILYP={x:10,y:250,w:160,h:40},BACKB={x:10,
 let lbTab=0;
 const VT=40,VB=238;
 function LAY(){let y=42,panelY=0;const cards=[];
-  for(const k of WORDER){const ex=k===wsel,h=ex?40:24;cards.push({x:10,y,w:160,h,ex});y+=h+4;if(ex){panelY=y;y+=108}}
+  for(const k of WORDER){const ex=k===wsel,h=ex?40:24;cards.push({x:10,y,w:160,h,ex});y+=h+4;if(ex){panelY=y;y+=128}}
   return {cards,panelY,shopY:y,skinY:y+40,contentH:y+40+104-VT}}
 function focusSel(){const L=LAY();scrollY=clampScroll(L.cards[WORDER.indexOf(wsel)].y-VT-4)}
 let scrollY=0,selDown=null;
@@ -747,10 +747,10 @@ function selectTap(p){
         else{sfx.no();selMsg='THIEU '+(GREN_PRICE-wallet)+' DIEM';selMsgT=90;pend=null}
       }else{pend={sl:'gren',q:0};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+GREN_PRICE;selMsgT=200}
       return}
-    if(cy<L.panelY||cy>L.panelY+104)return;
+    if(cy<L.panelY||cy>L.panelY+124)return;
     const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['s',SCOPE]];
-    for(let i=0;i<3;i++){const y0=184+i*30;
-      for(let q=0;q<sl[i][1].length;q++)if(inR(pp,10+q*40,y0+8,38,19)){const f=sl[i][0];
+    for(let i=0;i<3;i++){const y0=184+i*36;
+      for(let q=0;q<sl[i][1].length;q++)if(inR(pp,10+q*40,y0+8,38,26)){const f=sl[i][0];
         if(isOwn(wsel,f,q)){cu[f]=q;cur=effStats(wsel);saveCust();sfx.ok();pend=null}
         else{const pr=PRICE[ownKey(wsel,f,q)];
           if(pend&&pend.sl===f&&pend.q===q){
@@ -1304,18 +1304,20 @@ function drawSelect(){
   // attachments panel, right under the selected weapon
   ctx.save();ctx.translate(0,L.panelY-172);
   const cu=cust[wsel],AT=ATT[wsel];
-  ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,104);
+  ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,124);
   ctext('LINH KIEN '+WP[wsel].name,175,'#ffd84a',1);
   const slots=[['BANG DAN',AT.mag,'m'],['DAU NONG',MUZ,'u'],['KINH NGAM',SCOPE,'s']];
   slots.forEach((sl,i)=>{
-    const y0=184+i*30,opts=sl[1],cs=cu[sl[2]];
+    const y0=184+i*36,opts=sl[1],cs=cu[sl[2]];
     const pv=pend&&pend.sl===sl[2]?opts[pend.q]:opts[cs];
     text(sl[0],12,y0,'#9a8bd0');text(pv.e,12+tw(sl[0])+6,y0,pend&&pend.sl===sl[2]?'#ffd84a':'#5cffb0');
     opts.forEach((o,q)=>{const x=10+q*40,on=q===cs,ow=isOwn(wsel,sl[2],q),pr=PRICE[ownKey(wsel,sl[2],q)],pd=pend&&pend.sl===sl[2]&&pend.q===q;
-      R(x,y0+8,38,19,on?'#1f7a4c':pd?'#4a3d12':ow?'#1c1530':'#0e0a1c');
-      ctx.strokeStyle=on?'#5cffb0':pd?'#ffd84a':ow?'#3a2f60':'#241c3e';ctx.strokeRect(x+.5,y0+8.5,37,18);
-      if(ow)text(o.n,x+19-tw(o.n)/2,y0+14,on?'#fff':'#9a8bd0');
-      else{text(o.n,x+19-tw(o.n)/2,y0+11,'#6a5f90');const ps=fmtK(pr);text(ps,x+19-tw(ps)/2,y0+19,wallet>=pr?'#ffd84a':'#ff5a5a')}});
+      R(x,y0+8,38,26,on?'#1f7a4c':pd?'#4a3d12':ow?'#1c1530':'#0e0a1c');
+      ctx.strokeStyle=on?'#5cffb0':pd?'#ffd84a':ow?'#3a2f60':'#241c3e';ctx.strokeRect(x+.5,y0+8.5,37,25);
+      const lines=o.n.indexOf(' ')>0?o.n.split(' '):[o.n],tc=ow?(on?'#fff':'#9a8bd0'):'#6a5f90';
+      const top=ow?y0+8+Math.round((26-(lines.length*7-2))/2):y0+10;
+      lines.forEach((ln,li)=>text(ln,x+19-tw(ln)/2,top+li*7,tc));
+      if(!ow){const ps=fmtK(pr);text(ps,x+19-tw(ps)/2,y0+10+lines.length*7+1,wallet>=pr?'#ffd84a':'#ff5a5a')}});
   });
   ctx.restore();
   // ice grenade shop row, at the end of the list
