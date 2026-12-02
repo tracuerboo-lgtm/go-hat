@@ -265,8 +265,8 @@ function buildLogo(){
   total=0;solidIdx=[];for(let i=3,k=0;i<d.length;i+=4,k++)if(d[i]){total++;solidIdx.push(k)}alive=total;
 }
 function punch(px,py,r){
-  const d=mask.data,p=logoPos();let n=0;
-  for(let y=Math.max(0,py-r);y<=Math.min(LH-1,py+r);y++)for(let x=Math.max(0,px-r);x<=Math.min(LW-1,px+r);x++){
+  const d=mask.data,p=logoPos();let n=0;const rr=Math.ceil(r);
+  for(let y=Math.max(0,py-rr);y<=Math.min(LH-1,py+rr);y++)for(let x=Math.max(0,px-rr);x<=Math.min(LW-1,px+rr);x++){
     const dx=x-px,dy=y-py;if(dx*dx+dy*dy>r*r+rnd(-1,2))continue;
     const i=(y*LW+x)*4;if(d[i+3]){
       if(particles.length<500&&Math.random()<.5)particles.push({x:p.x+x,y:p.y+y,vx:rnd(-1.4,1.4),vy:rnd(-2.2,.4),l:rnd(30,70),c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,s:Math.random()<.3?2:1,g:.12});
@@ -276,7 +276,7 @@ function punch(px,py,r){
   return n;
 }
 function scorch(px,py,r){
-  const d=mask.data;let ch=false;
+  r=Math.ceil(r);const d=mask.data;let ch=false;
   for(let y=py-r-1;y<=py+r+1;y++)for(let x=px-r-1;x<=px+r+1;x++){
     if(x<0||y<0||x>=LW||y>=LH)continue;const i=(y*LW+x)*4;
     if(d[i+3]&&((x-px)**2+(y-py)**2)<=(r+1)*(r+1)&&Math.random()<.5){d[i]=Math.max(0,d[i]-40);d[i+1]=Math.max(0,d[i+1]-40);d[i+2]=Math.max(0,d[i+2]-40);ch=true}
@@ -393,28 +393,36 @@ const ATT={
     mag:[{n:'NGAN',e:'-3 DAN, NAP NHANH',d:-3,rel:.7},{n:'STD',e:'CO BAN',d:0,rel:1},{n:'DAI',e:'+4 DAN, NAP CHAM HON',d:4,rel:1.2},{n:'SIEU DAI',e:'+8 DAN, NAP CHAM',d:8,rel:1.4}],
     g:[{n:'STD',e:'CO BAN'},{n:'TU TAM',e:'DE NGAM TRUNG',tol:1},{n:'QUA TAI',e:'BAN NHANH, LECH TAM',rate:.8,sp:.3}]}
 };
+const SCOPE=[
+  {n:'STD',e:'CO BAN'},
+  {n:'RED DOT',e:'+15% SAT THUONG',dm:1.15,tol:0},
+  {n:'HOLO',e:'+30% SAT THUONG, NGAM RONG',dm:1.3,tol:1},
+  {n:'ZOOM X8',e:'+50% SAT THUONG, BAN CHAM',dm:1.5,tol:2,rate:1.1}];
+for(const k in ATT){ATT[k].g=SCOPE;ATT[k].gl='KINH NGAM'}
 const CUSTK='nullAtt';
-const defCust=()=>{const o={};for(const k of WORDER)o[k]={m:1,u:0,g:0};return o};
+const defCust=()=>{const o={};for(const k of WORDER)o[k]={m:1,u:0,s:0};return o};
 let cust=defCust();
 try{const o=JSON.parse(store.get(CUSTK,'{}'));for(const k in cust)if(o[k])for(const f in cust[k])if(Number.isInteger(o[k][f]))cust[k][f]=o[k][f]}catch(e){}
-for(const k in cust){cust[k].m=Math.min(cust[k].m,ATT[k].mag.length-1);cust[k].u=Math.min(cust[k].u,MUZ.length-1);cust[k].g=Math.min(cust[k].g,ATT[k].g.length-1)}
+for(const k in cust){cust[k].m=Math.min(cust[k].m,ATT[k].mag.length-1);cust[k].u=Math.min(cust[k].u,MUZ.length-1);cust[k].s=Math.min(cust[k].s,SCOPE.length-1)}
 function effStats(k,def){
-  const b=WP[k],c=def?{m:1,u:0,g:0}:cust[k],M=ATT[k].mag[c.m],U=MUZ[c.u],G=ATT[k].g[c.g];
+  const b=WP[k],c=def?{m:1,u:0,s:0}:cust[k],M=ATT[k].mag[c.m],U=MUZ[c.u],G=SCOPE[c.s],dm=G.dm||1;
   return {name:b.name,acc:b.acc,sh:b.sh,ba:b.ba,
     mag:Math.max(3,b.mag+M.d),reload:Math.round(b.reload*M.rel),
-    r:b.r+(U.r||0),rate:Math.max(1,+(b.rate*(U.rate||1)*(G.rate||1)).toFixed(2)),
+    r:+((b.r+(U.r||0))*Math.sqrt(dm)).toFixed(2),rate:Math.max(1,+(b.rate*(U.rate||1)*(G.rate||1)).toFixed(2)),
     spread:Math.max(0,b.spread+(M.sp||0)+(U.sp||0)+(G.sp||0)),kick:Math.round(b.kick*(U.kick||1)*(G.kick||1)),shk:(U.shk||1),
-    tol:1+(G.tol||0),bomb:b.bomb*(1+.3*(U.r||0)),ufo:b.ufo*(1+.2*(U.r||0)),
-    col:{a:'#ffd84a',d:b.acc,r:'#41d9ff'},vis:{m:c.m,u:c.u,g:c.g}};
+    tol:1+(G.tol||0),dm,bomb:b.bomb*(1+.3*(U.r||0))*dm,ufo:b.ufo*(1+.2*(U.r||0))*dm,
+    col:{a:'#ffd84a',d:b.acc,r:'#41d9ff'},vis:{m:c.m,u:c.u,s:c.s}};
 }
 const PRICE={"smg.m.0": 6500, "smg.m.2": 2000, "smg.m.3": 7500, "smg.u.1": 2800, "smg.u.2": 4100, "smg.u.3": 3800, "smg.g.1": 7300, "smg.g.2": 4300, "rifle.m.0": 9400, "rifle.m.2": 4600, "rifle.m.3": 4400, "rifle.u.1": 3400, "rifle.u.2": 7100, "rifle.u.3": 5800, "rifle.g.1": 7300, "rifle.g.2": 2200, "mg.m.0": 5600, "mg.m.2": 7400, "mg.m.3": 6400, "mg.u.1": 5800, "mg.u.2": 9300, "mg.u.3": 2100, "mg.g.1": 2100, "mg.g.2": 4200};
 Object.assign(PRICE,{"sniper.m.0": 6400, "sniper.m.2": 7500, "sniper.m.3": 6900, "sniper.u.1": 4600, "sniper.u.2": 8100, "sniper.u.3": 4500, "sniper.g.1": 7400, "sniper.g.2": 3500, "gatling.m.0": 4100, "gatling.m.2": 7400, "gatling.m.3": 8000, "gatling.u.1": 9800, "gatling.u.2": 5300, "gatling.u.3": 4400, "gatling.g.1": 8300, "gatling.g.2": 7000, "cannon.m.0": 8400, "cannon.m.2": 9000, "cannon.m.3": 7300, "cannon.u.1": 4700, "cannon.u.2": 8600, "cannon.u.3": 2400, "cannon.g.1": 4800, "cannon.g.2": 3200});
+for(const k of Object.keys(PRICE))if(/\.g\./.test(k))delete PRICE[k];
+for(const w of ['smg','rifle','mg','sniper','gatling','cannon'])[3000,6000,9000].forEach((v,i)=>{PRICE[w+'.s.'+(i+1)]=v});
 const TIER={smg:1,rifle:2,mg:3,sniper:3.5,gatling:5,cannon:7}; // attachment price multiplier by gun tier
 for(const k in PRICE)PRICE[k]=Math.round(PRICE[k]*TIER[k.split('.')[0]]/100)*100;
 let owned={};try{owned=JSON.parse(store.get('nullOwn','{}'))||{}}catch(e){owned={}}
 const ownKey=(w,sl,q)=>w+'.'+sl+'.'+q;
 const isOwn=(w,sl,q)=>DEV||PRICE[ownKey(w,sl,q)]===undefined||!!owned[ownKey(w,sl,q)];
-for(const k in cust)for(const sl of ['m','u','g'])if(!isOwn(k,sl,cust[k][sl]))cust[k][sl]=sl==='m'?1:0;
+for(const k in cust)for(const sl of ['m','u','s'])if(!isOwn(k,sl,cust[k][sl]))cust[k][sl]=sl==='m'?1:0;
 let pend=null,pendT=0;
 let cur=effStats(wsel);
 const saveCust=()=>store.set(CUSTK,JSON.stringify(cust));
@@ -737,7 +745,7 @@ function selectTap(p){
       }else{pend={sl:'gren',q:0};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+GREN_PRICE;selMsgT=200}
       return}
     if(cy<L.panelY||cy>L.panelY+104)return;
-    const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['g',ATT[wsel].g]];
+    const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['s',SCOPE]];
     for(let i=0;i<3;i++){const y0=184+i*30;
       for(let q=0;q<sl[i][1].length;q++)if(inR(pp,10+q*40,y0+8,38,19)){const f=sl[i][0];
         if(isOwn(wsel,f,q)){cu[f]=q;cur=effStats(wsel);saveCust();sfx.ok();pend=null}
@@ -784,7 +792,7 @@ function startReload(){if(!reloading&&ammo<wp().mag&&state==='play'){reloading=w
 /* ---------- guns ---------- */
 function gunTip(){const w=wp();return {x:W/2+(mx-W/2)*.2,y:H-(48+w.sh+w.ba+4)+Math.round(kick*1.3)}}
 function drawGun(t,gx,gy,o){
-  const v=o.vis||{m:1,u:0,g:0};
+  const v=o.vis||{m:1,u:0,s:0};
   const w=WP[t],pulse=.55+.45*Math.sin(time*5),cA=o.ca,cD=o.cd,cR=o.reload?'#ffb13a':o.cr,lit=cR;
   const HWT={smg:[6,10],rifle:[5,9],sniper:[5,9],mg:[9,15],gatling:[9,15],cannon:[11,19]},[hw0,hw1]=HWT[t],gd=t==='cannon'?6:0;
   // sleeves
@@ -817,16 +825,19 @@ function drawGun(t,gx,gy,o){
   R(gx+8+gd,gy-22,3,11,'#2c3348');
   // sight
   const sy=gy-48;
-  if(t==='smg'||(t==='rifle'&&v.g===1)){
+  if(v.s===1){ // red dot
+    R(gx-5,sy+2,10,6,'#14171d');R(gx-5,sy+2,10,1,'#5a6480');R(gx-3,sy+3,6,4,'#1a0508');R(gx,sy+4,1,1,'#ff3a3a');R(gx-1,sy+4,3,1,'rgba(255,58,58,.5)');R(gx,sy+3,1,3,'rgba(255,58,58,.4)');R(gx-3,sy+3,1,1,'#fff');
+  }else if(v.s===2){ // holographic
     R(gx-7,sy,14,10,'#14171d');R(gx-7,sy,14,1,'#5a6480');R(gx-5,sy+2,10,6,'#0c2a38');R(gx-5,sy+2,10,1,'#1f5b78');R(gx-5,sy+2,1,6,'#2b7a9c');
-    R(gx,sy+4,1,2,'#ff3a3a');R(gx-1,sy+5,3,1,'#ff3a3a');R(gx-4,sy+3,2,1,'#fff');
-  }else if(t==='rifle'){ // iron sights
-    R(gx-5,sy+3,3,5,'#14171d');R(gx+2,sy+3,3,5,'#14171d');R(gx-5,sy+3,3,1,'#8a96b3');R(gx+2,sy+3,3,1,'#8a96b3');R(gx-1,sy+6,2,2,'#3a4050');
-  }else if(t==='cannon'){
+    R(gx,sy+3,1,4,'#ff3a3a');R(gx-2,sy+5,5,1,'#ff3a3a');R(gx-4,sy+3,2,1,'#fff');
+  }else if(v.s===3){ // 8x scope: drawn below
+    }else if(t==='cannon'){
     R(gx-9,sy+1,18,9,'#14171d');R(gx-9,sy+1,18,1,'#7b87a3');ctx.globalAlpha=.5+.5*pulse;R(gx-6,sy+3,12,5,cD);ctx.globalAlpha=1;R(gx-5,sy+3,3,1,'#fff');
   }else if(t==='mg'||t==='gatling'){
     R(gx-10,sy+2,2,10,'#14171d');R(gx+8,sy+2,2,10,'#14171d');R(gx-10,sy,20,3,'#3a4050');R(gx-10,sy,20,1,'#9aa6c0');
     R(gx-2,sy-2,4,4,'#14171d');R(gx-1,sy-1,2,2,'#ff3a3a');
+  }else if(t!=='sniper'){ // iron sights (the default on every other gun)
+    R(gx-5,sy+3,3,5,'#14171d');R(gx+2,sy+3,3,5,'#14171d');R(gx-5,sy+3,3,1,'#8a96b3');R(gx+2,sy+3,3,1,'#8a96b3');R(gx-1,sy+6,2,2,'#3a4050');
   }
   // shroud/barrel/brake
   const sh=w.sh,ba=w.ba,shw=t==='mg'?7:t==='gatling'?8:t==='cannon'?10:5,top=sy-sh,bw=t==='mg'?6:t==='gatling'||t==='cannon'?8:4,by=top-ba-4;
@@ -853,10 +864,10 @@ function drawGun(t,gx,gy,o){
     R(gx-1,by-4,2,5,'#14171d');R(gx-1,by-4,2,1,'#ff5a5a');
   }
   }
-  if(t==='sniper'||(t==='rifle'&&v.g===2)){ // scope
-    const sc=(t==='sniper'?10:0)+v.g*4;
+  if((t==='sniper'&&v.s===0)||v.s===3){ // scope (sniper's own, or the 8x attachment)
+    const sc=v.s===3?12:10;
     R(gx-3,sy-14-sc,6,24+sc,'#20242d');R(gx-3,sy-14-sc,2,24+sc,'#4c5568');R(gx-4-(sc?1:0),sy-18-sc,8+(sc?2:0),6,'#171a21');
-    R(gx-3,sy-17-sc,6,3,'#0b2a38');R(gx-2,sy-16-sc,2,1,v.g===2?'#ff5a5a':'#41d9ff');R(gx-3,sy-17-sc,1,1,'#fff');
+    R(gx-3,sy-17-sc,6,3,'#0b2a38');R(gx-2,sy-16-sc,2,1,v.s===3?'#ffd84a':'#41d9ff');R(gx-3,sy-17-sc,1,1,'#fff');
     R(gx-3,sy-6,6,1,cD);R(gx-3,sy+2,6,1,cD);
   }
   R(gx-shw-1,sy-6,1,6,cD);R(gx+shw,sy-6,1,6,cD);R(gx-bw,by,bw*2,1,cD);
@@ -869,16 +880,6 @@ function drawGun(t,gx,gy,o){
   if(v.u===1){R(gx-bw-3,by,3,4,'#cfd8ea');R(gx+bw,by,3,4,'#cfd8ea');R(gx-bw-3,by,3,1,'#fff');R(gx+bw,by,3,1,'#fff')}          // compensator
   else if(v.u===2){R(gx-bw-2,by-1,bw*2+4,6,'#3a4050');R(gx-bw-2,by-1,bw*2+4,1,'#cfd8ea');R(gx-bw-2,by+3,bw*2+4,1,'#14171d');R(gx-bw-2,by+4,bw*2+4,1,cD)} // heavy muzzle
   else if(v.u===3){for(const ox of [-bw,-1,bw-2])R(gx+ox,by-4,2,4,'#cfd8ea')}                                                                           // flash hider
-  if(v.g>0){
-    if(t==='smg'){R(gx+shw+1,top+2,5,8,'#14171d');R(gx+shw+2,top+3,3,2,cD);R(gx+shw+5,top+2,1,8,'#5a6480');
-      if(v.g===2){ctx.globalAlpha=.55;for(let k=0;k<30;k++){const u=k/30;R(gx+(mx-gx)*u,by+(my-by)*u,1,1,'#ff3a3a')}ctx.globalAlpha=1;R(Math.round(mx)-1,Math.round(my),3,1,'#ff3a3a')}}
-    else if(t==='mg'){if(v.g===1){R(gx-bw-7,by+2,2,12,'#3a4050');R(gx+bw+5,by+2,2,12,'#3a4050');R(gx-bw-9,by+13,6,2,'#9aa6c0');R(gx+bw+3,by+13,6,2,'#9aa6c0')}
-      else{R(gx-shw-3,top,2,sh,cD);R(gx+shw+1,top,2,sh,cD);for(let i=0;i<4;i++){R(gx-shw-3,top+1+i*3,6,1,'#0c0d11');R(gx+shw-2,top+1+i*3,6,1,'#0c0d11')}}}
-    else if(t==='gatling'){if(v.g===1){R(gx-12,by+4,2,sh+ba,'#566075');R(gx+10,by+4,2,sh+ba,'#566075');R(gx-12,by+4,2,1,'#fff');R(gx+10,by+4,2,1,'#fff')}
-      else{ctx.globalAlpha=.6+.4*pulse;R(gx-10,sy-9,20,4,'#ff8a2a');ctx.globalAlpha=1;R(gx-10,sy-9,20,1,'#ffd84a')}}
-    else if(t==='cannon'){if(v.g===1){R(gx-13,sy-4,26,2,cD);R(gx-13,sy-4,2,6,cD);R(gx+11,sy-4,2,6,cD)}
-      else{ctx.globalAlpha=.6+.4*pulse;for(let i=0;i<3;i++)R(gx-12,top+2+i*4,24,1,'#ff8a2a');ctx.globalAlpha=1}}
-  }
   if(o.flash>0){const fy=by;
     R(gx-9,fy-14,18,14,'#fff6c2');R(gx-5,fy-22,10,10,'#ffd84a');R(gx-14,fy-8,28,6,cD);R(gx-2,fy-28,4,8,'#fff');
     R(gx-18,fy-7,4,2,cD);R(gx+14,fy-7,4,2,cD)}
@@ -1167,8 +1168,7 @@ function icon(t,x,y,st){ // side-view weapon icon, ~44 wide
     R(x+16,y+10,4,6,'#5a3a1a');R(x+16,y+10,1,6,'#8a5a2a');R(x+13,y+2,3,2,'#14171d');
     {const n=[2,3,4,5][v.m];for(let i=0;i<n;i++)R(x+21+Math.floor(i*.9),y+10+i*2,4,3,'#2a3040'),R(x+21+Math.floor(i*.9),y+10+i*2,1,3,'#7b87a3');R(x+22+Math.floor((n-1)*.9),y+9+n*2,2,1,cc.a)}
     R(x+13,y+5,15,1,cc.r);R(x+38,y+6,9,1,cc.d);
-    if(v.g===1){R(x+14,y,8,3,'#14171d');R(x+17,y+1,2,1,'#ff3a3a')}
-    else if(v.g===2){R(x+13,y-2,16,4,'#20242d');R(x+13,y-2,16,1,'#4c5568');R(x+28,y-3,3,6,'#171a21');R(x+29,y-2,1,4,'#ff5a5a')}}
+    }
   else if(t==='mg'){R(x+8,y+3,22,8,'#59647a');R(x+8,y+3,22,1,'#cfd8ea');R(x+30,y+5,14,4,'#3a4050');R(x+44,y+3,3,8,'#8a96b3');R(x+2,y+4,6,6,'#3a4050');{const mh=[5,8,11,14][v.m];R(x+14,y+11,12,mh,'#2a3040');R(x+14,y+11,12,1,'#9aa6c0');for(let i=0;i<4;i++)R(x+16+i*3,y+13,2,Math.max(1,mh-4),cc.a)}R(x+31,y+6,12,1,cc.d);R(x+9,y+10,20,1,cc.r);R(x+16,y,10,3,'#14171d');R(x+18,y+1,6,1,a);R(x+38,y+9,1,6,'#3a4050');R(x+42,y+9,1,6,'#3a4050')}
   else if(t==='sniper'){R(x+9,y+5,22,6,'#59647a');R(x+9,y+5,22,1,'#cfd8ea');R(x+31,y+7,16,2,'#3a4050');R(x+46,y+6,3,4,'#8a96b3');R(x,y+4,9,8,'#3a4050');R(x,y+4,9,1,'#7b87a3');R(x+15,y+11,4,6,'#2a3040');R(x+14,y,18,4,'#20242d');R(x+14,y,18,1,'#4c5568');R(x+31,y-1,3,6,'#171a21');R(x+32,y,1,4,'#41d9ff');R(x+38,y+10,1,7,'#3a4050');R(x+43,y+10,1,7,'#3a4050');R(x+31,y+7,15,1,cc.d);R(x+12,y+10,19,1,cc.r)}
   else if(t==='gatling'){R(x+10,y+4,15,10,'#59647a');R(x+10,y+4,15,1,'#cfd8ea');R(x+25,y+3,19,2,'#9aa6c0');R(x+25,y+8,19,2,'#59647a');R(x+25,y+13,19,2,'#3a4050');R(x+43,y+2,3,14,'#3a4050');R(x+43,y+2,3,1,'#8a96b3');R(x+3,y+6,7,5,'#3a4050');R(x+12,y+14,12,7,'#2a3040');R(x+12,y+14,12,1,'#9aa6c0');for(let i=0;i<4;i++)R(x+14+i*3,y+16,2,4,cc.a);R(x+25,y+9,19,1,cc.d);R(x+11,y+12,13,1,cc.r)}
@@ -1179,12 +1179,14 @@ function iconExtras(t,x,y,st){const v=st.vis,tx_={smg:39,rifle:47,mg:47,sniper:4
   else if(v.u===2){R(x+tx_,ty_-1,5,8,'#3a4050');R(x+tx_,ty_-1,5,1,'#9aa6c0')}
   else if(v.u===3){R(x+tx_,ty_+2,6,1,'#cfd8ea')}
   if(t==='sniper'||t==='gatling'||t==='cannon'){const mh=[2,5,8,11][v.m];R(x+22,y+17,6,mh,'#2a3040');R(x+22,y+17,6,1,'#9aa6c0');R(x+23,y+16+mh,4,1,st.col.a)}
-  if(v.g>0){const gx_=x+({smg:26,rifle:34,sniper:36}[t]||30);R(gx_,y+11,6,3,'#9aa6c0');R(gx_,y+11,6,1,'#fff')}}
+  if(v.s===1){R(x+16,y,6,3,'#14171d');R(x+18,y+1,1,1,'#ff3a3a')}
+  else if(v.s===2){R(x+15,y-2,9,5,'#14171d');R(x+16,y-1,7,3,'#0c2a38');R(x+19,y,1,1,'#ff3a3a')}
+  else if(v.s===3){R(x+12,y-2,22,4,'#20242d');R(x+12,y-2,22,1,'#4c5568');R(x+33,y-3,3,6,'#171a21');R(x+34,y-2,1,4,'#ffd84a')}}
 const fmtK=n=>n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':String(n);
 // stats shown on a gun card; every attachment moves at least one of them, compared with the plain (STD) build
 function statVals(st){
   return [
-    {l:'DMG',v:Math.min(1,st.r/11),t:String(st.r)},
+    {l:'DMG',v:Math.min(1,Math.log(Math.PI*st.r*st.r+1)/Math.log(700)),t:(Math.PI*st.r*st.r<10?(Math.PI*st.r*st.r).toFixed(1):String(Math.round(Math.PI*st.r*st.r)))},
     {l:'ROF',v:Math.min(1,Math.sqrt(60/st.rate/45)),t:(60/st.rate).toFixed(1)},
     {l:'MAG',v:Math.min(1,Math.log(st.mag+1)/Math.log(401)),t:String(st.mag)},
     {l:'RLD',v:1-Math.min(1,st.reload/260),t:(st.reload/60).toFixed(1)},
@@ -1233,7 +1235,7 @@ function drawQuests(){
 }
 const icCache={};
 function iconCanvas(k,st){
-  const key=k+'|'+st.vis.m+st.vis.u+st.vis.g+'|'+st.col.d;
+  const key=k+'|'+st.vis.m+st.vis.u+st.vis.s+'|'+st.col.d;
   if(icCache[key])return icCache[key];
   const c=document.createElement('canvas');c.width=54;c.height=32;
   const main=ctx;ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -1293,7 +1295,7 @@ function drawSelect(){
   const cu=cust[wsel],AT=ATT[wsel];
   ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,104);
   ctext('LINH KIEN '+WP[wsel].name,175,'#ffd84a',1);
-  const slots=[['BANG DAN',AT.mag,'m'],['DAU NONG',MUZ,'u'],[AT.gl,AT.g,'g']];
+  const slots=[['BANG DAN',AT.mag,'m'],['DAU NONG',MUZ,'u'],['KINH NGAM',SCOPE,'s']];
   slots.forEach((sl,i)=>{
     const y0=184+i*30,opts=sl[1],cs=cu[sl[2]];
     const pv=pend&&pend.sl===sl[2]?opts[pend.q]:opts[cs];
