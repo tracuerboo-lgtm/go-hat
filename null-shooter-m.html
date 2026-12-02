@@ -1561,5 +1561,41 @@ function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){ste
 if(LOGO_IMG.complete)requestAnimationFrame(frame);else LOGO_IMG.onload=()=>{reset();requestAnimationFrame(frame)};
 })();
 </script>
+<script>
+/* Cloud save: inside a Claude artifact, mirror this player's saves (private, per viewer) to the artifact database. */
+(async()=>{
+try{
+  if(!window.claude||!claude.use)return;
+  const db=await claude.use('db'),user=await claude.use('user');
+  if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;
+  const ref=db.collection('data/users/'+uid).doc('pixelforce');
+  const snap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('null')===0&&k!=='nullGoSelect'&&k.indexOf('nullSync')!==0)o[k]=localStorage.getItem(k)}return JSON.stringify(o)};
+  const lts=+localStorage.getItem('nullSyncTs')||0;
+  const cur=await ref.get();
+  if(cur.exists){
+    const d=cur.data()||{};
+    if((+d.ts||0)>lts&&d.json){
+      const o=JSON.parse(d.json);
+      for(const k in o)localStorage.setItem(k,o[k]);
+      localStorage.setItem('nullSyncTs',String(d.ts));
+      location.reload();return;
+    }
+  }
+  let last=cur.exists?(cur.data()||{}).json:null;
+  const push=async()=>{
+    try{
+      const j=snap();if(j===last||j==='{}')return;
+      const ts=Date.now();
+      await ref.set({ts,json:j});
+      last=j;localStorage.setItem('nullSyncTs',String(ts));
+    }catch(e){}
+  };
+  setInterval(push,3000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+  push();
+}catch(e){}
+})();
+</script>
 </body>
 </html>
