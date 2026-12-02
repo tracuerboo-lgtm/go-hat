@@ -45,7 +45,7 @@
 .props { transform: translate(calc(var(--px) * 4px), calc(var(--py) * 2px)); }
 
 /* bé + hiệu ứng */
-.petwrap > .pet-box { position: absolute; left: 50%; bottom: 3%; width: 42%; aspect-ratio: 400 / 320; height: auto; transform: translateX(-50%); }
+.petwrap > .pet-box { position: absolute; left: 50%; bottom: 2%; width: 54%; aspect-ratio: 400 / 320; height: auto; transform: translateX(-50%); }
 .petwrap .pet-box .pet { overflow: visible; }
 #particles { position: absolute; left: 50%; bottom: 24%; width: 0; height: 0; }
 .ptc { position: absolute; font-size: 28px; animation: rise 1.9s ease-out forwards; }

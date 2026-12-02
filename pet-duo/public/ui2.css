@@ -76,3 +76,23 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 @media (max-height: 700px) { .in-game .scene { width: min(100%, calc(40dvh * 4 / 4.5)); } }
 .in-game .who b { line-height: 1.35; padding-top: 3px; overflow: visible; } .in-game .who small { margin-top: 0; }
 .in-game .bubble { font-size: 12.5px; padding: 5px 11px; max-width: 74%; top: 3%; line-height: 1.25; }
+
+/* ===== Bố cục mới: khung chơi ~60% màn hình (cảnh + chỉ số + nút chăm bé), nút chỉ có icon ===== */
+.in-game #s-game { gap: 6px; }
+.in-game .game-top { gap: 8px; } .in-game .who b { font-size: 22px; } .in-game .who small { font-size: 12px; }
+.playframe { position: relative; flex: none; height: 60dvh; min-height: 340px; display: flex; flex-direction: column; border: 4.5px solid var(--brown); border-radius: 28px; overflow: hidden; background: #fff6e6; box-shadow: 0 7px 0 var(--brown), 0 14px 22px rgba(58,31,58,.3); }
+.in-game .playframe .scene { flex: 1; min-height: 0; width: 100%; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.hud { position: absolute; left: 8px; top: 8px; z-index: 12; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; background: rgba(255,246,230,.9); border: 3px solid var(--brown); border-radius: 14px; box-shadow: 0 3px 0 var(--brown); }
+.hud .stat { display: grid; grid-template-columns: 20px 76px; gap: 6px; align-items: center; margin: 0; font-size: 15px; } .hud .bar { height: 11px; border-width: 2.5px; }
+.tools { position: absolute; right: 8px; top: 8px; z-index: 12; display: flex; flex-direction: column; gap: 6px; }
+.tools button { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 13px; border: 3px solid var(--brown); background: linear-gradient(180deg, #fff, #fbeedc); box-shadow: 0 3px 0 var(--brown), inset 0 2px 0 #fff; font-size: 20px; line-height: 1; cursor: pointer; } .tools button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brown); }
+.tools .dotn { position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%; background: var(--rose); border: 2.5px solid var(--brown); }
+.actbar { flex: none; display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; padding: 7px 8px 8px; background: linear-gradient(180deg, #fff6e6, #f5d9ac); border-top: 4px solid var(--brown); overflow-x: auto; scrollbar-width: none; } .actbar::-webkit-scrollbar { display: none; }
+.actbar .act { position: relative; flex: none; width: 46px; height: 46px; padding: 0; border-radius: 14px; justify-content: center; align-items: center; display: flex; } .actbar .act em { font-size: 26px; line-height: 1; }
+.act .cnt { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 3px; border-radius: 10px; background: var(--rose); color: #fff; border: 2px solid var(--brown); font-size: 11px; font-style: normal; font-weight: 800; display: grid; place-items: center; z-index: 2; }
+.act .cd { border-radius: 11px; font-size: 15px; }
+.in-game .tabs { margin: 4px 0 0; } .tabs .ond { position: absolute; top: 5px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #c9bbb8; border: 2px solid var(--brown); } .tabs .ond.on { background: var(--green); }
+.mateinfo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .mateinfo .chip { font-size: 12.5px; }
+.petwrap > .pet-box { width: 54%; bottom: 2%; }
+.in-game .bubble { top: 3%; max-width: 46%; font-size: 12px; }
+@media (max-height: 700px) { .playframe { height: 56dvh; } }
