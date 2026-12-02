@@ -32,7 +32,7 @@ addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 // Every player name has its own profile: progress keys are stored per name; settings and the shared local board stay global.
-const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills'];
+const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills','nullBoss2','nullTrial','nullTrialDay'];
 const PSET=new Set(PKEYS);
 const PROF=(()=>{try{return (localStorage.getItem('nullname')||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,8)||'PLAYER'}catch(e){return 'PLAYER'}})();
 const pkey=k=>PSET.has(k)?k+'@'+PROF:k;
@@ -326,8 +326,25 @@ const saveWallet=()=>{if(!DEV)store.set('nullWallet',wallet)};
 const savePts=()=>{if(!DEV)store.set('nullPts',pts)};
 const GUN_PRICE={frost:0,smg:0,rifle:6000,mg:12000,sniper:18000,gatling:30000,cannon:60000};
 const TEST_UNLOCK_ALL=false; // true = every gun and skin open (testing only)
-const isOpen=k=>DEV||WP[k].unlock===0||(!WP[k].nph&&(TEST_UNLOCK_ALL||wOwn.includes(k)));                 // bought: can be played
-const isUnl=k=>isOpen(k)||WP[k].unlock<=pts;                                               // unlocked by points: can be bought
+// mystery gun (nph): opens for good by beating the level-2 boss on all 4 skins, or as a 2-game trial (11 taps on its locked card)
+let trialLeft=+store.get('nullTrial',0)||0,trialActive=false,trialTaps=0,trialTapT=0;
+const trialOnly=k=>!!WP[k].nph&&!DEV&&!wOwn.includes(k);
+const isOpen=k=>DEV||WP[k].unlock===0||(WP[k].nph?(wOwn.includes(k)||trialLeft>0||trialActive):(TEST_UNLOCK_ALL||wOwn.includes(k)));                 // bought: can be played
+const isUnl=k=>isOpen(k)||WP[k].unlock<=pts;
+const BOSS2K=['classic','gb','ice','gundam'];
+let boss2={};try{boss2=JSON.parse(store.get('nullBoss2','{}'))||{}}catch(e){boss2={}}
+const boss2N=()=>BOSS2K.filter(k=>boss2[k]).length;
+function grantFrost(){if(!wOwn.includes('frost')){wOwn.push('frost');store.set('nullWOwn',JSON.stringify(wOwn))}}
+if(boss2N()>=4)grantFrost();
+function endTrialRun(){trialActive=false;if(!isOpen(wsel)){wsel='smg';cur=effStats('smg')}}
+function trialTap(k){
+  const now=performance.now();if(now-trialTapT>2500)trialTaps=0;trialTapT=now;trialTaps++;
+  if(trialTaps<11){sfx.no();selMsg="CAN'T BE UNLOCKED";selMsgT=100;return}
+  trialTaps=0;
+  if(store.get('nullTrialDay','')===dstr()){sfx.no();selMsg='HOM NAY DA DUNG THU ROI';selMsgT=140;return}
+  trialLeft=2;store.set('nullTrial',String(trialLeft));store.set('nullTrialDay',dstr());
+  wsel=k;pend=null;cur=effStats(k);sfx.ok();selFlash=12;selMsg='DUNG THU 2 VAN - KHONG LAP LINH KIEN';selMsgT=220;focusSel();
+}                                               // unlocked by points: can be bought
 
 /* ---------- boss logo skins: a chain of unlocks by how much of the previous skin's logo you destroy ----------
    GAME BOY: 30% of CLASSIC.  ICE: 100% of GAME BOY.  GUNDAM: 50% of the ICE logo on level 2. */
@@ -415,7 +432,7 @@ let cust=defCust();
 try{const o=JSON.parse(store.get(CUSTK,'{}'));for(const k in cust)if(o[k])for(const f in cust[k])if(Number.isInteger(o[k][f]))cust[k][f]=o[k][f]}catch(e){}
 for(const k in cust){cust[k].m=Math.min(cust[k].m,ATT[k].mag.length-1);cust[k].u=Math.min(cust[k].u,MUZ.length-1);cust[k].s=Math.min(cust[k].s,SCOPE.length-1)}
 function effStats(k,def){
-  const b=WP[k],c=def?{m:1,u:0,s:0}:cust[k],M=ATT[k].mag[c.m],U=MUZ[c.u],G=SCOPE[c.s],dm=G.dm||1;
+  const b=WP[k],c=(def||trialOnly(k))?{m:1,u:0,s:0}:cust[k],M=ATT[k].mag[c.m],U=MUZ[c.u],G=SCOPE[c.s],dm=G.dm||1;
   return {name:b.name,acc:b.acc,sh:b.sh,ba:b.ba,
     mag:Math.max(3,b.mag+M.d),reload:Math.round(b.reload*M.rel),
     r:+((b.r+(U.r||0))*Math.sqrt(dm)).toFixed(2),rate:Math.max(1,+(b.rate*(U.rate||1)*(G.rate||1)).toFixed(2)),
@@ -523,6 +540,7 @@ function applyCheat(){
   selMsg='CHEAT: MO KHOA TAT CA + 99999 TIEN';selMsgT=260;sfx.ok();
 }
 function goSelect(){
+  endTrialRun();
   const raw=(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const cheat=raw===CHEAT_NAME;
   dailySel=false;fetchBoards(false);
@@ -559,6 +577,7 @@ function drawAssemble(p,tt){
 }
 function startGame(daily){
   dailyOn=!!daily;
+  if(!dailyOn&&trialOnly(wsel)&&trialLeft>0){trialLeft--;store.set('nullTrial',String(trialLeft));trialActive=true}
   if(dailyOn){const r=dailyRule();dailyW=r.w;dailyMod=r.mod.id}else dailyMod='';
   maxLives=(dailyOn&&dailyMod==='hearts5')?5:3;
   ufoCool=Math.round(rnd(300,480));ufoWas=false;paused=false;freezeT=0;freezeFx=0;ufoT=0;playT=0;rageT=0;rageBan=0;rageDone=false;curAtk='normal';
@@ -734,8 +753,8 @@ function panelTap(p){
   if(state==='quests'){
     for(let i=0;i<2;i++)if(inR(p,10+i*82,4,78,14)){qTab=i;sfx.hit();return}
     if(qTab===1){
-      for(let i=0;i<ACH.length;i++)if(inR(p,110,26+i*39+21,56,13)){const g=achClaim(ACH[i].id);if(g>0){qMsg='DA NHAN +'+g+' TIEN';qMsgT=120}return}
-      if(inR(p,10,266,160,22)){const g=achClaimAll();if(g>0){qMsg='DA NHAN +'+g+' TIEN';qMsgT=120}return}
+      for(let i=0;i<ACH.length;i++)if(inR(p,110,28+i*34+17,56,12)){const g=achClaim(ACH[i].id);if(g>0){qMsg='DA NHAN +'+g+' TIEN';qMsgT=120}return}
+      if(inR(p,10,268,160,22)){const g=achClaimAll();if(g>0){qMsg='DA NHAN +'+g+' TIEN';qMsgT=120}return}
     }
   }
   if(state==='lb'){for(let i=0;i<2;i++)if(inR(p,10+i*82,6,78,14)){lbTab=i;sfx.hit();fetchBoards(true)}}
@@ -758,7 +777,8 @@ function selectTap(p){
           else{sfx.no();selMsg='THIEU '+(pr-wallet)+' TIEN';selMsgT=100;pend=null}
         }else{pend={sl:'gun',k};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+WP[k].name+' '+pr+' TIEN';selMsgT=200}
       }
-      else{sfx.no();selMsg=WP[k].nph?"CAN'T BE UNLOCKED":(WP[k].secret?'???':WP[k].name)+' CAN '+WP[k].unlock+' DIEM (HIEN '+pts+')';selMsgT=140}
+      else if(WP[k].nph)trialTap(k);
+      else{sfx.no();selMsg=(WP[k].secret?'???':WP[k].name)+' CAN '+WP[k].unlock+' DIEM (HIEN '+pts+')';selMsgT=140}
       return}}
     {const pp={x:p.x,y:p.y-(L.panelY-172-scrollY)},ps={x:p.x,y:p.y-(L.shopY-280-scrollY)};
     {const sk={x:p.x,y:p.y-(L.skinY-scrollY)};
@@ -774,6 +794,7 @@ function selectTap(p){
       }else{pend={sl:'gren',q:0};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+GREN_PRICE;selMsgT=200}
       return}
     if(cy<L.panelY||cy>L.panelY+104)return;
+    if(trialOnly(wsel)){sfx.no();selMsg='DUNG THU: KHONG LAP LINH KIEN';selMsgT=100;return}
     const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['s',SCOPE]];
     for(let i=0;i<3;i++){const y0=184+i*30;
       for(let q=0;q<sl[i][1].length;q++)if(inR(pp,10+q*40,y0+8,38,19)){const f=sl[i][0];
@@ -803,13 +824,13 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(e.code==='Space')fire=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-function quitToSelect(){saveQNow();dailySel=false;paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='select';checkUnlocks();focusSel()}
+function quitToSelect(){endTrialRun();saveQNow();dailySel=false;paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='select';checkUnlocks();focusSel()}
 function menuTap(p){
   if(inR(p,30,150,120,22)){paused=false;sfx.ok();return}
   if(inR(p,15,178,150,22)){sfx.no();quitToSelect();return}
   if(inR(p,15,206,150,22)){sfx.no();goTitle();return}
 }
-function goTitle(){saveQNow();dailySel=false;paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='title';inp.value=name==='PLAYER'?'':name}
+function goTitle(){endTrialRun();saveQNow();dailySel=false;paused=false;fire=false;freezeT=0;freezeFx=0;rageT=0;ufoT=0;bombs.length=0;state='title';inp.value=name==='PLAYER'?'':name}
 function throwGrenade(){
   if(state!=='play'||freezeT>0)return;
   if(gren<=0){sfx.no();return}
@@ -998,6 +1019,8 @@ function shoot(){
 function destroy(){
   sfx.boom();shake=14;state='boom';stateT=0;bombs.length=0;rageT=0;ufoT=0;qEvent('logo');
   trackDmg(100);
+  if(!DEV&&level===2&&!boss2[skinSel]){boss2[skinSel]=1;store.set('nullBoss2',JSON.stringify(boss2));
+    if(boss2N()>=4){grantFrost();toast={t:'MO KHOA AURUM CRYO!',l:260};sfx.ok()}else toast={t:'BOSS LV2 '+SKIN_N[skinSel]+' '+boss2N()+'/4',l:200}}
   const p=logoPos(),d=mask.data;
   for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const i=(y*LW+x)*4;if(d[i+3]&&particles.length<1100&&Math.random()<.8)
     particles.push({x:p.x+x,y:p.y+y,vx:rnd(-3,3)+(x-LW/2)*.04,vy:rnd(-4,1),l:rnd(40,110),c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,s:1,g:.12})}
@@ -1316,22 +1339,27 @@ function drawLB(){
 }
 function drawAch(){
   ACH.forEach((a,i)=>{
-    const y=26+i*39,c=ach.c[a.id]||0,r=achReached(a.id),k=ach.k[a.id]||0,full=r>=a.m.length,next=a.m[Math.min(r,a.m.length-1)],pd=achPending(a.id);
-    ctx.fillStyle=pd.n>0?'rgba(255,216,74,.10)':'rgba(255,255,255,.05)';ctx.fillRect(10,y,160,37);
-    ctx.strokeStyle=pd.n>0?'#ffd84a':'#3a2f60';ctx.strokeRect(10.5,y+.5,159,36);
-    text(a.n,14,y+4,'#fff');rtext('MOC '+Math.min(a.m.length,r+(full?0:1))+'/'+a.m.length,166,y+4,'#9a8bd0');
-    R(14,y+13,92,5,'#1c1530');R(14,y+13,Math.round(92*Math.min(1,c/next)),5,full?'#5cffb0':'#41d9ff');
-    const ct=nf(Math.min(c,full?c:next))+'/'+nf(next);rtext(full?nf(c):ct,166,y+12,'#c9c2e8');
-    if(pd.n>0){R(110,y+21,56,13,'#1f7a4c');R(110,y+21,56,1,'#5cffb0');const t='NHAN +'+fmtK(pd.sum);text(t,138-tw(t)/2,y+25,'#fff')}
-    else if(full){R(110,y+21,56,13,'#1c1530');text('XONG',138-tw('XONG')/2,y+25,'#5cffb0')}
-    else{R(110,y+21,56,13,'#1c1530');const t='+'+fmtK(achReward(a,r));text(t,138-tw(t)/2,y+25,'#6a5f90')}
-    text(full?'DA NHAN HET':'THUONG '+fmtK(achReward(a,Math.min(r,a.m.length-1))),14,y+25,full?'#5cffb0':'#ffd84a');
-    for(let j=0;j<a.m.length;j++)R(14+j*9,y+32,7,2,j<k?'#5cffb0':j<r?'#ffd84a':'#2a2244');
+    const y=28+i*34,c=ach.c[a.id]||0,r=achReached(a.id),k=ach.k[a.id]||0,full=r>=a.m.length,next=a.m[Math.min(r,a.m.length-1)],pd=achPending(a.id);
+    ctx.fillStyle=pd.n>0?'rgba(255,216,74,.10)':'rgba(255,255,255,.05)';ctx.fillRect(10,y,160,32);
+    ctx.strokeStyle=pd.n>0?'#ffd84a':'#3a2f60';ctx.strokeRect(10.5,y+.5,159,31);
+    text(a.n,14,y+3,'#fff');rtext('MOC '+Math.min(a.m.length,r+(full?0:1))+'/'+a.m.length,166,y+3,'#9a8bd0');
+    R(14,y+11,92,5,'#1c1530');R(14,y+11,Math.round(92*Math.min(1,c/next)),5,full?'#5cffb0':'#41d9ff');
+    const ct=nf(Math.min(c,full?c:next))+'/'+nf(next);rtext(full?nf(c):ct,166,y+10,'#c9c2e8');
+    if(pd.n>0){R(110,y+17,56,12,'#1f7a4c');R(110,y+17,56,1,'#5cffb0');const t='NHAN +'+fmtK(pd.sum);text(t,138-tw(t)/2,y+20,'#fff')}
+    else if(full){R(110,y+17,56,12,'#1c1530');text('XONG',138-tw('XONG')/2,y+20,'#5cffb0')}
+    else{R(110,y+17,56,12,'#1c1530');const t='+'+fmtK(achReward(a,r));text(t,138-tw(t)/2,y+20,'#6a5f90')}
+    text(full?'DA NHAN HET':'THUONG '+fmtK(achReward(a,Math.min(r,a.m.length-1))),14,y+20,full?'#5cffb0':'#ffd84a');
+    for(let j=0;j<a.m.length;j++)R(14+j*9,y+28,7,2,j<k?'#5cffb0':j<r?'#ffd84a':'#2a2244');
   });
+  {const y=28+ACH.length*34,n=boss2N(),done=n>=4;   // special quest: its reward is the mystery gun
+   ctx.fillStyle=done?'rgba(92,255,176,.10)':'rgba(255,216,74,.07)';ctx.fillRect(10,y,160,32);ctx.strokeStyle=done?'#5cffb0':'#ffd84a';ctx.strokeRect(10.5,y+.5,159,31);
+   text('HA BOSS LV2 CA 4 SKIN',14,y+3,'#fff');rtext(n+'/4',166,y+3,done?'#5cffb0':'#ffd84a');
+   BOSS2K.forEach((k,i)=>{const x=14+i*38,ok=boss2[k];R(x,y+11,36,9,ok?'#1f7a4c':'#1c1530');ctx.strokeStyle=ok?'#5cffb0':'#3a2f60';ctx.strokeRect(x+.5,y+11.5,35,8);const nm=SKIN_N[k];text(nm,x+18-tw(nm)/2,y+13,ok?'#fff':'#6a5f90')});
+   text(done?'DA MO KHOA AURUM CRYO':'THUONG: MO KHOA SUNG AURUM CRYO',14,y+24,done?'#5cffb0':'#ffd84a')}
   const all=achAllPending();
-  R(10,266,160,22,all.sum>0?'#1f7a4c':'#1c1530');if(all.sum>0)R(10,266,160,2,'#5cffb0');
-  ctext(all.sum>0?'NHAN TAT CA +'+fmtK(all.sum)+' TIEN':'CHUA CO GI DE NHAN',274,all.sum>0?'#fff':'#6a5f90',1);
-  if(qMsgT>0)ctext(qMsg,256,'#ffb13a',1);
+  R(10,268,160,22,all.sum>0?'#1f7a4c':'#1c1530');if(all.sum>0)R(10,268,160,2,'#5cffb0');
+  ctext(all.sum>0?'NHAN TAT CA +'+fmtK(all.sum)+' TIEN':'CHUA CO GI DE NHAN',276,all.sum>0?'#fff':'#6a5f90',1);
+  if(qMsgT>0)ctext(qMsg,21,'#ffb13a',1);
 }
 function drawQuests(){
   bg();ctx.fillStyle='rgba(5,3,14,.88)';ctx.fillRect(0,0,W,H);
@@ -1384,7 +1412,7 @@ function drawSelect(){
       ctx.strokeStyle='#5cffb0';ctx.lineWidth=1;ctx.strokeRect(c.x+.5,c.y+.5,c.w-1,c.h-1);
       if(selFlash>0)R(c.x,c.y,c.w,2,'#fff');
       icon(k,c.x+5,c.y+13,st);iconExtras(k,c.x+5,c.y+13,st);
-      text(w.name,c.x+5,c.y+3,st.col.d);
+      text(w.name,c.x+5,c.y+3,st.col.d);if(trialOnly(k))text('DUNG THU '+trialLeft,c.x+48,c.y+31,'#ffb13a');
       sv.forEach((o,b)=>{const by=c.y+3+b*7,d=o.v-sb[b].v,tc=d>.004?'#5cffb0':d<-.004?'#ff7a7a':'#9a8bd0';
         text(o.l,c.x+84,by,'#9a8bd0');statBar(c.x+99,by+1,36,o.v,sb[b].v,st.col.d,false);rtext(o.t,c.x+157,by,tc)});
     }else{
@@ -1421,7 +1449,8 @@ function drawSelect(){
   ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,104);
   ctext('LINH KIEN '+WP[wsel].name,175,'#ffd84a',1);
   const slots=[['BANG DAN',AT.mag,'m'],['DAU NONG',MUZ,'u'],['KINH NGAM',SCOPE,'s']];
-  slots.forEach((sl,i)=>{
+  if(trialOnly(wsel)){ctext('DUNG THU - KHONG LAP LINH KIEN',200,'#ffb13a',1);ctext('CON '+trialLeft+' VAN DUNG THU',214,'#fff',1);ctext('HA BOSS LV2 CA 4 SKIN DE MO MAI',236,'#9a8bd0',1);ctext('(XEM NHIEM VU TICH LUY)',246,'#9a8bd0',1)}
+  (trialOnly(wsel)?[]:slots).forEach((sl,i)=>{
     const y0=184+i*30,opts=sl[1],cs=cu[sl[2]];
     const pv=pend&&pend.sl===sl[2]?opts[pend.q]:opts[cs];
     text(sl[0],12,y0,'#9a8bd0');text(pv.e,12+tw(sl[0])+6,y0,pend&&pend.sl===sl[2]?'#ffd84a':'#5cffb0');
