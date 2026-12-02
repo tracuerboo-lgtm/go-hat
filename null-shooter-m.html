@@ -110,7 +110,11 @@ const WP={
 };
 const WORDER=['smg','rifle','mg'];
 let lifeTotal=+store.get('nullTotal',0)||0;
-if(location.hash==='#unlock')lifeTotal=999999;
+const DEV=location.hash==='#unlock';
+let wallet=store.get('nullWallet',null);
+if(wallet===null){wallet=lifeTotal;store.set('nullWallet',wallet)}else wallet=+wallet||0;
+if(DEV){lifeTotal=999999;wallet=999999}
+const saveWallet=()=>{if(!DEV)store.set('nullWallet',wallet)};
 const isOpen=k=>lifeTotal>=WP[k].unlock;
 let wsel=store.get('nullWpn','smg');if(!WP[wsel]||!isOpen(wsel))wsel='smg';
 let selFlash=0,selMsg='',selMsgT=0;
@@ -140,6 +144,12 @@ function effStats(k){
     tol:1+(G.tol||0),bomb:b.bomb*(1+.3*(U.r||0)),
     col:{a:'#ffd84a',d:b.acc,r:'#41d9ff'},vis:{m:c.m,u:c.u,g:c.g}};
 }
+const PRICE={"smg.m.0": 6500, "smg.m.2": 2000, "smg.m.3": 7500, "smg.u.1": 2800, "smg.u.2": 4100, "smg.u.3": 3800, "smg.g.1": 7300, "smg.g.2": 4300, "rifle.m.0": 9400, "rifle.m.2": 4600, "rifle.m.3": 4400, "rifle.u.1": 3400, "rifle.u.2": 7100, "rifle.u.3": 5800, "rifle.g.1": 7300, "rifle.g.2": 2200, "mg.m.0": 5600, "mg.m.2": 7400, "mg.m.3": 6400, "mg.u.1": 5800, "mg.u.2": 9300, "mg.u.3": 2100, "mg.g.1": 2100, "mg.g.2": 4200};
+let owned={};try{owned=JSON.parse(store.get('nullOwn','{}'))||{}}catch(e){owned={}}
+const ownKey=(w,sl,q)=>w+'.'+sl+'.'+q;
+const isOwn=(w,sl,q)=>DEV||PRICE[ownKey(w,sl,q)]===undefined||!!owned[ownKey(w,sl,q)];
+for(const k in cust)for(const sl of ['m','u','g'])if(!isOwn(k,sl,cust[k][sl]))cust[k][sl]=sl==='m'?1:0;
+let pend=null,pendT=0;
 let cur=effStats(wsel);
 const saveCust=()=>store.set(CUSTK,JSON.stringify(cust));
 
@@ -211,7 +221,7 @@ function endRun(why){
   state='over';stateT=0;fire=false;endWhy=why;sfx.end();bombs.length=0;
   newBest=score>best;if(newBest){best=score;store.set('nullbest',best)}
   lastRank=saveLB(name,score);
-  const before=WORDER.filter(isOpen);lifeTotal+=score;store.set('nullTotal',lifeTotal);
+  const before=WORDER.filter(isOpen);lifeTotal+=score;store.set('nullTotal',lifeTotal);wallet+=score;saveWallet();
   unlockedNow=WORDER.filter(k=>isOpen(k)&&!before.includes(k));
 }
 
@@ -308,10 +318,17 @@ cv.addEventListener('pointerdown',e=>{
   if(state==='select'){
     if(inR(p,30,17,120,10)){state='title';return}
     for(let i=0;i<3;i++){const c=CARD(i);if(inR(p,c.x,c.y,c.w,c.h)){const k=WORDER[i];
-      if(isOpen(k)){wsel=k;cur=effStats(wsel);sfx.ok();selFlash=12}else{sfx.no();selMsg=WP[k].name+' CAN '+WP[k].unlock+' DIEM TICH LUY';selMsgT=100}return}}
+      if(isOpen(k)){wsel=k;pend=null;cur=effStats(wsel);sfx.ok();selFlash=12}else{sfx.no();selMsg=WP[k].name+' CAN TICH LUY '+WP[k].unlock+' DIEM';selMsgT=100}return}}
     {const cu=cust[wsel],sl=[['m',ATT[wsel].mag],['u',MUZ],['g',ATT[wsel].g]];
-    for(let i=0;i<3;i++){const y0=187+i*28;
-      for(let q=0;q<sl[i][1].length;q++)if(inR(p,10+q*40,y0+9,38,12)){cu[sl[i][0]]=q;cur=effStats(wsel);saveCust();sfx.ok();return}}}
+    for(let i=0;i<3;i++){const y0=184+i*30;
+      for(let q=0;q<sl[i][1].length;q++)if(inR(p,10+q*40,y0+8,38,19)){const f=sl[i][0];
+        if(isOwn(wsel,f,q)){cu[f]=q;cur=effStats(wsel);saveCust();sfx.ok();pend=null}
+        else{const pr=PRICE[ownKey(wsel,f,q)];
+          if(pend&&pend.sl===f&&pend.q===q){
+            if(wallet>=pr){wallet-=pr;saveWallet();owned[ownKey(wsel,f,q)]=1;if(!DEV)store.set('nullOwn',JSON.stringify(owned));cu[f]=q;cur=effStats(wsel);saveCust();sfx.ok();pend=null;selMsg='DA MUA! -'+pr+' DIEM';selMsgT=90}
+            else{sfx.no();selMsg='THIEU '+(pr-wallet)+' DIEM';selMsgT=90;pend=null}
+          }else{pend={sl:f,q};pendT=200;sfx.hit();selMsg='CHAM LAN NUA DE MUA '+pr;selMsgT=200}}
+        return}}}
     if(inR(p,STARTB.x,STARTB.y,STARTB.w,STARTB.h)){sfx.ok();startGame()}
     return}
   if(state==='play'){
@@ -538,7 +555,7 @@ function drawSelect(){
   ctx.fillStyle='rgba(5,3,14,.82)';ctx.fillRect(0,0,W,H);
   ctext('CHON VU KHI',4,'#ffd84a',2,'#000');
   ctext(name,19,'#5cffb0',1);
-  ctext('TONG DIEM '+lifeTotal,28,'#9a8bd0',1);
+  ctext('VI '+wallet,27,'#ffd84a',1);ctext('TICH LUY '+lifeTotal,34,'#9a8bd0',1);
   for(let i=0;i<3;i++){
     const k=WORDER[i],w=WP[k],c=CARD(i),open=isOpen(k),sel=wsel===k,st=effStats(k);
     ctx.fillStyle=sel?'rgba(92,255,176,.14)':'rgba(255,255,255,.05)';ctx.fillRect(c.x,c.y,c.w,c.h);
@@ -554,24 +571,27 @@ function drawSelect(){
       ctx.fillStyle='rgba(8,5,20,.92)';ctx.fillRect(c.x+1,c.y+1,c.w-2,c.h-2);
       lock(c.x+8,c.y+14,'#ffd84a');
       text(w.name,c.x+5,c.y+3,'#6a5f90');
-      text('MO KHOA: '+w.unlock+' DIEM',c.x+32,c.y+9,'#ffd84a');
+      text('TICH LUY '+w.unlock+' DE MO',c.x+32,c.y+9,'#ffd84a');
       const f=Math.min(1,lifeTotal/w.unlock);R(c.x+32,c.y+19,c.w-40,5,'#1c1530');R(c.x+32,c.y+19,Math.round((c.w-40)*f),5,'#5cffb0');
       text(lifeTotal+'/'+w.unlock,c.x+32,c.y+28,'#c9c2e8');
     }
   }
-  // attachments panel for the selected weapon
+  // attachments panel for the selected weapon (buy with wallet points)
   const cu=cust[wsel],AT=ATT[wsel];
-  ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,174,160,98);
-  ctext('LINH KIEN '+WP[wsel].name,177,'#ffd84a',1);
+  ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(10,172,160,104);
+  ctext('LINH KIEN '+WP[wsel].name,175,'#ffd84a',1);
   const slots=[['BANG DAN',AT.mag,'m'],['DAU NONG',MUZ,'u'],[AT.gl,AT.g,'g']];
   slots.forEach((sl,i)=>{
-    const y0=187+i*28,opts=sl[1],cs=cu[sl[2]];
-    text(sl[0],12,y0,'#9a8bd0');text(opts[cs].e,12+tw(sl[0])+6,y0,'#5cffb0');
-    opts.forEach((o,q)=>{const x=10+q*40,on=q===cs;
-      R(x,y0+9,38,12,on?'#1f7a4c':'#1c1530');ctx.strokeStyle=on?'#5cffb0':'#3a2f60';ctx.strokeRect(x+.5,y0+9.5,37,11);
-      text(o.n,x+19-tw(o.n)/2,y0+13,on?'#fff':'#9a8bd0')});
+    const y0=184+i*30,opts=sl[1],cs=cu[sl[2]];
+    const pv=pend&&pend.sl===sl[2]?opts[pend.q]:opts[cs];
+    text(sl[0],12,y0,'#9a8bd0');text(pv.e,12+tw(sl[0])+6,y0,pend&&pend.sl===sl[2]?'#ffd84a':'#5cffb0');
+    opts.forEach((o,q)=>{const x=10+q*40,on=q===cs,ow=isOwn(wsel,sl[2],q),pr=PRICE[ownKey(wsel,sl[2],q)],pd=pend&&pend.sl===sl[2]&&pend.q===q;
+      R(x,y0+8,38,19,on?'#1f7a4c':pd?'#4a3d12':ow?'#1c1530':'#0e0a1c');
+      ctx.strokeStyle=on?'#5cffb0':pd?'#ffd84a':ow?'#3a2f60':'#241c3e';ctx.strokeRect(x+.5,y0+8.5,37,18);
+      if(ow)text(o.n,x+19-tw(o.n)/2,y0+14,on?'#fff':'#9a8bd0');
+      else{text(o.n,x+19-tw(o.n)/2,y0+11,'#6a5f90');const ps=String(pr);text(ps,x+19-tw(ps)/2,y0+19,wallet>=pr?'#ffd84a':'#ff5a5a')}});
   });
-  if(selMsgT>0)ctext(selMsg,274,'#ff7a7a',1);
+  if(selMsgT>0)ctext(selMsg,278,'#ffb13a',1);
   R(STARTB.x,STARTB.y,STARTB.w,STARTB.h,'#1f7a4c');R(STARTB.x,STARTB.y,STARTB.w,2,'#5cffb0');R(STARTB.x,STARTB.y+STARTB.h-2,STARTB.w,2,'#0e3d26');
   ctext('BAT DAU',STARTB.y+9,'#fff',1,'#0e3d26');
 }
@@ -580,7 +600,7 @@ function drawSelect(){
 function step(){
   time+=1/60;stateT++;
   tx+=((mx-W/2)*.5-tx)*.12;ty+=((my-H/2)*.5-ty)*.12;
-  if(cool>0)cool--;if(kick>0)kick--;if(flash>0)flash--;if(shake>0)shake*=.85;if(hurtT>0)hurtT--;if(selFlash>0)selFlash--;if(selMsgT>0)selMsgT--;
+  if(cool>0)cool--;if(kick>0)kick--;if(flash>0)flash--;if(shake>0)shake*=.85;if(hurtT>0)hurtT--;if(selFlash>0)selFlash--;if(pendT>0&&--pendT===0)pend=null;if(selMsgT>0)selMsgT--;
   if(comboT>0){comboT--;if(!comboT)combo=0}
   if(reloading){reloading--;if(!reloading)ammo=wp().mag}
   if(fire&&state==='play')shoot();
@@ -625,8 +645,9 @@ function draw(){
     ctext('SCORE '+score,98,'#fff',2,'#000');
     ctext(newBest?'NEW BEST!':'BEST '+best,120,newBest?'#ffd84a':'#9a8bd0',1);
     ctext(name+'  HANG #'+lastRank,134,'#5cffb0',1);
-    ctext('TONG DIEM '+lifeTotal,148,'#c9c2e8',1);
-    unlockedNow.forEach((k,i)=>ctext('MO KHOA '+WP[k].name+'!',170+i*12,'#ffd84a',1,'#000'));
+    ctext('+'+score+' VAO VI DIEM',148,'#ffd84a',1);
+    ctext('VI '+wallet+'  TICH LUY '+lifeTotal,160,'#c9c2e8',1);
+    unlockedNow.forEach((k,i)=>ctext('MO KHOA '+WP[k].name+'!',180+i*12,'#ffd84a',1,'#000'));
     if(stateT>40&&((time*2)|0)%2)ctext('CHAM DE CHON VU KHI',250,'#ffd84a',1);
   }
   if(state==='title'){
