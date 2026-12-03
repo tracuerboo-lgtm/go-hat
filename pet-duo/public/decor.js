@@ -136,8 +136,9 @@
       <div class="layer rugl">${rug}</div>
       <div class="layer props">${floorItems}
         <div class="prop bed" style="left:27%;bottom:34%;width:20%">${bedSvg(th.bed)}</div>
-        <div class="prop bowl-food" style="left:6%;bottom:14%;width:15%">${bowlSvg(equip.food, false)}</div>
-        <div class="prop bowl-water" style="left:79%;bottom:14%;width:15%">${bowlSvg(equip.water, true)}</div>${toy}</div>`;
+        ${toy}</div>
+      <div class="layer props propsF"><div class="prop bowl-food" style="left:6%;bottom:14%;width:15%">${bowlSvg(equip.food, false)}</div>
+        <div class="prop bowl-water" style="left:79%;bottom:14%;width:15%">${bowlSvg(equip.water, true)}</div></div>`;
   }
   function applyTheme(el, home) {
     const th = THEME[home.theme] || THEME.cozy;
