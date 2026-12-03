@@ -23,6 +23,7 @@
     feed_tuna: { role: 'tummy', base: 'feed', item: 'tuna' }, treat_cake: { role: 'tummy', base: 'treat', item: 'cake' }, water_coco: { role: 'tummy', base: 'water', item: 'coconut' },
     play: { role: 'heart', cd: 60e3 }, cuddle: { role: 'heart', cd: 30e3 }, walk: { role: 'heart', cd: 600e3 }, sleep: { role: 'heart', cd: 20e3 },
   };
+  C.items.filter(i => i.cat === 'food').forEach(i => { ACTIONS['eat_' + i.id] = { role: 'tummy', base: i.kind, item: i.id }; });
   const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const dayKey = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10); // theo giờ Việt Nam
@@ -248,6 +249,20 @@
           room.sleeping = false; room.forcedSleep = false; msg = 'đánh thức bé dậy'; anim = 'wake';
         } else { room.sleeping = true; msg = 'ru bé đi ngủ 😴'; anim = 'sleep'; }
         break;
+      default: {   // đồ ăn cao cấp trong cửa hàng
+        const fd = a.item && C.BY_ID[a.item]; if (!fd || fd.cat !== 'food') return { error: 'Hành động không tồn tại.' };
+        if (sl) return asleepErr();
+        if (fd.kind === 'feed') {
+          if (s.satiety >= 96) return { error: 'Bé no căng rồi, không ăn nổi nữa!' };
+          if (s.satiety > 70) { s.mood -= 6; fxmsg = 'Bé ăn hơi nhiều, no quá…'; }
+        }
+        const fx = C.foodFx(fd, room.pet.form); s.satiety += fx.sat; s.mood += fx.mood; s.hygiene += fx.hyg - (fd.kind === 'feed' ? 1 : 0);
+        msg = `cho bé ${fd.kind === 'feed' ? 'ăn' : 'thưởng'} ${fd.name} ${fd.em}`;
+        if (fx.age) {   // đồ tăng trưởng: tối đa 4 lần/ngày
+          const dm = ensureDay(room, t);
+          if ((dm.grow || 0) < 4) { dm.grow = (dm.grow || 0) + 1; room.bonusAge = (room.bonusAge || 0) + fx.age * 36e5; msg += ` — bé lớn nhanh hơn (+${fx.age} giờ tuổi) 🌱`; } else msg += ' (hôm nay bé đã ăn đủ đồ tăng trưởng)';
+        }
+        break; }
     }
     for (const k of Object.keys(s)) s[k] = clamp(s[k]);
     if (a.item) room.inv[a.item] -= 1;

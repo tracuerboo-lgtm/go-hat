@@ -57,6 +57,24 @@
   // quà & đồ ăn dùng 1 lần
   [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui, bé lớn nhanh hơn (≈3 giờ tuổi, tối đa 4 lần/ngày)'], ['tuna', 'Cá ngừ hộp', 35, 'Cho ăn: +45 no, +14 vui'], ['cake', 'Bánh kem mini', 30, 'Thưởng: +34 vui, +6 no'], ['coconut', 'Nước dừa mát', 25, 'Uống: +46 nước, +10 vui, +4 no']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
 
+  // đồ ăn cao cấp: kind 'treat' = thanh thưởng, 'feed' = pate / túi hạt. fx = điểm cộng (no, vui, hygiene, age = giờ tuổi lớn nhanh); by = chênh lệch theo loài
+  const FOODS = [
+    ['f_stick_salmon', 'treat', 'Thanh treat cá hồi', 20, '🍢', { sat: 6, mood: 22 }, { dog: { mood: -6 } }, ['stick', '#f28c6a', 'fish']],
+    ['f_stick_beef', 'treat', 'Thanh treat bò nướng', 22, '🍢', { sat: 6, mood: 20 }, { cat: { mood: -5 }, dog: { mood: 6 } }, ['stick', '#b5573a', 'meat']],
+    ['f_stick_chicken', 'treat', 'Thanh treat gà sấy', 20, '🍢', { sat: 8, mood: 20 }, {}, ['stick', '#f0c070', 'chicken']],
+    ['f_cream', 'treat', 'Kem sữa dinh dưỡng', 30, '🍼', { sat: 4, mood: 14, age: 2 }, { cat: { mood: 8 } }, ['tube', '#f4a6b8', 'milk']],
+    ['f_dental', 'treat', 'Bánh quy sạch răng', 24, '🍪', { sat: 4, mood: 12, hyg: 10 }, { dog: { hyg: 4 } }, ['biscuit', '#8fd6a0', 'leaf']],
+    ['f_tuna_can', 'feed', 'Pate cá ngừ cao cấp', 40, '🥫', { sat: 52, mood: 10 }, { cat: { mood: 8 } }, ['can', '#6ea8e0', 'fish']],
+    ['f_beef_stew', 'feed', 'Pate bò hầm rau củ', 40, '🥫', { sat: 52, mood: 10 }, { dog: { mood: 8 } }, ['can', '#b5573a', 'meat']],
+    ['f_mix', 'feed', 'Hạt tổng hợp 5 vị', 55, '🥣', { sat: 48, mood: 8, age: 1 }, {}, ['bag', '#f2a64d', 'mix']],
+    ['f_salmon_bag', 'feed', 'Hạt cá hồi nguyên chất', 65, '🐟', { sat: 54, mood: 12, age: 2 }, { cat: { sat: 4, mood: 4 } }, ['bag', '#f28c6a', 'fish']],
+    ['f_chicken_rice', 'feed', 'Cơm gà rau củ', 45, '🍗', { sat: 58, mood: 6 }, { dog: { mood: 6 } }, ['bag', '#f0c070', 'chicken']],
+    ['f_growth', 'feed', 'Hạt dinh dưỡng tăng trưởng', 90, '🌱', { sat: 40, mood: 5, age: 6 }, {}, ['bag', '#7fcf7a', 'leaf']],
+    ['f_gourmet', 'feed', 'Set đồ ăn thượng hạng', 120, '🎁', { sat: 60, mood: 22, age: 3 }, {}, ['box', '#8a6fd6', 'star']],
+  ];
+  FOODS.forEach(([id, kind, name, price, em, fx, by, art]) => add('food', kind, id, name, price, { consumable: true, kind, em, fx, by, art }));
+  const foodFx = (it, form) => { const o = Object.assign({ sat: 0, mood: 0, hyg: 0, age: 0 }, it.fx); const d = (it.by && it.by[form]) || {}; Object.keys(d).forEach(k => { o[k] = (o[k] || 0) + d[k]; }); return o; };
+
   const BY_ID = {}; items.forEach(i => { BY_ID[i.id] = i; });
 
   // nhiệm vụ mỗi ngày (type = loại hành động; 'game' = số ván mini game; 'both' = số người đã chăm hôm nay)
@@ -118,5 +136,5 @@
   const titleOf = (lv) => { let t = TITLES[0][1]; TITLES.forEach(x => { if (lv >= x[0]) t = x[1]; }); return t; };
   const levelReward = (lv) => ({ coins: 20 + lv * 10, toy: lv === 5 || lv === 12 || lv === 20 || lv === 28 });
   const PROFILE = { AVATARS, FRAMES, TITLES, MAX_LEVEL, xpNeed, xpTotal, levelOf, titleOf, levelReward };
-  return { PROFILE, THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
+  return { PROFILE, THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, foodFx, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
 });

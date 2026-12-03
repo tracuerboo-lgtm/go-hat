@@ -151,6 +151,27 @@
   };
   const bedSvg = (col) => svg('0 0 120 60', `<ellipse cx="60" cy="54" rx="54" ry="6" fill="#3a1f3a" opacity=".25"/>` + shp('path', 'd="M6 26 Q6 52 60 54 Q114 52 114 26Z"', '#d9a56e') + `<path d="M14 36 H106 M18 44 H102" stroke="${OL}" stroke-width="2.5" opacity=".35"/>` + shp('ellipse', 'cx="60" cy="26" rx="54" ry="14"', col, 4) + shp('ellipse', 'cx="60" cy="27" rx="38" ry="8"', '#fff6e0', 3), 'bed');
 
+
+  /* ---------------- đồ ăn cao cấp (thanh thưởng, pate, túi hạt, hộp quà) ---------------- */
+  const MOTIF = {
+    fish: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 q7 -7 14 0 q-7 7 -14 0Z M5 0 l7 -5 v10Z" fill="#fff" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-4" cy="-1" r="1.3" fill="${OL}"/></g>`,
+    meat: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 1 Q-11 -8 0 -9 Q11 -9 11 0 Q11 9 0 9 Q-9 9 -10 1Z" fill="#c8453f" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-6 -3 q3 -4 8 -4" stroke="#fff0e0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-2 -2 l6 7" stroke="#8a2a2a" stroke-width="2" stroke-linecap="round"/></g>`,
+    chicken: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 -4 Q-6 -11 3 -8 Q10 -4 4 4 L-1 5 Q-10 4 -10 -4Z" fill="#e8a05e" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-1 5 L4 11" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M-1 5 L4 11" stroke="#fff6e0" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    mix: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-6" cy="-3" r="4.4" fill="#e0524d" stroke="${OL}" stroke-width="2"/><circle cx="6" cy="-4" r="4.4" fill="#ffd24d" stroke="${OL}" stroke-width="2"/><circle cx="0" cy="5" r="4.4" fill="#6cc57a" stroke="${OL}" stroke-width="2"/><circle cx="-8" cy="6" r="3.2" fill="#8a5a2c" stroke="${OL}" stroke-width="1.8"/></g>`,
+    leaf: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 5 Q-9 -9 8 -9 Q9 6 -6 8Z" fill="#6cc57a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-6 6 Q0 0 6 -6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`,
+    milk: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -9 Q9 2 0 9 Q-9 2 0 -9Z" fill="#fff" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-3 0 q0 4 3 5" stroke="#9fd0e6" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`,
+    star: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -10 L3 -3 L10 -3 L4.5 2 L6.5 9 L0 5 L-6.5 9 L-4.5 2 L-10 -3 L-3 -3Z" fill="#ffd24d" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/></g>`,
+  };
+  const FOODART = {
+    stick: (c, m) => svg('0 0 60 36', shp('rect', 'x="6" y="8" width="48" height="20" rx="8"', c) + shp('path', 'd="M6 18 l-4 -6 v12Z M54 18 l4 -6 v12Z"', '#fff6e0', 2.6) + `<path d="M16 8 v20 M44 8 v20" stroke="${OL}" stroke-width="2" opacity=".35"/>` + MOTIF[m](30, 18, .9), 'food'),
+    tube: (c, m) => svg('0 0 60 44', shp('path', 'd="M4 14 H44 L56 22 L44 30 H4Z"', '#fff') + shp('rect', 'x="4" y="12" width="14" height="20" rx="4"', c, 3.5) + shp('path', 'd="M44 14 L56 22 L44 30Z"', c, 3) + MOTIF[m](30, 22, .8), 'food'),
+    biscuit: (c, m) => svg('0 0 60 40', shp('path', 'd="M10 8 a6 6 0 0 0 -2 10 a6 6 0 0 0 0 4 a6 6 0 0 0 2 10 H50 a6 6 0 0 0 2 -10 a6 6 0 0 0 0 -4 a6 6 0 0 0 -2 -10Z"', c) + `<path d="M18 10 v20 M26 10 v20 M34 10 v20 M42 10 v20" stroke="#fff" stroke-width="2.6" opacity=".6" stroke-linecap="round"/>`, 'food'),
+    can: (c, m) => svg('0 0 50 56', shp('path', 'd="M6 12 V46 Q6 52 25 52 Q44 52 44 46 V12Z"', '#e8ecf2') + shp('path', 'd="M6 18 H44 V40 H6Z"', c, 2.6) + shp('ellipse', 'cx="25" cy="12" rx="19" ry="6"', '#cfd6e2', 3.5) + `<path d="M25 8 v-4 h8" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>` + MOTIF[m](25, 29, .8), 'food'),
+    bag: (c, m) => svg('0 0 56 66', shp('path', 'd="M8 10 H48 L52 58 Q28 64 4 58Z"', c) + shp('path', 'd="M8 10 Q28 2 48 10 L48 16 H8Z"', '#fff6e0', 3) + `<path d="M12 12 h32" stroke="${OL}" stroke-width="2" stroke-dasharray="3 3" opacity=".45"/>` + shp('circle', 'cx="28" cy="38" r="16"', '#fff6e0', 3) + MOTIF[m](28, 38, 1.05), 'food'),
+    box: (c, m) => svg('0 0 64 60', shp('rect', 'x="6" y="22" width="52" height="34" rx="5"', c) + shp('rect', 'x="3" y="14" width="58" height="12" rx="4"', '#a58ae8', 3.5) + shp('rect', 'x="28" y="14" width="8" height="42"', '#ffd24d', 2.6) + shp('path', 'd="M32 14 Q20 -2 14 8 Q14 16 32 14Z M32 14 Q44 -2 50 8 Q50 16 32 14Z"', '#ffd24d', 3) + MOTIF[m](18, 40, .7), 'food'),
+  };
+  const foodSvg = (it) => { const a = it && it.art; return a && FOODART[a[0]] ? FOODART[a[0]](a[1], a[2]) : ''; };
+
   /* ---------------- dụng cụ chăm bé (dùng trong hoạt ảnh) ---------------- */
   const FX = {
     // không vẽ bàn tay: các hàm này trả về khung trống để giữ nguyên kích thước/vị trí của đồ vật
@@ -201,5 +222,5 @@
   // đổi nhà/đồ mà không động tới bé
   function refresh(el, home, equip) { applyTheme(el, home); el.querySelector('.statics').innerHTML = staticLayers(home, equip); }
 
-  root.HOME = { THEME, DECOR, TOY, FX, bowlSvg, bedSvg, windowSvg, mount, refresh, refs, applyTheme, hasItem, decorSvg: (id) => (DECOR[id] ? DECOR[id]() : ''), toySvg: (id) => (TOY[id] ? TOY[id]() : '') };
+  root.HOME = { THEME, DECOR, TOY, FX, bowlSvg, foodSvg, bedSvg, windowSvg, mount, refresh, refs, applyTheme, hasItem, decorSvg: (id) => (DECOR[id] ? DECOR[id]() : ''), toySvg: (id) => (TOY[id] ? TOY[id]() : '') };
 })(typeof window !== 'undefined' ? window : globalThis);

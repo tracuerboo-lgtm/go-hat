@@ -537,6 +537,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .sgrid .item { margin: 0; cursor: pointer; } .sgrid .item.try { outline: 4px solid #ffc94a; outline-offset: -2px; background: #fff8de; }
 .stry { display: flex; gap: 10px; align-items: center; background: #fff; border: 3.5px solid var(--brown); border-radius: 18px; padding: 6px 10px; margin-bottom: 8px; } .stry .pv { width: 120px; flex: none; } .stry .pv svg { width: 100%; display: block; } .stry .pvi { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .stry .pvi small { color: var(--muted); font-weight: 700; font-size: 12px; }
 .mpane[hidden] { display: none; }
+.item small.fxl { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; margin: 2px 0 4px; }
 /* ===== Quyển sách mở đầu ===== */
 #s-intro.active { display: block; }
 .bk-desk { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #b9a09f 0 40%, #8d767a 100%); }
@@ -942,6 +943,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
     tuna: () => `<path d="M8 15 H40 V38 Q40 43 35 43 H13 Q8 43 8 38Z" fill="#8fb8e8" ${S()}/><path d="M8 15 H40 V38 Q40 43 35 43 H13 Q8 43 8 38Z" fill="url(#dcOv)"/><ellipse cx="24" cy="15" rx="16" ry="5" fill="#d6dce8" ${S(2.8)}/><path d="M16 29 q8 -8 16 0 q-8 8 -16 0Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="29" cy="28" r="1.6" fill="${O}"/>`,
     cake: () => sh('M8 26 H40 V38 Q40 43 35 43 H13 Q8 43 8 38Z', '#f9d9b8') + sh('M8 26 Q8 17 24 17 Q40 17 40 26 Q34 30 30 26 Q24 31 18 26 Q12 30 8 26Z', '#ff9ab8') + `<path d="M24 17 v-5" stroke="${O}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="10" r="3.4" fill="#e0524d" stroke="${O}" stroke-width="2.4"/>`,
     coconut: () => circ(24, 27, 15, '#8a5a3a') + `<path d="M13 24 Q24 12 35 24" stroke="#fff6e0" stroke-width="3" fill="none" opacity=".6"/><circle cx="19" cy="28" r="2" fill="${O}"/><circle cx="29" cy="28" r="2" fill="${O}"/><path d="M23 33 q2 2 4 0" stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M30 12 L38 3" stroke="#e0524d" stroke-width="3.6" stroke-linecap="round"/>`,
+    pantry: () => `<path d="M10 14 H38 L41 40 Q24 45 7 40Z" fill="#f2a64d" ${S()}/><path d="M10 14 H38 L41 40 Q24 45 7 40Z" fill="url(#dcOv)"/><path d="M10 14 Q24 6 38 14 V19 H10Z" fill="#fff6e0" ${S(2.8)}/><circle cx="24" cy="30" r="7.5" fill="#fff6e0" stroke="${O}" stroke-width="2.6"/><path d="M20 30 q4 -5 8 0 q-4 5 -8 0Z" fill="#e0524d"/>`,
     play: () => circ(24, 24, 18, '#e0524d') + `<path d="M8 19 Q24 31 40 19 M9 32 Q24 21 39 32" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>` + hl('M14 14 q3 -4 8 -5'),
     cuddle: () => I.heart(),
     walk: () => ell(24, 31, 10.5, 9, '#f28c3c') + [[10, 21, 4.8], [18.5, 12, 4.8], [29.5, 12, 4.8], [38, 21, 4.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f28c3c" ${S(2.6)}/>`).join(''),
@@ -974,7 +976,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
 
   /* emoji → tên icon */
   const MAP = {
-    '🍖': 'feed', '🥩': 'feed', '🍗': 'feed', '🥣': 'bowl', '🍪': 'treat', '💧': 'water', '💦': 'water', '🛁': 'bath', '🪮': 'brush', '🐟': 'pate', '🦴': 'bone', '🥛': 'milk', '🥫': 'tuna', '🧁': 'cake', '🥥': 'coconut',
+    '🍖': 'feed', '🥩': 'feed', '🍗': 'feed', '🥣': 'bowl', '🍪': 'treat', '💧': 'water', '💦': 'water', '🛁': 'bath', '🪮': 'brush', '🐟': 'pate', '🦴': 'bone', '🥛': 'milk', '🥫': 'tuna', '🍱': 'pantry', '🧁': 'cake', '🥥': 'coconut',
     '🎾': 'play', '⚽': 'play', '🧸': 'toy', '🤗': 'heart', '💗': 'heart', '💕': 'heart', '💖': 'heart', '💞': 'heart', '❤': 'heart', '💌': 'heart', '🥰': 'heart', '😇': 'heart',
     '🌳': 'tree', '🌲': 'tree', '🌱': 'leaf', '🍃': 'leaf', '🌿': 'leaf', '🪴': 'leaf', '😴': 'sleep', '💤': 'sleep', '☀': 'wake', '🛍': 'shop', '🛒': 'shop', '👕': 'wear',
     '📋': 'mission', '🎮': 'game', '🏠': 'home', '🏡': 'home', '🪙': 'coin', '⭐': 'star', '🌟': 'star', '🎯': 'star', '✨': 'sparkle', '🎉': 'sparkle', '🫧': 'bubbles',
@@ -1324,6 +1326,24 @@ body.modal-open #s-game .scene { visibility: hidden; }
   // quà & đồ ăn dùng 1 lần
   [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui, bé lớn nhanh hơn (≈3 giờ tuổi, tối đa 4 lần/ngày)'], ['tuna', 'Cá ngừ hộp', 35, 'Cho ăn: +45 no, +14 vui'], ['cake', 'Bánh kem mini', 30, 'Thưởng: +34 vui, +6 no'], ['coconut', 'Nước dừa mát', 25, 'Uống: +46 nước, +10 vui, +4 no']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
 
+  // đồ ăn cao cấp: kind 'treat' = thanh thưởng, 'feed' = pate / túi hạt. fx = điểm cộng (no, vui, hygiene, age = giờ tuổi lớn nhanh); by = chênh lệch theo loài
+  const FOODS = [
+    ['f_stick_salmon', 'treat', 'Thanh treat cá hồi', 20, '🍢', { sat: 6, mood: 22 }, { dog: { mood: -6 } }, ['stick', '#f28c6a', 'fish']],
+    ['f_stick_beef', 'treat', 'Thanh treat bò nướng', 22, '🍢', { sat: 6, mood: 20 }, { cat: { mood: -5 }, dog: { mood: 6 } }, ['stick', '#b5573a', 'meat']],
+    ['f_stick_chicken', 'treat', 'Thanh treat gà sấy', 20, '🍢', { sat: 8, mood: 20 }, {}, ['stick', '#f0c070', 'chicken']],
+    ['f_cream', 'treat', 'Kem sữa dinh dưỡng', 30, '🍼', { sat: 4, mood: 14, age: 2 }, { cat: { mood: 8 } }, ['tube', '#f4a6b8', 'milk']],
+    ['f_dental', 'treat', 'Bánh quy sạch răng', 24, '🍪', { sat: 4, mood: 12, hyg: 10 }, { dog: { hyg: 4 } }, ['biscuit', '#8fd6a0', 'leaf']],
+    ['f_tuna_can', 'feed', 'Pate cá ngừ cao cấp', 40, '🥫', { sat: 52, mood: 10 }, { cat: { mood: 8 } }, ['can', '#6ea8e0', 'fish']],
+    ['f_beef_stew', 'feed', 'Pate bò hầm rau củ', 40, '🥫', { sat: 52, mood: 10 }, { dog: { mood: 8 } }, ['can', '#b5573a', 'meat']],
+    ['f_mix', 'feed', 'Hạt tổng hợp 5 vị', 55, '🥣', { sat: 48, mood: 8, age: 1 }, {}, ['bag', '#f2a64d', 'mix']],
+    ['f_salmon_bag', 'feed', 'Hạt cá hồi nguyên chất', 65, '🐟', { sat: 54, mood: 12, age: 2 }, { cat: { sat: 4, mood: 4 } }, ['bag', '#f28c6a', 'fish']],
+    ['f_chicken_rice', 'feed', 'Cơm gà rau củ', 45, '🍗', { sat: 58, mood: 6 }, { dog: { mood: 6 } }, ['bag', '#f0c070', 'chicken']],
+    ['f_growth', 'feed', 'Hạt dinh dưỡng tăng trưởng', 90, '🌱', { sat: 40, mood: 5, age: 6 }, {}, ['bag', '#7fcf7a', 'leaf']],
+    ['f_gourmet', 'feed', 'Set đồ ăn thượng hạng', 120, '🎁', { sat: 60, mood: 22, age: 3 }, {}, ['box', '#8a6fd6', 'star']],
+  ];
+  FOODS.forEach(([id, kind, name, price, em, fx, by, art]) => add('food', kind, id, name, price, { consumable: true, kind, em, fx, by, art }));
+  const foodFx = (it, form) => { const o = Object.assign({ sat: 0, mood: 0, hyg: 0, age: 0 }, it.fx); const d = (it.by && it.by[form]) || {}; Object.keys(d).forEach(k => { o[k] = (o[k] || 0) + d[k]; }); return o; };
+
   const BY_ID = {}; items.forEach(i => { BY_ID[i.id] = i; });
 
   // nhiệm vụ mỗi ngày (type = loại hành động; 'game' = số ván mini game; 'both' = số người đã chăm hôm nay)
@@ -1385,7 +1405,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
   const titleOf = (lv) => { let t = TITLES[0][1]; TITLES.forEach(x => { if (lv >= x[0]) t = x[1]; }); return t; };
   const levelReward = (lv) => ({ coins: 20 + lv * 10, toy: lv === 5 || lv === 12 || lv === 20 || lv === 28 });
   const PROFILE = { AVATARS, FRAMES, TITLES, MAX_LEVEL, xpNeed, xpTotal, levelOf, titleOf, levelReward };
-  return { PROFILE, THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
+  return { PROFILE, THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, foodFx, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
 });
 
 </script>
@@ -1415,6 +1435,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
     feed_tuna: { role: 'tummy', base: 'feed', item: 'tuna' }, treat_cake: { role: 'tummy', base: 'treat', item: 'cake' }, water_coco: { role: 'tummy', base: 'water', item: 'coconut' },
     play: { role: 'heart', cd: 60e3 }, cuddle: { role: 'heart', cd: 30e3 }, walk: { role: 'heart', cd: 600e3 }, sleep: { role: 'heart', cd: 20e3 },
   };
+  C.items.filter(i => i.cat === 'food').forEach(i => { ACTIONS['eat_' + i.id] = { role: 'tummy', base: i.kind, item: i.id }; });
   const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const dayKey = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10); // theo giờ Việt Nam
@@ -1640,6 +1661,20 @@ body.modal-open #s-game .scene { visibility: hidden; }
           room.sleeping = false; room.forcedSleep = false; msg = 'đánh thức bé dậy'; anim = 'wake';
         } else { room.sleeping = true; msg = 'ru bé đi ngủ 😴'; anim = 'sleep'; }
         break;
+      default: {   // đồ ăn cao cấp trong cửa hàng
+        const fd = a.item && C.BY_ID[a.item]; if (!fd || fd.cat !== 'food') return { error: 'Hành động không tồn tại.' };
+        if (sl) return asleepErr();
+        if (fd.kind === 'feed') {
+          if (s.satiety >= 96) return { error: 'Bé no căng rồi, không ăn nổi nữa!' };
+          if (s.satiety > 70) { s.mood -= 6; fxmsg = 'Bé ăn hơi nhiều, no quá…'; }
+        }
+        const fx = C.foodFx(fd, room.pet.form); s.satiety += fx.sat; s.mood += fx.mood; s.hygiene += fx.hyg - (fd.kind === 'feed' ? 1 : 0);
+        msg = `cho bé ${fd.kind === 'feed' ? 'ăn' : 'thưởng'} ${fd.name} ${fd.em}`;
+        if (fx.age) {   // đồ tăng trưởng: tối đa 4 lần/ngày
+          const dm = ensureDay(room, t);
+          if ((dm.grow || 0) < 4) { dm.grow = (dm.grow || 0) + 1; room.bonusAge = (room.bonusAge || 0) + fx.age * 36e5; msg += ` — bé lớn nhanh hơn (+${fx.age} giờ tuổi) 🌱`; } else msg += ' (hôm nay bé đã ăn đủ đồ tăng trưởng)';
+        }
+        break; }
     }
     for (const k of Object.keys(s)) s[k] = clamp(s[k]);
     if (a.item) room.inv[a.item] -= 1;
@@ -2704,6 +2739,27 @@ body.modal-open #s-game .scene { visibility: hidden; }
   };
   const bedSvg = (col) => svg('0 0 120 60', `<ellipse cx="60" cy="54" rx="54" ry="6" fill="#3a1f3a" opacity=".25"/>` + shp('path', 'd="M6 26 Q6 52 60 54 Q114 52 114 26Z"', '#d9a56e') + `<path d="M14 36 H106 M18 44 H102" stroke="${OL}" stroke-width="2.5" opacity=".35"/>` + shp('ellipse', 'cx="60" cy="26" rx="54" ry="14"', col, 4) + shp('ellipse', 'cx="60" cy="27" rx="38" ry="8"', '#fff6e0', 3), 'bed');
 
+
+  /* ---------------- đồ ăn cao cấp (thanh thưởng, pate, túi hạt, hộp quà) ---------------- */
+  const MOTIF = {
+    fish: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 q7 -7 14 0 q-7 7 -14 0Z M5 0 l7 -5 v10Z" fill="#fff" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-4" cy="-1" r="1.3" fill="${OL}"/></g>`,
+    meat: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 1 Q-11 -8 0 -9 Q11 -9 11 0 Q11 9 0 9 Q-9 9 -10 1Z" fill="#c8453f" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-6 -3 q3 -4 8 -4" stroke="#fff0e0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-2 -2 l6 7" stroke="#8a2a2a" stroke-width="2" stroke-linecap="round"/></g>`,
+    chicken: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 -4 Q-6 -11 3 -8 Q10 -4 4 4 L-1 5 Q-10 4 -10 -4Z" fill="#e8a05e" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-1 5 L4 11" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M-1 5 L4 11" stroke="#fff6e0" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    mix: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-6" cy="-3" r="4.4" fill="#e0524d" stroke="${OL}" stroke-width="2"/><circle cx="6" cy="-4" r="4.4" fill="#ffd24d" stroke="${OL}" stroke-width="2"/><circle cx="0" cy="5" r="4.4" fill="#6cc57a" stroke="${OL}" stroke-width="2"/><circle cx="-8" cy="6" r="3.2" fill="#8a5a2c" stroke="${OL}" stroke-width="1.8"/></g>`,
+    leaf: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 5 Q-9 -9 8 -9 Q9 6 -6 8Z" fill="#6cc57a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-6 6 Q0 0 6 -6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`,
+    milk: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -9 Q9 2 0 9 Q-9 2 0 -9Z" fill="#fff" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-3 0 q0 4 3 5" stroke="#9fd0e6" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`,
+    star: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -10 L3 -3 L10 -3 L4.5 2 L6.5 9 L0 5 L-6.5 9 L-4.5 2 L-10 -3 L-3 -3Z" fill="#ffd24d" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/></g>`,
+  };
+  const FOODART = {
+    stick: (c, m) => svg('0 0 60 36', shp('rect', 'x="6" y="8" width="48" height="20" rx="8"', c) + shp('path', 'd="M6 18 l-4 -6 v12Z M54 18 l4 -6 v12Z"', '#fff6e0', 2.6) + `<path d="M16 8 v20 M44 8 v20" stroke="${OL}" stroke-width="2" opacity=".35"/>` + MOTIF[m](30, 18, .9), 'food'),
+    tube: (c, m) => svg('0 0 60 44', shp('path', 'd="M4 14 H44 L56 22 L44 30 H4Z"', '#fff') + shp('rect', 'x="4" y="12" width="14" height="20" rx="4"', c, 3.5) + shp('path', 'd="M44 14 L56 22 L44 30Z"', c, 3) + MOTIF[m](30, 22, .8), 'food'),
+    biscuit: (c, m) => svg('0 0 60 40', shp('path', 'd="M10 8 a6 6 0 0 0 -2 10 a6 6 0 0 0 0 4 a6 6 0 0 0 2 10 H50 a6 6 0 0 0 2 -10 a6 6 0 0 0 0 -4 a6 6 0 0 0 -2 -10Z"', c) + `<path d="M18 10 v20 M26 10 v20 M34 10 v20 M42 10 v20" stroke="#fff" stroke-width="2.6" opacity=".6" stroke-linecap="round"/>`, 'food'),
+    can: (c, m) => svg('0 0 50 56', shp('path', 'd="M6 12 V46 Q6 52 25 52 Q44 52 44 46 V12Z"', '#e8ecf2') + shp('path', 'd="M6 18 H44 V40 H6Z"', c, 2.6) + shp('ellipse', 'cx="25" cy="12" rx="19" ry="6"', '#cfd6e2', 3.5) + `<path d="M25 8 v-4 h8" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>` + MOTIF[m](25, 29, .8), 'food'),
+    bag: (c, m) => svg('0 0 56 66', shp('path', 'd="M8 10 H48 L52 58 Q28 64 4 58Z"', c) + shp('path', 'd="M8 10 Q28 2 48 10 L48 16 H8Z"', '#fff6e0', 3) + `<path d="M12 12 h32" stroke="${OL}" stroke-width="2" stroke-dasharray="3 3" opacity=".45"/>` + shp('circle', 'cx="28" cy="38" r="16"', '#fff6e0', 3) + MOTIF[m](28, 38, 1.05), 'food'),
+    box: (c, m) => svg('0 0 64 60', shp('rect', 'x="6" y="22" width="52" height="34" rx="5"', c) + shp('rect', 'x="3" y="14" width="58" height="12" rx="4"', '#a58ae8', 3.5) + shp('rect', 'x="28" y="14" width="8" height="42"', '#ffd24d', 2.6) + shp('path', 'd="M32 14 Q20 -2 14 8 Q14 16 32 14Z M32 14 Q44 -2 50 8 Q50 16 32 14Z"', '#ffd24d', 3) + MOTIF[m](18, 40, .7), 'food'),
+  };
+  const foodSvg = (it) => { const a = it && it.art; return a && FOODART[a[0]] ? FOODART[a[0]](a[1], a[2]) : ''; };
+
   /* ---------------- dụng cụ chăm bé (dùng trong hoạt ảnh) ---------------- */
   const FX = {
     // không vẽ bàn tay: các hàm này trả về khung trống để giữ nguyên kích thước/vị trí của đồ vật
@@ -2754,7 +2810,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
   // đổi nhà/đồ mà không động tới bé
   function refresh(el, home, equip) { applyTheme(el, home); el.querySelector('.statics').innerHTML = staticLayers(home, equip); }
 
-  root.HOME = { THEME, DECOR, TOY, FX, bowlSvg, bedSvg, windowSvg, mount, refresh, refs, applyTheme, hasItem, decorSvg: (id) => (DECOR[id] ? DECOR[id]() : ''), toySvg: (id) => (TOY[id] ? TOY[id]() : '') };
+  root.HOME = { THEME, DECOR, TOY, FX, bowlSvg, foodSvg, bedSvg, windowSvg, mount, refresh, refs, applyTheme, hasItem, decorSvg: (id) => (DECOR[id] ? DECOR[id]() : ''), toySvg: (id) => (TOY[id] ? TOY[id]() : '') };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2819,7 +2875,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
 
   /* ----- các màn diễn ----- */
   async function sEat(v) {
-    const pate = v === 'feed_pate' || v === 'feed_tuna';
+    const pate = v === 'feed_pate' || v === 'feed_tuna' || /^eat_f_/.test(v || '');
     await Promise.all([pour('food'), walkTo(POS.food)]);
     setExt('act-eat', true); setEx('eat'); await emptyBowl('food', pate ? 3200 : 2600);
     setExt('act-eat', false); setEx(''); const p = petRect(); emoji(['💗'], p.cx, p.top, 2); await wait(300); await walkTo(POS.center);
@@ -3066,6 +3122,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
     if (it.cat === 'bowl') return `<div class="thumb">${H.bowlSvg(it.id, it.slot === 'water')}</div>`;
     if (it.cat === 'toy') return `<div class="thumb">${H.toySvg(it.id)}</div>`;
+    if (it.cat === 'food') return `<div class="thumb">${H.foodSvg(it)}</div>`;
     return `<div class="thumb big">${{ pate: '🐟', snack_bone: '🦴', milk: '🥛', tuna: '🥫', cake: '🧁', coconut: '🥥' }[it.id] || '🎁'}</div>`;
   }
 
@@ -3076,6 +3133,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
     ['decor', '🏠', 'Nội thất', [['wallL', 'Tường trái', '🖼️'], ['wallR', 'Tường phải', '🪞'], ['ceil', 'Trần nhà', '💡'], ['floorL', 'Góc trái', '🪴'], ['floorR', 'Góc phải', '🛋️'], ['rug', 'Thảm', '🟫']]],
     ['bowl', '🥣', 'Bát', [['food', 'Bát ăn', '🍖'], ['water', 'Bát uống', '💧']]],
     ['toy', '🧸', 'Đồ chơi', null],
+    ['food', '🍗', 'Đồ ăn', [['treat', 'Thanh thưởng', '🍢'], ['feed', 'Pate & túi hạt', '🥫']]],
     ['gift', '🎁', 'Quà', null],
   ];
   function openShop(tab, subStart) {
@@ -3103,7 +3161,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
           else if (have && !cons) btn = `<button class="btn mini alt" disabled>Đã có</button>`;
           else btn = `<button class="btn mini ${afford ? '' : 'poor'}" data-buy="${it.id}">${COIN}${it.price}</button>`;
           const on = cat === 'wear' && tryOn[it.slot] === it.id;
-          return `<div class="item ${on ? 'try' : ''}" ${cat === 'wear' ? `data-try="${it.id}" data-slot="${it.slot}"` : ''}>${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
+          return `<div class="item ${on ? 'try' : ''}" ${cat === 'wear' ? `data-try="${it.id}" data-slot="${it.slot}"` : ''}>${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${it.fx ? `<small class="fxl">${foodLine(it)}</small>` : ''}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
         }).join('') : '<p class="hint">Chưa có món nào ở mục này.</p>';
       };
       const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); };
@@ -3115,6 +3173,27 @@ body.modal-open #s-game .scene { visibility: hidden; }
         const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); }
       });
       all(); api.redraw = () => { $('#mCoins', panel).textContent = S.coins; drawTry(); drawGrid(); };
+    }, 'shop');
+  }
+
+  function foodLine(it) {   // điểm cộng cho loài của bé (mèo hoặc chó)
+    const f = C.foodFx(it, S.pet.form), parts = [];
+    if (f.sat) parts.push(`🍖 No +${f.sat}`); if (f.mood) parts.push(`😊 Vui +${f.mood}`); if (f.hyg) parts.push(`🫧 Sạch +${f.hyg}`); if (f.age) parts.push(`🌱 Lớn +${f.age}h`);
+    const love = it.by && it.by[S.pet.form] && ((it.by[S.pet.form].mood || 0) + (it.by[S.pet.form].sat || 0)) > 0;
+    return parts.join(' · ') + (love ? ' · 💖 bé mê món này' : '');
+  }
+  function openPantry() {
+    openPanel('Kho đồ ăn', body => {
+      const draw = () => {
+        const mine = C.items.filter(i => i.cat === 'food' && (S.inv[i.id] || 0) > 0);
+        body.innerHTML = mine.length ? '<div class="sgrid">' + mine.map(it => `<div class="item">${itemArt(it)}<b>${esc(it.name)}</b><small class="fxl">${foodLine(it)}</small><small class="own">Đang có: ${S.inv[it.id]}</small><button class="btn mini" data-eat="${it.id}">${it.kind === 'feed' ? 'Cho ăn' : 'Thưởng'}</button></div>`).join('') + '</div>' : '<p class="hint">Chưa có đồ ăn cao cấp. Ghé cửa hàng → mục Đồ ăn nhé!</p><button class="btn" id="pgo">Tới cửa hàng</button>';
+      };
+      draw(); api.redraw = draw;
+      body.addEventListener('click', async (e) => {
+        if (e.target.closest('#pgo')) { openShop('food'); return; }
+        const b = e.target.closest('[data-eat]'); if (!b || b.disabled) return; b.disabled = true;
+        const r = await call('action', { action: 'eat_' + b.dataset.eat }); if (r.error) { PD.toast(r.error, 'bad'); b.disabled = false; } else closePanel();
+      });
     }, 'shop');
   }
 
@@ -3264,7 +3343,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
 
   /* ---------- đồng bộ khi trạng thái đổi ---------- */
   function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) { const sg = sigOf(st); if (sg === lastSig) return; if (pressed || scrolling) { pend = true; return; } lastSig = sg; api.redraw(); } } }
-  const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
+  const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openPantry, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
   root.Shop = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -3753,21 +3832,22 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
   const STATS = { satiety: ['🍖', 'No bụng'], water: ['💧', 'Nước uống'], hygiene: ['🫧', 'Sạch sẽ'], mood: ['😊', 'Vui vẻ'], energy: ['⚡', 'Năng lượng'], affection: ['💗', 'Được yêu'] };
   const ROLE = { tummy: { name: 'Quản gia bụng', icon: '🍖', stats: ['satiety', 'water', 'hygiene'] }, heart: { name: 'Bạn đồng hành', icon: '💗', stats: ['mood', 'energy', 'affection'] } };
   const ACTS = {
-    tummy: [['feed', '🍖', 'Cho ăn'], ['treat', '🍪', 'Ném bánh quy'], ['water', '💧', 'Uống nước'], ['bath', '🛁', 'Tắm'], ['brush', '🪮', 'Chải lông'], ['feed_pate', '🐟', 'Pate', 'pate'], ['treat_bone', '🦴', 'Xương', 'snack_bone'], ['water_milk', '🥛', 'Sữa', 'milk'], ['feed_tuna', '🥫', 'Cá ngừ', 'tuna'], ['treat_cake', '🧁', 'Bánh kem', 'cake'], ['water_coco', '🥥', 'Nước dừa', 'coconut']],
+    tummy: [['feed', '🍖', 'Cho ăn'], ['treat', '🍪', 'Ném bánh quy'], ['water', '💧', 'Uống nước'], ['bath', '🛁', 'Tắm'], ['brush', '🪮', 'Chải lông'], ['feed_pate', '🐟', 'Pate', 'pate'], ['treat_bone', '🦴', 'Xương', 'snack_bone'], ['water_milk', '🥛', 'Sữa', 'milk'], ['feed_tuna', '🥫', 'Cá ngừ', 'tuna'], ['treat_cake', '🧁', 'Bánh kem', 'cake'], ['water_coco', '🥥', 'Nước dừa', 'coconut'], ['pantry', '🍱', 'Đồ ăn', '*food']],
     heart: [['play', '🎾', 'Chơi đùa'], ['cuddle', '🤗', 'Vuốt ve'], ['walk', '🌳', 'Đi dạo'], ['sleep', '😴', 'Ru ngủ']],
   };
   const POKES = {
     tummy: ['🍖 Bé đói rồi nè!', '💧 Cho bé uống nước giúp mình', '🛁 Bé bốc mùi, tắm giúp mình nha', '🍪 Thưởng bé miếng bánh đi'],
     heart: ['🎾 Chơi với bé đi!', '🤗 Bé cần được ôm kìa', '😴 Cho bé ngủ đi, bé ngáp rồi', '🌳 Dắt bé đi dạo nhé'],
   };
+  const hasFood = () => window.CATALOG.items.some(i => i.cat === 'food' && (S.inv[i.id] || 0) > 0);
   function renderMine() {
-    const r = S.you.role, R = ROLE[r], bar = $('#actbar'), hud = $('#hud'), key = r + '|' + JSON.stringify([S.inv.pate, S.inv.snack_bone, S.inv.milk, S.inv.tuna, S.inv.cake, S.inv.coconut].map(x => x > 0));
+    const r = S.you.role, R = ROLE[r], bar = $('#actbar'), hud = $('#hud'), key = r + '|' + JSON.stringify([S.inv.pate, S.inv.snack_bone, S.inv.milk, S.inv.tuna, S.inv.cake, S.inv.coconut, hasFood()].map(x => x > 0));
     if (bar.dataset.key !== key) {
       bar.dataset.key = key; bar.innerHTML = '';
       ACTS[r].forEach(([id, icon, label, item]) => {
-        if (item && !(S.inv[item] > 0)) return;
+        if (item === '*food' ? !hasFood() : (item && !(S.inv[item] > 0))) return;
         const b = document.createElement('button'); b.className = 'act'; b.dataset.id = id; b.title = label; b.setAttribute('aria-label', label);
-        b.innerHTML = `<em>${icon}</em>${item ? '<i class="cnt"></i>' : ''}<div class="cd"></div>`; b.onclick = () => doAct(id); bar.appendChild(b);
+        b.innerHTML = `<em>${icon}</em>${item ? '<i class="cnt"></i>' : ''}<div class="cd"></div>`; b.onclick = () => (id === 'pantry' ? window.Shop.openPantry() : doAct(id)); bar.appendChild(b);
       });
       hud.innerHTML = R.stats.map(k => `<div class="stat" data-k="${k}" title="${STATS[k][1]}"><span>${STATS[k][0]}</span><div class="bar"><i></i></div></div>`).join('');
     }

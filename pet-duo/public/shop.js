@@ -36,6 +36,7 @@
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
     if (it.cat === 'bowl') return `<div class="thumb">${H.bowlSvg(it.id, it.slot === 'water')}</div>`;
     if (it.cat === 'toy') return `<div class="thumb">${H.toySvg(it.id)}</div>`;
+    if (it.cat === 'food') return `<div class="thumb">${H.foodSvg(it)}</div>`;
     return `<div class="thumb big">${{ pate: '🐟', snack_bone: '🦴', milk: '🥛', tuna: '🥫', cake: '🧁', coconut: '🥥' }[it.id] || '🎁'}</div>`;
   }
 
@@ -46,6 +47,7 @@
     ['decor', '🏠', 'Nội thất', [['wallL', 'Tường trái', '🖼️'], ['wallR', 'Tường phải', '🪞'], ['ceil', 'Trần nhà', '💡'], ['floorL', 'Góc trái', '🪴'], ['floorR', 'Góc phải', '🛋️'], ['rug', 'Thảm', '🟫']]],
     ['bowl', '🥣', 'Bát', [['food', 'Bát ăn', '🍖'], ['water', 'Bát uống', '💧']]],
     ['toy', '🧸', 'Đồ chơi', null],
+    ['food', '🍗', 'Đồ ăn', [['treat', 'Thanh thưởng', '🍢'], ['feed', 'Pate & túi hạt', '🥫']]],
     ['gift', '🎁', 'Quà', null],
   ];
   function openShop(tab, subStart) {
@@ -73,7 +75,7 @@
           else if (have && !cons) btn = `<button class="btn mini alt" disabled>Đã có</button>`;
           else btn = `<button class="btn mini ${afford ? '' : 'poor'}" data-buy="${it.id}">${COIN}${it.price}</button>`;
           const on = cat === 'wear' && tryOn[it.slot] === it.id;
-          return `<div class="item ${on ? 'try' : ''}" ${cat === 'wear' ? `data-try="${it.id}" data-slot="${it.slot}"` : ''}>${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
+          return `<div class="item ${on ? 'try' : ''}" ${cat === 'wear' ? `data-try="${it.id}" data-slot="${it.slot}"` : ''}>${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${it.fx ? `<small class="fxl">${foodLine(it)}</small>` : ''}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
         }).join('') : '<p class="hint">Chưa có món nào ở mục này.</p>';
       };
       const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); };
@@ -85,6 +87,27 @@
         const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); }
       });
       all(); api.redraw = () => { $('#mCoins', panel).textContent = S.coins; drawTry(); drawGrid(); };
+    }, 'shop');
+  }
+
+  function foodLine(it) {   // điểm cộng cho loài của bé (mèo hoặc chó)
+    const f = C.foodFx(it, S.pet.form), parts = [];
+    if (f.sat) parts.push(`🍖 No +${f.sat}`); if (f.mood) parts.push(`😊 Vui +${f.mood}`); if (f.hyg) parts.push(`🫧 Sạch +${f.hyg}`); if (f.age) parts.push(`🌱 Lớn +${f.age}h`);
+    const love = it.by && it.by[S.pet.form] && ((it.by[S.pet.form].mood || 0) + (it.by[S.pet.form].sat || 0)) > 0;
+    return parts.join(' · ') + (love ? ' · 💖 bé mê món này' : '');
+  }
+  function openPantry() {
+    openPanel('Kho đồ ăn', body => {
+      const draw = () => {
+        const mine = C.items.filter(i => i.cat === 'food' && (S.inv[i.id] || 0) > 0);
+        body.innerHTML = mine.length ? '<div class="sgrid">' + mine.map(it => `<div class="item">${itemArt(it)}<b>${esc(it.name)}</b><small class="fxl">${foodLine(it)}</small><small class="own">Đang có: ${S.inv[it.id]}</small><button class="btn mini" data-eat="${it.id}">${it.kind === 'feed' ? 'Cho ăn' : 'Thưởng'}</button></div>`).join('') + '</div>' : '<p class="hint">Chưa có đồ ăn cao cấp. Ghé cửa hàng → mục Đồ ăn nhé!</p><button class="btn" id="pgo">Tới cửa hàng</button>';
+      };
+      draw(); api.redraw = draw;
+      body.addEventListener('click', async (e) => {
+        if (e.target.closest('#pgo')) { openShop('food'); return; }
+        const b = e.target.closest('[data-eat]'); if (!b || b.disabled) return; b.disabled = true;
+        const r = await call('action', { action: 'eat_' + b.dataset.eat }); if (r.error) { PD.toast(r.error, 'bad'); b.disabled = false; } else closePanel();
+      });
     }, 'shop');
   }
 
@@ -234,6 +257,6 @@
 
   /* ---------- đồng bộ khi trạng thái đổi ---------- */
   function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) { const sg = sigOf(st); if (sg === lastSig) return; if (pressed || scrolling) { pend = true; return; } lastSig = sg; api.redraw(); } } }
-  const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
+  const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openPantry, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
   root.Shop = api;
 })(typeof window !== 'undefined' ? window : globalThis);

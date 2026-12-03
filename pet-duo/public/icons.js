@@ -29,6 +29,7 @@
     tuna: () => `<path d="M8 15 H40 V38 Q40 43 35 43 H13 Q8 43 8 38Z" fill="#8fb8e8" ${S()}/><path d="M8 15 H40 V38 Q40 43 35 43 H13 Q8 43 8 38Z" fill="url(#dcOv)"/><ellipse cx="24" cy="15" rx="16" ry="5" fill="#d6dce8" ${S(2.8)}/><path d="M16 29 q8 -8 16 0 q-8 8 -16 0Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="29" cy="28" r="1.6" fill="${O}"/>`,
     cake: () => sh('M8 26 H40 V38 Q40 43 35 43 H13 Q8 43 8 38Z', '#f9d9b8') + sh('M8 26 Q8 17 24 17 Q40 17 40 26 Q34 30 30 26 Q24 31 18 26 Q12 30 8 26Z', '#ff9ab8') + `<path d="M24 17 v-5" stroke="${O}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="10" r="3.4" fill="#e0524d" stroke="${O}" stroke-width="2.4"/>`,
     coconut: () => circ(24, 27, 15, '#8a5a3a') + `<path d="M13 24 Q24 12 35 24" stroke="#fff6e0" stroke-width="3" fill="none" opacity=".6"/><circle cx="19" cy="28" r="2" fill="${O}"/><circle cx="29" cy="28" r="2" fill="${O}"/><path d="M23 33 q2 2 4 0" stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M30 12 L38 3" stroke="#e0524d" stroke-width="3.6" stroke-linecap="round"/>`,
+    pantry: () => `<path d="M10 14 H38 L41 40 Q24 45 7 40Z" fill="#f2a64d" ${S()}/><path d="M10 14 H38 L41 40 Q24 45 7 40Z" fill="url(#dcOv)"/><path d="M10 14 Q24 6 38 14 V19 H10Z" fill="#fff6e0" ${S(2.8)}/><circle cx="24" cy="30" r="7.5" fill="#fff6e0" stroke="${O}" stroke-width="2.6"/><path d="M20 30 q4 -5 8 0 q-4 5 -8 0Z" fill="#e0524d"/>`,
     play: () => circ(24, 24, 18, '#e0524d') + `<path d="M8 19 Q24 31 40 19 M9 32 Q24 21 39 32" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>` + hl('M14 14 q3 -4 8 -5'),
     cuddle: () => I.heart(),
     walk: () => ell(24, 31, 10.5, 9, '#f28c3c') + [[10, 21, 4.8], [18.5, 12, 4.8], [29.5, 12, 4.8], [38, 21, 4.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f28c3c" ${S(2.6)}/>`).join(''),
@@ -61,7 +62,7 @@
 
   /* emoji → tên icon */
   const MAP = {
-    '🍖': 'feed', '🥩': 'feed', '🍗': 'feed', '🥣': 'bowl', '🍪': 'treat', '💧': 'water', '💦': 'water', '🛁': 'bath', '🪮': 'brush', '🐟': 'pate', '🦴': 'bone', '🥛': 'milk', '🥫': 'tuna', '🧁': 'cake', '🥥': 'coconut',
+    '🍖': 'feed', '🥩': 'feed', '🍗': 'feed', '🥣': 'bowl', '🍪': 'treat', '💧': 'water', '💦': 'water', '🛁': 'bath', '🪮': 'brush', '🐟': 'pate', '🦴': 'bone', '🥛': 'milk', '🥫': 'tuna', '🍱': 'pantry', '🧁': 'cake', '🥥': 'coconut',
     '🎾': 'play', '⚽': 'play', '🧸': 'toy', '🤗': 'heart', '💗': 'heart', '💕': 'heart', '💖': 'heart', '💞': 'heart', '❤': 'heart', '💌': 'heart', '🥰': 'heart', '😇': 'heart',
     '🌳': 'tree', '🌲': 'tree', '🌱': 'leaf', '🍃': 'leaf', '🌿': 'leaf', '🪴': 'leaf', '😴': 'sleep', '💤': 'sleep', '☀': 'wake', '🛍': 'shop', '🛒': 'shop', '👕': 'wear',
     '📋': 'mission', '🎮': 'game', '🏠': 'home', '🏡': 'home', '🪙': 'coin', '⭐': 'star', '🌟': 'star', '🎯': 'star', '✨': 'sparkle', '🎉': 'sparkle', '🫧': 'bubbles',

@@ -58,7 +58,7 @@
 
   /* ----- các màn diễn ----- */
   async function sEat(v) {
-    const pate = v === 'feed_pate' || v === 'feed_tuna';
+    const pate = v === 'feed_pate' || v === 'feed_tuna' || /^eat_f_/.test(v || '');
     await Promise.all([pour('food'), walkTo(POS.food)]);
     setExt('act-eat', true); setEx('eat'); await emptyBowl('food', pate ? 3200 : 2600);
     setExt('act-eat', false); setEx(''); const p = petRect(); emoji(['💗'], p.cx, p.top, 2); await wait(300); await walkTo(POS.center);
