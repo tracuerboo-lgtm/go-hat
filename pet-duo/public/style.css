@@ -27,10 +27,10 @@ h3 { font-size: 18px; color: var(--brown); margin: 16px 0 6px; }
 .sub { color: var(--muted); margin: 6px 0 14px; font-weight: 600; } .err { color: var(--rose); font-weight: 800; min-height: 1.2em; margin: 8px 0 0; }
 .row { display: flex; gap: 8px; align-items: center; } .row > * { min-width: 0; }
 .field { display: block; margin: 10px 0; } .field > span { display: block; font-weight: 800; font-size: 14px; color: var(--brown); margin-bottom: 4px; }
-input[type=text], input:not([type]), select {
+input[type=text], input[type=password], input:not([type]), select {
   width: 100%; padding: 10px 14px; border-radius: 16px; border: 3.5px solid var(--brown); background: #fff; color: var(--brown); font: inherit; font-weight: 700; outline: none; box-shadow: 0 3px 0 rgba(75,45,41,.25);
 }
-input:focus, select:focus { border-color: var(--orange); box-shadow: 0 3px 0 var(--orange); }
+input[type=password]:focus, input:focus, select:focus { border-color: var(--orange); box-shadow: 0 3px 0 var(--orange); }
 input[type=color] { width: 46px; height: 36px; padding: 2px; border: 3.5px solid var(--brown); border-radius: 12px; background: #fff; cursor: pointer; }
 
 /* nút: chữ trắng viền nâu như logo */
@@ -118,3 +118,6 @@ input[type=color] { width: 46px; height: 36px; padding: 2px; border: 3.5px solid
 @keyframes pop { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
 .breed-grid .pet-box .pet, .recent .pet-box .pet, .logo-pets .pet { overflow: hidden; }
 .logo-pets { margin-bottom: 0; } h1 { margin-top: -4px; }
+
+/* iOS Safari tự phóng to trang khi ô nhập có chữ < 16px -> luôn để >= 16px */
+input, select, textarea { font-size: 16px; }
