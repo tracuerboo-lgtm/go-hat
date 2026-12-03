@@ -93,3 +93,15 @@
 .bk-desk.hp { overflow-y: auto; }
 
 .hp-card .home-editor .hprev { margin: 0 -16px 8px !important; padding: 6px 16px 8px; }
+
+/* trang chọn nơi ở sau khi gập sách: khung tiêu đề + mô tả + hình xem trước + nút luôn cố định, chỉ phần tùy chọn cuộn */
+.bk-desk.hp { align-items: stretch; overflow: hidden; padding: 10px 0; }
+.hp-card { height: calc(100dvh - 20px); display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; }
+.hp-card > h2 { flex: none; font-size: 24px; margin: 0; } .hp-card > .sub { flex: none; margin: 2px 0 6px; font-size: 13.5px; line-height: 1.3; }
+.hp-card #hpEd { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hp-card .home-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hp-card .home-editor .hprev { position: static; flex: none; margin: 0 0 6px !important; padding: 4px 0 8px; background: transparent; border-bottom: 3px dashed #d9b98a; box-shadow: none; }
+.hp-card .home-editor .hprev .scene { width: 150px; max-width: 150px; }
+.hp-card .home-editor .hpopts { flex: 1; min-height: 0; overflow-y: auto; padding: 0 2px 8px; }
+.hp-card > .btn.big { flex: none; margin-top: 8px; } .hp-card > .mini-link { flex: none; margin-top: 6px; }
+.mini-link { background: none; border: 0; box-shadow: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 2px; text-align: center; }

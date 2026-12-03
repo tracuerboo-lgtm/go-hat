@@ -94,10 +94,11 @@
     const h = JSON.parse(JSON.stringify(opts.home)), own = opts.ownedFn;
     const el = document.createElement('div'); el.className = 'home-editor';
     el.innerHTML = `<div class="hprev"><div class="scene" data-phase="day" id="hpScene"></div></div>
+      <div class="hpopts">
       <section><h4>Chủ đề</h4><div class="theme-grid">${C.THEMES.map(t => `<button data-theme="${t.id}"><span class="tdots">${['fl1', 'base', 'curtain'].map(k => `<i style="background:${H.THEME[t.id][k]}"></i>`).join('')}</span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div></section>
       <section><h4>Màu tường</h4><div class="swatches" id="hpWall">${C.WALL_COLORS.map(c => `<i style="background:${c}" data-c="${c}"></i>`).join('')}</div></section>
       <section><h4>Sàn nhà</h4><div class="row-items" id="hpFloor">${C.FLOORS.map(([k, n]) => `<button class="chipi" data-fl="${k}">${n}</button>`).join('')}</div></section>
-      <section><h4>Đồ trang trí</h4><div class="slots" id="hpSlots">${C.DECOR_SLOTS.map(([sl, name]) => `<label><span>${name}</span><select data-slot="${sl}"><option value="">Để trống</option>${C.items.filter(i => i.cat === 'decor' && i.slot === sl && own(i.id)).map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>`).join('')}</div></section>`;
+      <section><h4>Đồ trang trí</h4><div class="slots" id="hpSlots">${C.DECOR_SLOTS.map(([sl, name]) => `<label><span>${name}</span><select data-slot="${sl}"><option value="">Để trống</option>${C.items.filter(i => i.cat === 'decor' && i.slot === sl && own(i.id)).map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>`).join('')}</div></section></div>`;
     const scene = $('#hpScene', el);
     const render = () => {
       if (!scene.dataset.m) { const r = H.mount(scene, h, opts.equip); scene.dataset.m = 1; r.art.innerHTML = P.renderPet(opts.pet, { anim: false }); r.art.querySelector('svg').setAttribute('class', 'pet static ex-happy'); const bub = scene.querySelector('#bubble'); bub && bub.remove(); const c = scene.querySelector('#conn'); c && c.remove(); }
