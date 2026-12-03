@@ -228,7 +228,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
       c.el.querySelectorAll('.dish')[di].classList.add('ok');
       if (c.dishes.every(x => x.ok)) {
         streak++; done++; const tip = mult(Math.round(6 * c.t / c.max) + Math.min(streak - 1, 5) * 2); if (tip > 0) later(() => { addScore(tip); say(`Boa +${tip}`, 'toy', c.el); sfx('coin'); }, 260);
-        mood(c, 'ex-love'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'purr'); drawCombo(); sfx('win', 1);
+        mood(c, 'ex-love'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'touch'); drawCombo(); sfx('win', 1);
         if (c.vip && toyId && !gotToy) { const sr = st.getBoundingClientRect(), r = c.el.getBoundingClientRect(); collect(st, toyId, r.left - sr.left + r.width / 2, r.top - sr.top + r.height); }
         leave(i, 'good');
       }

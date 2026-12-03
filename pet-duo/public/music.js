@@ -135,7 +135,7 @@
     am.gain.value = 1; if (o.trill || o.rough) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.trill || rr(52, 70); lg.gain.setValueAtTime(o.trill ? o.trillD || .4 : 0, t); if (!o.trill) lg.gain.linearRampToValueAtTime(o.rough, t + d * .85); l.connect(lg); lg.connect(am.gain); l.start(t); l.stop(t + d + .1); }
     osc.connect(env); env.connect(am);
     // hơi thở
-    nz1.buffer = noiseBuf; ng.gain.setValueAtTime(.0001, t); ng.gain.linearRampToValueAtTime((o.breath == null ? .45 : o.breath) * pk, t + .05); ng.gain.exponentialRampToValueAtTime(.0001, t + d * .8); nz1.connect(ng);
+    nz1.buffer = noiseBuf; ng.gain.setValueAtTime(.0001, t); ng.gain.linearRampToValueAtTime((o.breath == null ? .1 : o.breath) * pk, t + .05); ng.gain.exponentialRampToValueAtTime(.0001, t + d * .8); nz1.connect(ng);
     // 3 formant chuyển động
     [[0, 1, 5], [1, .62, 7], [2, .3, 9]].forEach(([i, w, q]) => {
       const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = q * (o.sharp || .75); const F = o.F[i]; f.frequency.setValueAtTime(F[0][1], t);
@@ -151,15 +151,15 @@
     const Fx = (a) => a.map(([x, f]) => [x, f * fs]);
     const MEOW = { F: [Fx([[0, 340], [.16, 460], [.36, 900], [.62, 700], [.86, 480], [1, 380]]), Fx([[0, 2250], [.18, 2350], [.38, 1750], [.64, 1250], [.9, 1000], [1, 950]]), [[0, 3000], [1, 2750]]] };
     if (kind === 'play') {  // "mrrp" ngắn, lên giọng, có rung lưỡi
-      catCall({ at, d: rr(.24, .34), f0: 640 * k, vol: .4, pitch: [[0, .85], [.5, 1.22], [1, 1.38]], F: [[[0, 520], [1, 760]], [[0, 1500], [1, 2000]], [[0, 2800], [1, 3000]]], trill: rr(24, 32), trillD: .55, breath: .25, atk: .02 });
+      catCall({ at, d: rr(.24, .34), f0: 640 * k, vol: .4, pitch: [[0, .85], [.5, 1.22], [1, 1.38]], F: [[[0, 520], [1, 760]], [[0, 1500], [1, 2000]], [[0, 2800], [1, 3000]]], trill: rr(24, 32), trillD: .25, breath: .05, atk: .02 });
     } else if (kind === 'ouch') {  // tiếng kêu đau/giật mình: cao, gắt, tụt giọng
-      catCall({ at, d: rr(.42, .55), f0: 760 * k, vol: .52, pitch: [[0, 1.35], [.25, 1.45], [1, .68]], F: [[[0, 800], [.5, 950], [1, 650]], [[0, 1500], [1, 1250]], [[0, 2900], [1, 2600]]], rough: .5, breath: .6, atk: .012, sharp: .6 });
+      catCall({ at, d: rr(.42, .55), f0: 760 * k, vol: .52, pitch: [[0, 1.35], [.25, 1.45], [1, .68]], F: [[[0, 800], [.5, 950], [1, 650]], [[0, 1500], [1, 1250]], [[0, 2900], [1, 2600]]], rough: .5, breath: .15, atk: .012, sharp: .6 });
     } else if (kind === 'call') {  // gọi chủ: kéo dài, lên cao rồi hạ
-      catCall(Object.assign({ at, d: rr(.95, 1.2), f0: 540 * k, vol: .44, pitch: [[0, .8], [.2, 1.0], [.55, 1.22], [.8, 1.1], [1, .6]], rough: .22, breath: .4 }, MEOW));
+      catCall(Object.assign({ at, d: rr(.95, 1.2), f0: 540 * k, vol: .44, pitch: [[0, .8], [.2, 1.0], [.55, 1.22], [.8, 1.1], [1, .6]], rough: .22, breath: .1 }, MEOW));
     } else if (baby) {  // mew nhỏ xíu
-      catCall(Object.assign({ at, d: rr(.3, .46), f0: 620 * k, vol: .36, pitch: [[0, .85], [.3, 1.15], [1, .8]], breath: .3 }, MEOW));
+      catCall(Object.assign({ at, d: rr(.3, .46), f0: 620 * k, vol: .36, pitch: [[0, .85], [.3, 1.15], [1, .8]], breath: .08 }, MEOW));
     } else {
-      catCall(Object.assign({ at, d: rr(.6, .9), f0: 540 * k, vol: .44, pitch: [[0, .8], [.16, 1.0], [.42, 1.14], [.72, .98], [1, .62]], rough: rr(.1, .25), breath: .42 }, MEOW));
+      catCall(Object.assign({ at, d: rr(.6, .9), f0: 540 * k, vol: .44, pitch: [[0, .8], [.16, 1.0], [.42, 1.14], [.72, .98], [1, .62]], rough: rr(.1, .25), breath: .1 }, MEOW));
     }
   }
   function bark(baby, size, n) {
@@ -187,13 +187,12 @@
     const baby = growth != null && growth < .35;
     if (form === 'dog') { if (kind === 'cuddle') { bark(true, size, 1); } else if (kind === 'ouch') { sweep(700, 380, ctx.currentTime, .3, 'sawtooth', .16); } else bark(baby, size, kind === 'play' || kind === 'treat' ? 2 : 1); }
     else {
-      if (kind === 'cuddle') { purr(1.8); setTimeout(() => ready() && meow(baby, size, 'touch'), 700); }
+      if (kind === 'cuddle') meow(true, size, 'touch');
       else if (kind === 'ouch') meow(baby, size, 'ouch');
       else if (kind === 'play') { meow(baby, size, 'play'); if (Math.random() < .5) setTimeout(() => ready() && meow(baby, size, 'play'), 260); }
       else if (kind === 'treat') { meow(baby, size, 'touch'); setTimeout(() => ready() && meow(true, size, 'play'), 520); }
       else if (kind === 'call') meow(baby, size, 'call');
-      else if (kind === 'purr') purr(1.4);
-      else meow(baby, size, Math.random() < .22 ? 'play' : 'touch');
+            else meow(baby, size, 'touch');
     }
   }
 
