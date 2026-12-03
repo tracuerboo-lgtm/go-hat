@@ -56,6 +56,9 @@
     clock: () => circ(24, 24, 18, '#fff6e0') + `<path d="M24 12 V24 L32 29" stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
     paw: () => I.walk(),
     book: () => rect(7, 8, 34, 33, 4, '#2f93ad') + rect(11, 12, 26, 25, 3, '#fff6e0') + `<path d="M24 12 V37" stroke="${O}" stroke-width="1.6"/>`,
+    cards: () => `<g transform="rotate(-14 24 26)">` + rect(7, 9, 22, 30, 4, '#8a6fd6') + `</g><g transform="rotate(12 26 26)">` + rect(17, 9, 22, 30, 4, '#fff6e0') + ell(28, 27, 3.6, 3, '#f28c3c') + [[22.5, 21, 1.8], [28, 19.5, 1.8], [33.5, 21, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f28c3c" ${S(1.4)}/>`).join('') + `</g>`,
+    squirrel: () => sh('M30 40 C44 40 46 22 38 12 C34 8 28 12 33 18 C37 24 34 31 26 31Z', '#d9873f') + ell(21, 31, 10, 11, '#e69a4d') + ell(21, 34, 5.5, 6.5, '#fff0d8', 2) + circ(19, 17, 9, '#e69a4d') + sh('M12 11 L13 3 L19 9Z', '#e69a4d', 2.6) + sh('M24 9 L27 3 L28 11Z', '#e69a4d', 2.6) + `<circle cx="16" cy="16" r="1.9" fill="${O}"/><circle cx="23" cy="16" r="1.9" fill="${O}"/><ellipse cx="19.5" cy="20.5" rx="2" ry="1.5" fill="#4a2c2a"/>`,
+    mouse: () => circ(12, 14, 7, '#c9ced6') + circ(36, 14, 7, '#c9ced6') + `<circle cx="12" cy="14" r="3.6" fill="#f4a6b8"/><circle cx="36" cy="14" r="3.6" fill="#f4a6b8"/>` + ell(24, 28, 16, 14, '#c9ced6') + `<circle cx="18" cy="26" r="2.2" fill="${O}"/><circle cx="30" cy="26" r="2.2" fill="${O}"/><ellipse cx="24" cy="33" rx="3.2" ry="2.4" fill="#f4a6b8" ${S(1.8)}/>`,
     check: () => `<path d="M9 25 l10 10 l20 -22" stroke="${O}" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 25 l10 10 l20 -22" stroke="#6cc57a" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
   const svg = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#icoJelly)">${(I[name] || I.sparkle)()}</g></svg>`;   // phong cách B: kẹo thạch 3D (bộ lọc khai báo 1 lần trong index.html)
@@ -66,7 +69,7 @@
     '🎾': 'play', '⚽': 'play', '🧸': 'toy', '🤗': 'heart', '💗': 'heart', '💕': 'heart', '💖': 'heart', '💞': 'heart', '❤': 'heart', '💌': 'heart', '🥰': 'heart', '😇': 'heart',
     '🌳': 'tree', '🌲': 'tree', '🌱': 'leaf', '🍃': 'leaf', '🌿': 'leaf', '🪴': 'leaf', '😴': 'sleep', '💤': 'sleep', '☀': 'wake', '🛍': 'shop', '🛒': 'shop', '👕': 'wear',
     '📋': 'mission', '🎮': 'game', '🏠': 'home', '🏡': 'home', '🪙': 'coin', '⭐': 'star', '🌟': 'star', '🎯': 'star', '✨': 'sparkle', '🎉': 'sparkle', '🫧': 'bubbles',
-    '😊': 'mood', '🙂': 'mood', '😄': 'mood', '⚡': 'energy', '🔑': 'key', '🎲': 'dice', '🔊': 'sound', '🔇': 'mute', '🔈': 'sound', '🎁': 'gift', '🐾': 'paw', '📖': 'book', '📕': 'book', '📜': 'book', '⏱': 'clock', '🕒': 'clock', '✅': 'check', '✔': 'check',
+    '😊': 'mood', '🙂': 'mood', '😄': 'mood', '⚡': 'energy', '🔑': 'key', '🎲': 'dice', '🔊': 'sound', '🔇': 'mute', '🔈': 'sound', '🎁': 'gift', '🐾': 'paw', '📖': 'book', '📕': 'book', '📜': 'book', '⏱': 'clock', '🕒': 'clock', '🃏': 'cards', '🐿': 'squirrel', '🐭': 'mouse', '🐁': 'mouse', '✅': 'check', '✔': 'check',
   };
   const RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
   const key = (m) => m.replace(/[️‍]/g, '');
