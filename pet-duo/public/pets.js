@@ -558,7 +558,7 @@
     /* ----- tai ----- */
     const EK = isCat ? .74 : 1, EPx = isCat ? 140 : 150, EPy = isCat ? 134 : 150, es = [b.earScale[0] * gk.ear * EK, b.earScale[1] * gk.ear * EK], spec = earSpec(b.ears);
     const innerCol = hairless ? '#f1aab0' : (pointsDark || (c.pattern === 'bicolor' && b.id === 'husky') ? mix(accent, '#f2a9b3', .35) : mix(base, '#f6a2ae', .72));
-    const mirror = (inner) => [false, true].map(m => `<g transform="${m ? 'translate(400 0) scale(-1 1)' : ''} translate(150 130) scale(${m ? 1.08 : .94}) translate(-150 -130)">${inner(m)}</g>`).join('');
+    const mirror = (inner) => [false, true].map(m => `<g transform="${m ? 'translate(400 0) scale(-1 1)' : ''} translate(150 130) scale(${m ? 1.08 : .94}) translate(-150 -130)"><g class="earw ${m ? 'er' : 'el'}" style="transform-origin:${EPx}px ${EPy}px">${inner(m)}</g></g>`).join('');
     const earBack = !spec.back ? '' : mirror((m) => `<g transform="translate(${EPx} ${EPy}) scale(${es[0]} ${es[1]}) translate(${-EPx} ${-EPy})">
         <path d="${spec.back[0]}" fill="${pointsDark ? accent : (c.pattern === 'saddle' && !isCat ? accent : (c.pattern === 'patches' && !m ? accent : base))}" ${S(5.5)}/><path d="${spec.back[0]}" fill="url(#ov_${uid})"/>
         ${spec.back[1] ? `<path d="${spec.back[1]}" fill="${innerCol}"/>` : ''}
