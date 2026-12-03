@@ -205,3 +205,12 @@
 .cage.pick .cin { box-shadow: none; }
 .cage.pick::after { content: ""; position: absolute; inset: 1px 1px 15px; border: 3.5px solid #f5b94d; border-radius: 16px 16px 8px 8px; box-shadow: 0 0 10px rgba(245,185,77,.6); pointer-events: none; z-index: 3; }
 .cagebtns .btn, .pick-sheet .btn { -webkit-text-stroke: 0; text-shadow: 0 1px 0 rgba(0,0,0,.4); letter-spacing: 0; }
+
+/* khung lồng nhạt hơn, bỏ viền đen */
+.cage .cin { border: 2.5px solid #cdb6c4; background: #fffaf0; }
+.cage .cin::before { border: 2px solid #d9c6d2; }
+.cage .cbars { border: 2.5px solid #cdb6c4; border-bottom-width: 4px; background: repeating-linear-gradient(90deg, rgba(196,170,188,.7) 0 3px, transparent 3px 17px); }
+.cage .tag { border: 2px solid #d9c6d2; box-shadow: 0 2px 0 rgba(170,140,160,.35); color: #5a3d57; }
+.pick-sheet { border: 3px solid #d9c6d2; box-shadow: 0 -2px 14px rgba(120,80,110,.25); }
+.cagebtns .btn, .pick-sheet .btn { border-color: #5a9fb5; box-shadow: 0 3px 0 #4a8397; }
+.pick-sheet .btn.alt, .pick-sheet .rowb .btn:last-child { }
