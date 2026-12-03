@@ -280,10 +280,10 @@
     const L = ['side', 'combo'].includes(q) ? q : store.get('petduo.layout', 'combo');
     if (['side', 'combo'].includes(q)) store.set('petduo.layout', q);
     document.body.dataset.layout = L;
-    if (L === 'combo') { pf.after(bar); window.__barExtra = [$('#tbShop'), $('#tbGame')]; window.__barExtra.forEach(b => b.classList.add('xt')); }
+    if (L === 'combo') { pf.after(bar); window.__barExtra = [$('#tbLight')]; window.__barExtra.forEach(b => b.classList.add('xt')); }
     const fan = () => {
       /* một vòng cung, các nút tách nhau một chút */
-      const bs = [...tools.children].filter(b => !b.hidden), n = bs.length, step = Math.min(33, 90 / Math.max(1, n - 1)), R = 66;
+      const bs = [...tools.children].filter(b => !b.hidden), n = bs.length, step = Math.min(33, 90 / Math.max(1, n - 1)), R = n <= 4 ? 66 : 84;
       bs.forEach((b, i) => {
         const th = (n > 1 ? i * step : 45) * Math.PI / 180;
         b.style.setProperty('--dx', (-R * Math.cos(th)).toFixed(1) + 'px'); b.style.setProperty('--dy', (-R * Math.sin(th)).toFixed(1) + 'px');
