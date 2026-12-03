@@ -113,7 +113,7 @@
       const st = { zone: null, pick: null, cfg: startPet || null, name: '', role: null };
       const root_ = $('#s-intro'); PD.show('intro');
       root_.innerHTML = `<div class="bk-desk"><button class="cine-btn exit" id="bkExit">‹ Thoát</button><button class="cine-btn snd" id="bkSnd">${soundOn ? '🔊' : '🔇'}</button>
-        <div class="bk-shift" id="shift"><div class="bk-book" id="bk"><div class="bk-shadow"></div><i class="bk-lc"></i><i class="bk-lb"></i><div class="bk-cb"></div><i class="bk-spine"></i><div class="bk-blk"><div class="bk-stack" id="stack"></div></div></div></div><div class="bk-hint" id="hint"></div></div>`;
+        <div class="bk-shift" id="shift"><div class="bk-book" id="bk"><div class="bk-shadow"></div><i class="bk-lc"></i><i class="bk-lb"></i><div class="bk-cb"></div><div class="bk-blk"><div class="bk-stack" id="stack"></div></div><i class="bk-gut"></i><i class="bk-rings"><b style="top:11%"></b><b style="top:29%"></b><b style="top:47%"></b><b style="top:65%"></b><b style="top:83%"></b></i></div></div><div class="bk-hint" id="hint"></div></div>`;
       const bk = $('#bk'), shift = $('#shift'), stack = $('#stack'), hint = $('#hint'), pages = makePages(st, mode);
       let s = 0, busy = false, cancelled = false, opened = false, mounting = null; const cache = new Map();
       // nhạc: 'intro' từ bìa đến hết chọn bé, 'name' từ lúc đã chọn bé đến khi đặt tên/chọn nhà
@@ -195,7 +195,7 @@
         if (mode === 'guest') { PD.store.set('petduo.guestTutorialSeen', true); root_.innerHTML = ''; resolve({ done: true }); return; }
         homePick();
       }
-      function coverHtml() { return `<div class="cov"><div class="cov-in"><div class="cov-pets"><div>${headSvg(P.defaultConfig('meo-ta', 2))}</div><div>${headSvg(P.defaultConfig('shiba', 0))}</div></div><h1>Chung Một Bé</h1><p>Câu chuyện nuôi thú cưng của hai người</p></div></div>`; }
+      function coverHtml() { return `<div class="cov"><div class="cov-in"><div class="cov-pets"><div>${headSvg(P.defaultConfig('meo-ta', 2))}</div><div>${headSvg(P.defaultConfig('shiba', 0))}</div></div><h1>Chung Một Bé</h1><p>Nhật ký tôi và bé</p></div></div>`; }
 
       /* kéo trang theo ngón tay: kéo trái = lật tới, kéo phải = lật lại; bấm bìa để mở */
       let drag = null;
