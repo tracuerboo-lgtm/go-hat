@@ -238,3 +238,8 @@
 /* Bỏ vòng vàng và lỗ đục theo ý anh; giữ nếp gấp mờ ở gáy */
 .bk-rings { display: none !important; }
 .leaf .front::before, .leaf .back::before { display: none !important; }
+
+/* Chọn cửa: ánh sáng ấm + nét đứt nhẹ vẽ ngay trong tranh, nên ôm đúng viền cửa (cùng độ méo màu nước) */
+.scn-svg .dg { opacity: 0; transition: opacity .2s ease; }
+.scn-svg.d0 .g0, .scn-svg.d1 .g1 { opacity: 1; }
+.hit:hover, .hit:focus-visible, .hit:active { background: transparent; box-shadow: none; outline: none; }

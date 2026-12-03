@@ -37,7 +37,7 @@
       pg({ html: () => scn(SCN.S.shopfront(), 'Và rồi bạn dừng lại trước một tiệm thú cưng nhỏ xíu, ánh đèn vàng ấm áp. Leng keng! Bạn đẩy cửa bước vào.'), next: true }),
       pg({ html: () => scn(SCN.S.counter(), 'Trong tiệm thơm mùi bánh quy và nắng sớm. Chuông cửa vẫn còn khe khẽ rung…'), next: true }),
       pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(62, 250, 160, 310)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(248, 250, 160, 310)}" aria-label="Khu Mèo"></button>`),
-        mount(el, b) { $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.refresh(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.refresh(); b.next(); }; } }),
+        mount(el, b) { const sv = el.querySelector('.scn-svg'); ['goDog', 'goCat'].forEach((id, i) => { const bt = $('#' + id, el), on = () => sv.classList.add('d' + i), off = () => sv.classList.remove('d' + i); ['pointerenter', 'pointerdown', 'focus'].forEach((ev) => bt.addEventListener(ev, on)); ['pointerleave', 'pointercancel', 'blur'].forEach((ev) => bt.addEventListener(ev, off)); }); $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.refresh(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.refresh(); b.next(); }; } }),
       pg({ html: () => scn(SCN.S.play(st.zone || 'cat'), 'Phía sau cánh cửa là khu vui chơi nhộn nhịp. Bạn nhỏ nào cũng muốn làm quen với bạn.'), next: true }),
       pg({ html: () => cagesHtml(st), mount: (el, b) => cagesMount(el, b, st) }),
     ];
