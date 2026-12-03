@@ -112,11 +112,55 @@
     f2.forEach(([k, f], i) => (i ? m2.frequency.linearRampToValueAtTime(f, t + dur * k) : m2.frequency.setValueAtTime(f, t)));
     g1.gain.value = 1; g2.gain.value = .55; src.connect(env); env.connect(m1); env.connect(m2); m1.connect(g1); m2.connect(g2); g1.connect(sg()); g2.connect(sg()); src.start(t); src.stop(t + dur + .05);
   }
-  function meow(baby, size) {
-    const t = ctx.currentTime + .01, k = baby ? 1.55 : 1 / Math.max(.8, size || 1), d = baby ? .42 : .74, f0 = 520 * k;
-    // "mi-a-ooo": miệng khép → mở → khép lại; cao độ lên rồi xuống
-    voice(t, d, [[0, f0 * .8], [.3, f0 * 1.3], [.55, f0 * 1.15], [1, f0 * .62]], [[0, 520], [.3, 1050], [.65, 850], [1, 560]], [[0, 1700], [.3, 2500], [.65, 2000], [1, 1500]], baby ? .36 : .42, { vib: 6.5, vibD: 9 * k, atk: .06, hold: .55 });
-    nz(t, d * .5, .022, 3600, 1.2);
+  /* ---- tiếng mèo: nguồn xung thanh quản (nhiều họa âm) → 3 formant chuyển động "mi-a-ô" + hơi thở + rè cuối câu, mỗi lần một khác ---- */
+  let catW = null;
+  function catWave() {
+    if (catW) return catW; const n = 56, re = new Float32Array(n), im = new Float32Array(n);
+    for (let k = 1; k < n; k++) im[k] = Math.pow(k, -1.18) * (k % 2 === 0 ? 1.12 : 1) * (1 + .15 * Math.sin(k * 1.7));
+    catW = ctx.createPeriodicWave(re, im); return catW;
+  }
+  const lerpK = (pts, k) => { for (let i = 1; i < pts.length; i++) if (k <= pts[i][0]) { const a = pts[i - 1], b = pts[i], u = (k - a[0]) / Math.max(.0001, b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return pts[pts.length - 1][1]; };
+  const rr = (a, b) => a + Math.random() * (b - a);
+  function catCall(o) {
+    const t = (o.at || 0) + ctx.currentTime + .01, d = o.d, N = Math.max(10, Math.round(d * 50));
+    const osc = ctx.createOscillator(), env = ctx.createGain(), am = ctx.createGain(), out = ctx.createGain(), nz1 = ctx.createBufferSource(), ng = ctx.createGain();
+    osc.setPeriodicWave(catWave());
+    // đường cao độ + rung ngẫu nhiên (jitter) cho đỡ "máy"
+    const wob = rr(0, 6.28); osc.frequency.setValueAtTime(o.f0 * lerpK(o.pitch, 0), t);
+    for (let i = 1; i <= N; i++) { const k = i / N; osc.frequency.linearRampToValueAtTime(o.f0 * lerpK(o.pitch, k) * (1 + .014 * Math.sin(wob + k * 23) + (Math.random() - .5) * .016), t + d * k); }
+    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = rr(4.6, 6.6); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(o.f0 * .012, t + d * .6); vib.connect(vg); vg.connect(osc.frequency); vib.start(t); vib.stop(t + d + .1);
+    // biên độ: vào nhanh, lên đỉnh giữa câu, tắt từ từ
+    const atk = o.atk || .035, pk = o.vol; env.gain.setValueAtTime(.0001, t); env.gain.linearRampToValueAtTime(pk * .75, t + atk); env.gain.linearRampToValueAtTime(pk, t + d * .38); env.gain.linearRampToValueAtTime(pk * .8, t + d * .72); env.gain.exponentialRampToValueAtTime(.0001, t + d);
+    // rè / trill: điều biên
+    am.gain.value = 1; if (o.trill || o.rough) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.trill || rr(52, 70); lg.gain.setValueAtTime(o.trill ? o.trillD || .4 : 0, t); if (!o.trill) lg.gain.linearRampToValueAtTime(o.rough, t + d * .85); l.connect(lg); lg.connect(am.gain); l.start(t); l.stop(t + d + .1); }
+    osc.connect(env); env.connect(am);
+    // hơi thở
+    nz1.buffer = noiseBuf; ng.gain.setValueAtTime(.0001, t); ng.gain.linearRampToValueAtTime((o.breath == null ? .45 : o.breath) * pk, t + .05); ng.gain.exponentialRampToValueAtTime(.0001, t + d * .8); nz1.connect(ng);
+    // 3 formant chuyển động
+    [[0, 1, 5], [1, .62, 7], [2, .3, 9]].forEach(([i, w, q]) => {
+      const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = q * (o.sharp || .75); const F = o.F[i]; f.frequency.setValueAtTime(F[0][1], t);
+      for (let j = 1; j < F.length; j++) f.frequency.linearRampToValueAtTime(F[j][1], t + d * F[j][0]);
+      g.gain.value = w; am.connect(f); ng.connect(f); f.connect(g); g.connect(out);
+    });
+    // chút "thân" thấp cho tiếng ấm
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const bg = ctx.createGain(); bg.gain.value = .22; am.connect(lp); lp.connect(bg); bg.connect(out);
+    out.gain.value = 1; out.connect(sg()); osc.start(t); osc.stop(t + d + .1); nz1.start(t, Math.random() * .4); nz1.stop(t + d + .1);
+  }
+  function meow(baby, size, kind, at) {
+    const sz = Math.max(.8, Math.min(1.25, size || 1)), k = (baby ? 1.5 : 1 / sz) * rr(.94, 1.07), fs = baby ? 1.12 : 1;
+    const Fx = (a) => a.map(([x, f]) => [x, f * fs]);
+    const MEOW = { F: [Fx([[0, 340], [.16, 460], [.36, 900], [.62, 700], [.86, 480], [1, 380]]), Fx([[0, 2250], [.18, 2350], [.38, 1750], [.64, 1250], [.9, 1000], [1, 950]]), [[0, 3000], [1, 2750]]] };
+    if (kind === 'play') {  // "mrrp" ngắn, lên giọng, có rung lưỡi
+      catCall({ at, d: rr(.24, .34), f0: 640 * k, vol: .4, pitch: [[0, .85], [.5, 1.22], [1, 1.38]], F: [[[0, 520], [1, 760]], [[0, 1500], [1, 2000]], [[0, 2800], [1, 3000]]], trill: rr(24, 32), trillD: .55, breath: .25, atk: .02 });
+    } else if (kind === 'ouch') {  // tiếng kêu đau/giật mình: cao, gắt, tụt giọng
+      catCall({ at, d: rr(.42, .55), f0: 760 * k, vol: .52, pitch: [[0, 1.35], [.25, 1.45], [1, .68]], F: [[[0, 800], [.5, 950], [1, 650]], [[0, 1500], [1, 1250]], [[0, 2900], [1, 2600]]], rough: .5, breath: .6, atk: .012, sharp: .6 });
+    } else if (kind === 'call') {  // gọi chủ: kéo dài, lên cao rồi hạ
+      catCall(Object.assign({ at, d: rr(.95, 1.2), f0: 540 * k, vol: .44, pitch: [[0, .8], [.2, 1.0], [.55, 1.22], [.8, 1.1], [1, .6]], rough: .22, breath: .4 }, MEOW));
+    } else if (baby) {  // mew nhỏ xíu
+      catCall(Object.assign({ at, d: rr(.3, .46), f0: 620 * k, vol: .36, pitch: [[0, .85], [.3, 1.15], [1, .8]], breath: .3 }, MEOW));
+    } else {
+      catCall(Object.assign({ at, d: rr(.6, .9), f0: 540 * k, vol: .44, pitch: [[0, .8], [.16, 1.0], [.42, 1.14], [.72, .98], [1, .62]], rough: rr(.1, .25), breath: .42 }, MEOW));
+    }
   }
   function bark(baby, size, n) {
     const sz = Math.max(.7, size || 1); const f0 = (baby ? 330 : 150 / Math.sqrt(sz)), d = baby ? .13 : .2; n = n || (baby ? 2 : 2);
@@ -127,17 +171,30 @@
     }
   }
   function purr(d) {
-    d = d || 1.4; const t = ctx.currentTime + .01, s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), am = ctx.createOscillator(), ag = ctx.createGain();
-    s.buffer = noiseBuf; s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 380; am.frequency.value = 26; ag.gain.value = .5; g.gain.value = 0; am.connect(ag); ag.connect(g.gain);
-    const env = ctx.createGain(); env.gain.setValueAtTime(.0001, t); env.gain.linearRampToValueAtTime(.55, t + .2); env.gain.setValueAtTime(.55, t + d - .35); env.gain.linearRampToValueAtTime(.0001, t + d);
-    s.connect(lp); lp.connect(g); g.connect(env); env.connect(sg()); s.start(t); am.start(t); s.stop(t + d + .05); am.stop(t + d + .05);
+    d = d || 1.4; const t = ctx.currentTime + .01, n = 40, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = 1 / Math.pow(k, .8);
+    const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), env = ctx.createGain(), s2 = ctx.createBufferSource(), nl = ctx.createBiquadFilter(), ng = ctx.createGain(), br = ctx.createOscillator(), bg = ctx.createGain();
+    o.setPeriodicWave(ctx.createPeriodicWave(re, im)); o.frequency.setValueAtTime(23, t); o.frequency.linearRampToValueAtTime(27, t + d * .5); o.frequency.linearRampToValueAtTime(24, t + d);
+    bp.type = 'bandpass'; bp.frequency.value = 170; bp.Q.value = .9; lp.type = 'lowpass'; lp.frequency.value = 520;
+    s2.buffer = noiseBuf; s2.loop = true; nl.type = 'bandpass'; nl.frequency.value = 260; nl.Q.value = .7; ng.gain.value = .35;
+    br.frequency.value = .9; bg.gain.value = .18; br.connect(bg); bg.connect(env.gain);   // nhịp hít–thở
+    env.gain.setValueAtTime(.0001, t); env.gain.linearRampToValueAtTime(.3, t + .25); env.gain.setValueAtTime(.3, t + d - .4); env.gain.linearRampToValueAtTime(.0001, t + d);
+    o.connect(bp); bp.connect(lp); lp.connect(g); g.gain.value = 1.5; g.connect(env); s2.connect(nl); nl.connect(ng); ng.connect(env); env.connect(sg());
+    o.start(t); s2.start(t); br.start(t); o.stop(t + d + .05); s2.stop(t + d + .05); br.stop(t + d + .05);
   }
   // kind: 'touch' | 'play' | 'cuddle' | 'call' | 'treat' | 'ouch'
   function petVoice(form, growth, size, kind) {
     if (!ready()) return; const now = performance.now(); if (now - lastVoice < 900 && kind !== 'ouch') return; lastVoice = now;
     const baby = growth != null && growth < .35;
     if (form === 'dog') { if (kind === 'cuddle') { bark(true, size, 1); } else if (kind === 'ouch') { sweep(700, 380, ctx.currentTime, .3, 'sawtooth', .16); } else bark(baby, size, kind === 'play' || kind === 'treat' ? 2 : 1); }
-    else { if (kind === 'cuddle') { purr(1.5); setTimeout(() => ready() && meow(baby, size), 500); } else if (kind === 'ouch') { meow(true, size); } else meow(baby, size); }
+    else {
+      if (kind === 'cuddle') { purr(1.8); setTimeout(() => ready() && meow(baby, size, 'touch'), 700); }
+      else if (kind === 'ouch') meow(baby, size, 'ouch');
+      else if (kind === 'play') { meow(baby, size, 'play'); if (Math.random() < .5) setTimeout(() => ready() && meow(baby, size, 'play'), 260); }
+      else if (kind === 'treat') { meow(baby, size, 'touch'); setTimeout(() => ready() && meow(true, size, 'play'), 520); }
+      else if (kind === 'call') meow(baby, size, 'call');
+      else if (kind === 'purr') purr(1.4);
+      else meow(baby, size, Math.random() < .22 ? 'play' : 'touch');
+    }
   }
 
   const SFX = {
@@ -156,7 +213,7 @@
     coin: () => { const t = ctx.currentTime; sweep(988, 988, t, .09, 'square', .1); sweep(1319, 1319, t + .08, .26, 'square', .1); },
     win: (stars) => { const t = ctx.currentTime, seq = stars >= 3 ? [523, 659, 784, 1047, 1319] : stars === 2 ? [523, 659, 784, 1047] : stars === 1 ? [440, 523, 659] : [330, 294]; seq.forEach((f, i) => { sweep(f, f, t + i * .13, .3, 'triangle', .22); sweep(f * 2, f * 2, t + i * .13, .22, 'sine', .08); }); },
   };
-  function sfx(name, a, b) { if (!ready()) return; try { if (name === 'meow') meow(a, b); else if (name === 'bark') bark(a, b); else if (name === 'purr') purr(a); else if (SFX[name]) SFX[name](a, b); } catch (e) { /* bỏ qua lỗi âm thanh */ } }
+  function sfx(name, a, b) { if (!ready()) return; try { if (name === 'meow') meow(a, b, 'touch'); else if (name === 'bark') bark(a, b); else if (name === 'purr') purr(a); else if (SFX[name]) SFX[name](a, b); } catch (e) { /* bỏ qua lỗi âm thanh */ } }
 
   root.PDMusic = { sfx, voice: petVoice, play, stop, setOn, duck, isOn: () => on, unlock: init, now: () => (cur ? cur.name : null), time: () => (ctx ? ctx.currentTime : 0) };
 })(typeof window !== 'undefined' ? window : globalThis);
