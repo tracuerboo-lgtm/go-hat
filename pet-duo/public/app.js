@@ -177,7 +177,7 @@
   const STATS = { satiety: ['🍖', 'No bụng'], water: ['💧', 'Nước uống'], hygiene: ['🫧', 'Sạch sẽ'], mood: ['😊', 'Vui vẻ'], energy: ['⚡', 'Năng lượng'], affection: ['💗', 'Được yêu'] };
   const ROLE = { tummy: { name: 'Quản gia bụng', icon: '🍖', stats: ['satiety', 'water', 'hygiene'] }, heart: { name: 'Bạn đồng hành', icon: '💗', stats: ['mood', 'energy', 'affection'] } };
   const ACTS = {
-    tummy: [['feed', '🍖', 'Cho ăn'], ['treat', '🍪', 'Ném bánh quy'], ['water', '💧', 'Uống nước'], ['bath', '🛁', 'Tắm'], ['brush', '🪮', 'Chải lông'], ['feed_pate', '🐟', 'Pate', 'pate'], ['treat_bone', '🦴', 'Xương', 'snack_bone'], ['water_milk', '🥛', 'Sữa', 'milk']],
+    tummy: [['feed', '🍖', 'Cho ăn'], ['treat', '🍪', 'Ném bánh quy'], ['water', '💧', 'Uống nước'], ['bath', '🛁', 'Tắm'], ['brush', '🪮', 'Chải lông'], ['feed_pate', '🐟', 'Pate', 'pate'], ['treat_bone', '🦴', 'Xương', 'snack_bone'], ['water_milk', '🥛', 'Sữa', 'milk'], ['feed_tuna', '🥫', 'Cá ngừ', 'tuna'], ['treat_cake', '🧁', 'Bánh kem', 'cake'], ['water_coco', '🥥', 'Nước dừa', 'coconut']],
     heart: [['play', '🎾', 'Chơi đùa'], ['cuddle', '🤗', 'Vuốt ve'], ['walk', '🌳', 'Đi dạo'], ['sleep', '😴', 'Ru ngủ']],
   };
   const POKES = {
@@ -185,7 +185,7 @@
     heart: ['🎾 Chơi với bé đi!', '🤗 Bé cần được ôm kìa', '😴 Cho bé ngủ đi, bé ngáp rồi', '🌳 Dắt bé đi dạo nhé'],
   };
   function renderMine() {
-    const r = S.you.role, R = ROLE[r], bar = $('#actbar'), hud = $('#hud'), key = r + '|' + JSON.stringify([S.inv.pate, S.inv.snack_bone, S.inv.milk].map(x => x > 0));
+    const r = S.you.role, R = ROLE[r], bar = $('#actbar'), hud = $('#hud'), key = r + '|' + JSON.stringify([S.inv.pate, S.inv.snack_bone, S.inv.milk, S.inv.tuna, S.inv.cake, S.inv.coconut].map(x => x > 0));
     if (bar.dataset.key !== key) {
       bar.dataset.key = key; bar.innerHTML = '';
       ACTS[r].forEach(([id, icon, label, item]) => {

@@ -29,6 +29,12 @@
     ['plant_pot', 'floorL', 'Chậu cây', 0], ['cat_tree', 'floorL', 'Cây leo cho mèo', 220], ['bookcase', 'floorL', 'Tủ sách', 180], ['toybox', 'floorL', 'Hộp đồ chơi', 100],
     ['lamp_floor', 'floorR', 'Đèn cây', 0], ['fishtank', 'floorR', 'Bể cá', 240], ['armchair', 'floorR', 'Ghế bành', 200], ['scratcher', 'floorR', 'Trụ cào móng', 120],
     ['rug_round', 'rug', 'Thảm tròn cam', 0], ['rug_star', 'rug', 'Thảm ngôi sao', 100], ['rug_paw', 'rug', 'Thảm dấu chân', 120], ['rug_green', 'rug', 'Thảm cỏ xanh', 90],
+    ['frame_moon', 'wallL', 'Tranh trăng sao', 90], ['frame_paw', 'wallL', 'Tranh dấu chân', 70], ['wreath', 'wallL', 'Vòng hoa treo tường', 110], ['surfboard', 'wallL', 'Ván lướt sóng', 130], ['shelf_books', 'wallL', 'Kệ sách mini', 100],
+    ['mirror_heart', 'wallR', 'Gương trái tim', 90], ['frame_rainbow', 'wallR', 'Tranh cầu vồng', 80], ['shelf_cups', 'wallR', 'Kệ cốc', 100], ['poster_dino', 'wallR', 'Áp phích khủng long', 70], ['sock_xmas', 'wallR', 'Tất Giáng sinh', 60],
+    ['chandelier', 'ceil', 'Đèn chùm', 200], ['cloud_lamp', 'ceil', 'Đèn đám mây', 140], ['paper_stars', 'ceil', 'Sao giấy rủ', 90], ['balloons_ceil', 'ceil', 'Chùm bóng bay', 110],
+    ['dog_house', 'floorL', 'Nhà cho chó', 240], ['cactus', 'floorL', 'Chậu xương rồng', 90], ['globe', 'floorL', 'Quả địa cầu', 130], ['tent', 'floorL', 'Lều ngủ', 190], ['chest', 'floorL', 'Rương kho báu', 260],
+    ['beanbag', 'floorR', 'Ghế lười', 160], ['xmas_tree', 'floorR', 'Cây thông', 220], ['vase_flower', 'floorR', 'Bình hoa lớn', 110], ['trophy', 'floorR', 'Cúp vô địch', 180], ['rocking_horse', 'floorR', 'Ngựa bập bênh', 230],
+    ['rug_rainbow', 'rug', 'Thảm cầu vồng', 140], ['rug_heart', 'rug', 'Thảm trái tim', 110], ['rug_fish', 'rug', 'Thảm cá', 120], ['rug_checker', 'rug', 'Thảm ca-rô', 100], ['rug_sun', 'rug', 'Thảm mặt trời', 130],
   ].forEach(([id, slot, name, price]) => add('decor', slot, id, name, price));
   // quần áo & phụ kiện cho bé
   [['crown', 'head', 'Vương miện', 150], ['flower', 'head', 'Hoa cài tai', 60], ['hat_noel', 'head', 'Mũ Noel', 80], ['cap', 'head', 'Mũ lưỡi trai', 70], ['propeller', 'head', 'Mũ chong chóng', 90], ['sleepcap', 'head', 'Mũ ngủ', 80], ['party', 'head', 'Mũ sinh nhật', 60], ['chef', 'head', 'Mũ đầu bếp', 100],
@@ -36,15 +42,20 @@
     ['collar', 'neck', 'Vòng cổ chuông', 0], ['bow', 'neck', 'Nơ cổ', 40], ['bandana', 'neck', 'Khăn bandana', 50], ['scarf', 'neck', 'Khăn len', 70], ['bell', 'neck', 'Dây chuyền chuông', 60],
     ['tshirt', 'body', 'Áo thun', 80], ['hoodie', 'body', 'Áo hoodie', 140], ['overalls', 'body', 'Yếm', 130], ['dress', 'body', 'Váy xòe', 150], ['sailor', 'body', 'Áo thủy thủ', 120],
     ['cape', 'back', 'Áo choàng', 160], ['wings', 'back', 'Cánh thiên thần', 200], ['backpack', 'back', 'Ba lô nhỏ', 110],
+    ['beret', 'head', 'Mũ nồi', 80], ['cowboy', 'head', 'Mũ cao bồi', 110], ['witch', 'head', 'Mũ phù thủy', 120], ['tophat', 'head', 'Mũ chóp cao', 130], ['bunnyears', 'head', 'Bờm tai thỏ', 90], ['halo', 'head', 'Vòng thiên thần', 140], ['strawhat', 'head', 'Nón rơm', 70], ['wreathhead', 'head', 'Vòng hoa đội đầu', 100],
+    ['monocle', 'face', 'Kính một mắt', 110], ['starglasses', 'face', 'Kính ngôi sao', 100], ['mustache', 'face', 'Râu ria', 80],
+    ['tie', 'neck', 'Cà vạt', 60], ['pearls', 'neck', 'Chuỗi ngọc trai', 130], ['medal', 'neck', 'Huy chương', 100], ['lei', 'neck', 'Vòng hoa cổ', 90], ['tag', 'neck', 'Thẻ tên hình xương', 50],
+    ['sweater', 'body', 'Áo len', 130], ['raincoat', 'body', 'Áo mưa', 120], ['tuxedo', 'body', 'Vest lịch lãm', 180], ['jersey', 'body', 'Áo bóng đá', 110], ['pajama', 'body', 'Đồ ngủ ngôi sao', 120],
+    ['butterfly', 'back', 'Cánh bướm', 190], ['balloons', 'back', 'Chùm bóng bay', 150], ['turtle', 'back', 'Mai rùa', 170],
   ].forEach(([id, slot, name, price]) => add('wear', slot, id, name, price));
   // bát ăn / bát uống
-  [['bowl_red', 'Bát đỏ', 0], ['bowl_blue', 'Bát sứ xanh', 60], ['bowl_gold', 'Bát vàng', 160], ['bowl_fish', 'Bát hình cá', 120], ['bowl_paw', 'Bát dấu chân', 100]].forEach(([id, name, price]) => add('bowl', 'food', id, name, price));
-  [['water_blue', 'Bát nước xanh', 0], ['water_glass', 'Bát nước thủy tinh', 60], ['water_mug', 'Cốc nước', 80], ['water_pink', 'Bát nước hồng', 70], ['water_fountain', 'Đài phun nước', 180]].forEach(([id, name, price]) => add('bowl', 'water', id, name, price));
+  [['bowl_red', 'Bát đỏ', 0], ['bowl_blue', 'Bát sứ xanh', 60], ['bowl_gold', 'Bát vàng', 160], ['bowl_fish', 'Bát hình cá', 120], ['bowl_paw', 'Bát dấu chân', 100], ['bowl_green', 'Bát xanh lá', 50], ['bowl_purple', 'Bát tím', 60], ['bowl_heart', 'Bát trái tim', 110], ['bowl_star', 'Bát ngôi sao', 120], ['bowl_dots', 'Bát chấm bi', 80]].forEach(([id, name, price]) => add('bowl', 'food', id, name, price));
+  [['water_blue', 'Bát nước xanh', 0], ['water_glass', 'Bát nước thủy tinh', 60], ['water_mug', 'Cốc nước', 80], ['water_pink', 'Bát nước hồng', 70], ['water_fountain', 'Đài phun nước', 180], ['water_mint', 'Cốc bạc hà', 70], ['water_heart', 'Bát nước trái tim', 110], ['water_star', 'Bát nước ngôi sao', 120], ['water_dots', 'Bát nước chấm bi', 80], ['water_orange', 'Bát nước cam', 60]].forEach(([id, name, price]) => add('bowl', 'water', id, name, price));
   // đồ chơi (bonus = số điểm vui thêm mỗi lần chơi)
-  [['toy_ball', 'Quả bóng', 0, 0], ['toy_yarn', 'Cuộn len', 40, 2], ['toy_mouse', 'Chuột bông', 60, 3], ['toy_duck', 'Vịt cao su', 80, 4], ['toy_bone', 'Xương cao su', 70, 4], ['toy_wand', 'Cần câu lông vũ', 120, 6]].forEach(([id, name, price, bonus]) => add('toy', 'toy', id, name, price, { bonus }));
+  [['toy_ball', 'Quả bóng', 0, 0], ['toy_yarn', 'Cuộn len', 40, 2], ['toy_mouse', 'Chuột bông', 60, 3], ['toy_duck', 'Vịt cao su', 80, 4], ['toy_bone', 'Xương cao su', 70, 4], ['toy_wand', 'Cần câu lông vũ', 120, 6], ['toy_feather', 'Lông vũ bay', 50, 3], ['toy_rope', 'Dây thừng kéo co', 70, 4], ['toy_frisbee', 'Đĩa bay', 90, 4], ['toy_chicken', 'Gà cao su', 100, 5], ['toy_cube', 'Khối xếp hình', 110, 5], ['toy_robot', 'Robot đồ chơi', 140, 6]].forEach(([id, name, price, bonus]) => add('toy', 'toy', id, name, price, { bonus }));
   [['toy_fish', 'Cá bông', 4], ['toy_bear', 'Gấu bông', 5], ['toy_cheese', 'Miếng phô mai', 4], ['toy_star', 'Ngôi sao nhún', 5], ['toy_bell', 'Chuông vàng', 4], ['toy_carrot', 'Cà rốt vải', 5]].forEach(([id, name, bonus]) => add('toy', 'toy', id, name, 0, { bonus, drop: true })); // đồ chơi sưu tầm: chỉ nhận được từ mini game
   // quà & đồ ăn dùng 1 lần
-  [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui, bé lớn nhanh hơn (≈3 giờ tuổi, tối đa 4 lần/ngày)']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
+  [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui, bé lớn nhanh hơn (≈3 giờ tuổi, tối đa 4 lần/ngày)'], ['tuna', 'Cá ngừ hộp', 35, 'Cho ăn: +45 no, +14 vui'], ['cake', 'Bánh kem mini', 30, 'Thưởng: +34 vui, +6 no'], ['coconut', 'Nước dừa mát', 25, 'Uống: +46 nước, +10 vui, +4 no']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
 
   const BY_ID = {}; items.forEach(i => { BY_ID[i.id] = i; });
 

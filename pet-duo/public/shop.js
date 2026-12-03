@@ -36,7 +36,7 @@
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
     if (it.cat === 'bowl') return `<div class="thumb">${H.bowlSvg(it.id, it.slot === 'water')}</div>`;
     if (it.cat === 'toy') return `<div class="thumb">${H.toySvg(it.id)}</div>`;
-    return `<div class="thumb big">${{ pate: '🐟', snack_bone: '🦴', milk: '🥛' }[it.id] || '🎁'}</div>`;
+    return `<div class="thumb big">${{ pate: '🐟', snack_bone: '🦴', milk: '🥛', tuna: '🥫', cake: '🧁', coconut: '🥥' }[it.id] || '🎁'}</div>`;
   }
 
   /* ---------- CỬA HÀNG ---------- */

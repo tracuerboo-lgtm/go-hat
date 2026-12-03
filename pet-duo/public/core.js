@@ -20,6 +20,7 @@
     feed: { role: 'tummy', cd: 60e3 }, treat: { role: 'tummy', cd: 180e3 }, water: { role: 'tummy', cd: 45e3 },
     bath: { role: 'tummy', cd: 300e3 }, brush: { role: 'tummy', cd: 90e3 },
     feed_pate: { role: 'tummy', base: 'feed', item: 'pate' }, treat_bone: { role: 'tummy', base: 'treat', item: 'snack_bone' }, water_milk: { role: 'tummy', base: 'water', item: 'milk' },
+    feed_tuna: { role: 'tummy', base: 'feed', item: 'tuna' }, treat_cake: { role: 'tummy', base: 'treat', item: 'cake' }, water_coco: { role: 'tummy', base: 'water', item: 'coconut' },
     play: { role: 'heart', cd: 60e3 }, cuddle: { role: 'heart', cd: 30e3 }, walk: { role: 'heart', cd: 600e3 }, sleep: { role: 'heart', cd: 20e3 },
   };
   const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -204,20 +205,20 @@
     const sl = room.sleeping; let msg = '', anim = base, fxmsg = '';
     const asleepErr = (txt) => ({ error: txt || 'Bé đang ngủ mà…' });
     switch (id) {
-      case 'feed': case 'feed_pate': {
+      case 'feed': case 'feed_pate': case 'feed_tuna': {
         if (sl) return asleepErr('Bé đang ngủ, đừng đánh thức! Nhờ bạn kia dỗ bé dậy trước.');
         if (s.satiety >= 96) return { error: 'Bé no căng rồi, không ăn nổi nữa!' };
         if (s.satiety > 70) { s.mood -= 6; fxmsg = 'Bé ăn hơi nhiều, no quá…'; }
-        if (id === 'feed') { s.satiety += 32; msg = 'cho bé ăn'; } else { s.satiety += 50; s.mood += 8; msg = 'cho bé ăn pate cá hồi 🐟'; }
+        if (id === 'feed') { s.satiety += 32; msg = 'cho bé ăn'; } else if (id === 'feed_tuna') { s.satiety += 45; s.mood += 14; msg = 'mở hộp cá ngừ cho bé 🥫'; } else { s.satiety += 50; s.mood += 8; msg = 'cho bé ăn pate cá hồi 🐟'; }
         s.hygiene -= 1; break; }
-      case 'treat': case 'treat_bone': {
+      case 'treat': case 'treat_bone': case 'treat_cake': {
         if (sl) return asleepErr();
-        if (id === 'treat') { s.satiety += 10; s.mood += 12; msg = 'ném bánh quy cho bé 🍪 (bé nhảy lên đớp luôn!)'; } else { s.satiety += 8; s.mood += 24; msg = 'thưởng bé xương gặm thơm 🦴'; }
+        if (id === 'treat') { s.satiety += 10; s.mood += 12; msg = 'ném bánh quy cho bé 🍪 (bé nhảy lên đớp luôn!)'; } else if (id === 'treat_cake') { s.satiety += 6; s.mood += 34; msg = 'thưởng bé bánh kem mini 🧁'; } else { s.satiety += 8; s.mood += 24; msg = 'thưởng bé xương gặm thơm 🦴'; }
         s.hygiene -= 1; break; }
-      case 'water': case 'water_milk': {
+      case 'water': case 'water_milk': case 'water_coco': {
         if (sl) return asleepErr();
         if (s.water >= 96) return { error: 'Bé uống no nước rồi.' };
-        if (id === 'water') { s.water += 38; msg = 'cho bé uống nước'; } else { s.water += 50; s.mood += 5; msg = 'rót sữa dê ấm cho bé 🥛';
+        if (id === 'water') { s.water += 38; msg = 'cho bé uống nước'; } else if (id === 'water_coco') { s.water += 46; s.mood += 10; s.satiety += 4; msg = 'khui nước dừa mát cho bé 🥥'; } else { s.water += 50; s.mood += 5; msg = 'rót sữa dê ấm cho bé 🥛';
           const dm = ensureDay(room, t);   // sữa giúp bé lớn nhanh hơn một chút (tối đa 4 lần/ngày)
           if ((dm.milk || 0) < 4) { dm.milk = (dm.milk || 0) + 1; room.bonusAge = (room.bonusAge || 0) + 3 * 36e5; msg += ' — bé lớn nhanh hơn một chút 🍼'; } else msg += ' (hôm nay bé đã uống đủ sữa tăng trưởng)'; }
         break; }
