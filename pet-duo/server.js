@@ -69,7 +69,7 @@ function body(req) {
   });
 }
 const auth = (room, token) => room.players.findIndex(p => p && p.token === token);
-const ROUTES = new Set(['action', 'chat', 'poke', 'rename', 'buy', 'equip', 'home', 'claim', 'game']);
+const ROUTES = new Set(['action', 'chat', 'poke', 'rename', 'buy', 'equip', 'home', 'claim', 'goal', 'profile', 'game']);
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

@@ -120,7 +120,7 @@
   /* ---------- fetch giả ---------- */
   const realFetch = window.fetch ? window.fetch.bind(window) : null;
   const reply = (o) => ({ ok: true, json: () => Promise.resolve(o) });
-  const ROUTES = ['action', 'chat', 'poke', 'rename', 'buy', 'equip', 'home', 'claim', 'game'];
+  const ROUTES = ['action', 'chat', 'poke', 'rename', 'buy', 'equip', 'home', 'claim', 'goal', 'profile', 'game'];
   const cleanName = (n) => (typeof n === 'string' ? n.trim().slice(0, 14) : '') || 'Bạn';
   async function apiInner(path, opt) {
     const url = new URL(path, 'http://x'); let b = {}; try { b = opt && opt.body ? JSON.parse(opt.body) : {}; } catch (e) { b = {}; }

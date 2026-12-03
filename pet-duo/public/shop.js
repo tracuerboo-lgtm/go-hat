@@ -124,6 +124,27 @@
     }, 'homed');
   }
 
+  /* ---------- HỒ SƠ NGƯỜI CHĂM: nickname, avatar, khung, cấp độ ---------- */
+  function openProfile() {
+    const PF = C.PROFILE;
+    openPanel('Hồ sơ của bạn', body => {
+      const draw = () => {
+        const y = S.you, lv = y.level, pct = y.xpTo > y.xpFrom ? Math.round((y.xp - y.xpFrom) / (y.xpTo - y.xpFrom) * 100) : 100;
+        const nextU = [...PF.AVATARS.filter(a => a[2] > lv).map(a => [a[2], 'Avatar ' + a[1]]), ...PF.FRAMES.filter(f => f[2] > lv).map(f => [f[2], f[1]])].sort((a, b) => a[0] - b[0])[0];
+        body.innerHTML = `<div class="prof-top">${root.AVATAR.html(y.avatar, y.frame, 92)}<div class="lvbig">${esc(y.nick)} · Lv.${lv}</div><div class="ttl">${esc(y.title)}</div>
+          <div class="xpbar"><div class="bar mid"><i style="width:${pct}%"></i></div><small>${lv >= PF.MAX_LEVEL ? 'Cấp tối đa!' : `${y.xp - y.xpFrom}/${y.xpTo - y.xpFrom} kinh nghiệm để lên cấp ${lv + 1}`}${nextU ? ` · Cấp ${nextU[0]}: mở ${esc(nextU[1])}` : ''}</small></div></div>
+          <p class="hint">Nhận kinh nghiệm khi chăm bé, hoàn thành nhiệm vụ và chơi mini game. Mỗi lần lên cấp được thưởng xu, thỉnh thoảng có thêm đồ chơi hiếm.</p>
+          <section><h4>Nickname</h4><div class="nickrow"><input id="pfNick" maxlength="14" value="${esc(y.nick)}" autocomplete="off"><button class="btn mini" id="pfSave">Lưu</button></div><small class="hint">Tên đăng nhập phòng vẫn là <b>${esc(y.name)}</b>, nickname chỉ để hiển thị.</small></section>
+          <section><h4>Avatar</h4><div class="avgrid">${PF.AVATARS.map(a => `<button class="avopt ${y.avatar === a[0] ? 'on' : ''} ${a[2] > lv ? 'lock' : ''}" data-av="${a[0]}">${root.AVATAR.html(a[0], y.frame, 48)}<span>${a[1]}</span>${a[2] > lv ? `<i class="lk">Lv.${a[2]}</i>` : ''}</button>`).join('')}</div></section>
+          <section><h4>Khung avatar</h4><div class="avgrid">${PF.FRAMES.map(f => `<button class="avopt ${y.frame === f[0] ? 'on' : ''} ${f[2] > lv ? 'lock' : ''}" data-fr="${f[0]}">${root.AVATAR.html(y.avatar, f[0], 48)}<span>${f[1]}</span>${f[2] > lv ? `<i class="lk">Lv.${f[2]}</i>` : ''}</button>`).join('')}</div></section>`;
+        $('#pfSave', body).onclick = async () => { const r = await act('profile', { nick: $('#pfNick', body).value }, 'Đã lưu nickname ✔'); if (r.error) return; };
+        $$('[data-av]', body).forEach(b => b.onclick = async () => { if (b.classList.contains('lock')) { PD.toast('Cần lên cấp ' + (PF.AVATARS.find(a => a[0] === b.dataset.av) || [])[2] + ' để mở avatar này.', 'bad'); return; } await act('profile', { avatar: b.dataset.av }); });
+        $$('[data-fr]', body).forEach(b => b.onclick = async () => { if (b.classList.contains('lock')) { PD.toast('Cần lên cấp ' + (PF.FRAMES.find(a => a[0] === b.dataset.fr) || [])[2] + ' để mở khung này.', 'bad'); return; } await act('profile', { frame: b.dataset.fr }); });
+      };
+      api.redraw = draw; draw();
+    }, 'profile');
+  }
+
   /* ---------- NHIỆM VỤ ---------- */
   function openMissions(startTab) {
     let tab = startTab || 'day';
@@ -168,6 +189,6 @@
 
   /* ---------- đồng bộ khi trạng thái đổi ---------- */
   function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) api.redraw(); } }
-  const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openWardrobe, openHome, openMissions, openGames, closePanel, homeEditor, redraw: null, onClose: null };
+  const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
   root.Shop = api;
 })(typeof window !== 'undefined' ? window : globalThis);

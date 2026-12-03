@@ -85,10 +85,10 @@
   const call = (route, body) => api(route, Object.assign({ room: me.room, token: me.token }, body || {}));
 
   /* ---------------- TRONG GAME ---------------- */
-  let lastStage = null, S = null, es = null, me = null, recvAt = 0, petKey = '', homeKey = '', refs = null, tab = 'log', unread = 0;
+  let lastLevel = null, lastStage = null, S = null, es = null, me = null, recvAt = 0, petKey = '', homeKey = '', refs = null, tab = 'log', unread = 0;
   const sceneEl = $('#scene');
 
-  function enterGame(m) { window.PDMusic.play('game'); me = m; sess.set(m); S = null; lastStage = null; petKey = ''; homeKey = ''; refs = null; unread = 0; show('game'); setTab('mate', true); connect(); }
+  function enterGame(m) { window.PDMusic.play('game'); me = m; sess.set(m); S = null; lastLevel = null; lastStage = null; petKey = ''; homeKey = ''; refs = null; unread = 0; show('game'); setTab('mate', true); connect(); }
   function leaveGame() { window.PDMusic.stop(); if (es) { es.close(); es = null; } if (window.Stage) window.Stage.stop(); me = null; sess.clear(); S = null; refs = null; }
   $('#btnLeave').onclick = () => { leaveGame(); show('home'); renderHome(); };
   $('#btnCode').onclick = () => {
@@ -116,7 +116,7 @@
       if (evt.anim !== 'sleep' && evt.anim !== 'wake') window.Stage.play(evt.anim, evt.variant);
       if (!mine && S.log.length) toast(S.log[S.log.length - 1].text, '');
     } else if (evt.type === 'poke' && !mine) {
-      toast(`💌 ${S.partner ? S.partner.name : 'Bạn ấy'}: ${evt.text}`, 'good', 5000); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); if (document.hidden) bumpTitle();
+      toast(`💌 ${S.partner ? (S.partner.nick || S.partner.name) : 'Bạn ấy'}: ${evt.text}`, 'good', 5000); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); if (document.hidden) bumpTitle();
     } else if (evt.type === 'chat' && !mine) { if (tab !== 'chat') $('#unread').hidden = false; if (document.hidden) bumpTitle(); }
     else if (evt.type === 'buy' || evt.type === 'equip' || evt.type === 'home') { if (!mine && S.log.length) toast(S.log[S.log.length - 1].text, ''); }
     else if (evt.type === 'claim' && !mine) toast('Bạn ấy vừa nhận thưởng nhiệm vụ 🎯', '');
@@ -157,6 +157,11 @@
     window.Stage.setMood(S.face); window.Stage.syncSleep(S.sleeping); applyPetClasses();
     sceneEl.dataset.phase = phase(); sceneEl.classList.toggle('sleeping', S.sleeping);
     $('#roomCode').textContent = S.code;
+    if (S.you.avatar) {
+      const pb = $('#btnProfile'), pk2 = [S.you.avatar, S.you.frame, S.you.level].join('|'); if (pb.dataset.k !== pk2) { pb.dataset.k = pk2; pb.innerHTML = window.AVATAR.html(S.you.avatar, S.you.frame, 40) + `<span class="lvb">${S.you.level}</span>`; }
+      if (lastLevel != null && S.you.level > lastLevel) { sceneEl.parentElement.insertAdjacentHTML('beforeend', `<div class="lvup">${window.AVATAR.html(S.you.avatar, S.you.frame, 84)}<b>Lên cấp ${S.you.level}!</b></div>`); const el = sceneEl.parentElement.querySelector('.lvup:last-child'); setTimeout(() => el && el.remove(), 2500); window.PDMusic.sfx('win', 3); toast(`🌟 ${S.you.title}! Nhận ${(window.CATALOG.PROFILE.levelReward(S.you.level)).coins} xu`, 'good', 4200); }
+      lastLevel = S.you.level;
+    }
     $('#petHead').innerHTML = `<b id="petNameB">${esc(S.pet.name)}</b><small id="persBadge">${S.stage.icon} ${esc(S.stage.name)} · ${S.personality.icon} ${esc(S.personality.title)}</small>`;
     $('#petNameB').onclick = renamePet; $('#persBadge').onclick = () => toast(`${S.stage.icon} ${S.stage.name}${S.stage.nextName ? ` — ${S.stage.pct}%, còn khoảng ${S.stage.daysLeft} ngày nữa thành ${S.stage.nextName}` : ''}. ${S.personality.icon} ${S.personality.desc}`, '', 5600);
     $('#bubble').textContent = S.speech; placeBubble();
@@ -212,8 +217,8 @@
     const card = $('#otherCard');
     if (!S.partner) { card.innerHTML = `<h3>💌 Chưa có bạn đồng hành</h3><p class="sub" style="margin:0">Gửi mã phòng <b>${S.code}</b> hoặc bấm 🔑 để chép link. Khi bạn ấy vào, hai người sẽ cùng chăm bé!</p>`; return; }
     const pr = S.partner.role, hints = S.hints.filter(h => h.role === pr), bn = S.bondNext, pct = clamp(((S.bond - bn.from) / (bn.to - bn.from)) * 100);
-    card.innerHTML = `<div class="mateinfo"><span class="chip"><span class="dot ${S.partner.online ? 'on' : ''}"></span>${esc(S.partner.name)} ${S.partner.online ? 'đang online' : 'offline · ' + ago(S.partner.lastSeen)}</span><span class="chip bond">💞 Lv.${S.bondLevel}<i style="width:${pct}%"></i></span><span class="chip">Tuổi <span id="ageV">${ageText()}</span></span></div><div class="growrow"><span>${S.stage.icon} <b>${esc(S.stage.name)}</b></span><div class="bar mid"><i style="width:${S.stage.pct}%"></i></div><small>${S.stage.nextName ? 'còn ~' + S.stage.daysLeft + ' ngày → ' + esc(S.stage.nextName) : 'Đã lớn hẳn'}</small></div><h3>${ROLE[pr].icon} Phần của ${esc(S.partner.name)}: ${ROLE[pr].name}<small>không thấy số</small></h3><div class="hintbox">${hints.length ? hints.map(h => '👀 ' + esc(h.text)).join('<br>') : '👀 Bé có vẻ ổn ở phần này.'}</div><div class="pokes">${POKES[pr].map((t, i) => `<button data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
-    $$('.pokes button', card).forEach(b => b.onclick = async () => { await call('poke', { text: POKES[pr][+b.dataset.i] }); toast('Đã nhắc ' + S.partner.name + ' 📣', 'good', 1800); b.disabled = true; setTimeout(() => b.disabled = false, 8000); });
+    card.innerHTML = `<div class="mateinfo"><span class="chip">${S.partner.avatar ? window.AVATAR.html(S.partner.avatar, S.partner.frame, 26) : ''}<span class="dot ${S.partner.online ? 'on' : ''}"></span>${esc(S.partner.nick || S.partner.name)} <small style="margin:0">Lv.${S.partner.level || 1}</small> ${S.partner.online ? 'đang online' : 'offline · ' + ago(S.partner.lastSeen)}</span><span class="chip bond">💞 Lv.${S.bondLevel}<i style="width:${pct}%"></i></span><span class="chip">Tuổi <span id="ageV">${ageText()}</span></span></div><div class="growrow"><span>${S.stage.icon} <b>${esc(S.stage.name)}</b></span><div class="bar mid"><i style="width:${S.stage.pct}%"></i></div><small>${S.stage.nextName ? 'còn ~' + S.stage.daysLeft + ' ngày → ' + esc(S.stage.nextName) : 'Đã lớn hẳn'}</small></div><h3>${ROLE[pr].icon} Phần của ${esc(S.partner.name)}: ${ROLE[pr].name}<small>không thấy số</small></h3><div class="hintbox">${hints.length ? hints.map(h => '👀 ' + esc(h.text)).join('<br>') : '👀 Bé có vẻ ổn ở phần này.'}</div><div class="pokes">${POKES[pr].map((t, i) => `<button data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+    $$('.pokes button', card).forEach(b => b.onclick = async () => { await call('poke', { text: POKES[pr][+b.dataset.i] }); toast('Đã nhắc ' + (S.partner.nick || S.partner.name) + ' 📣', 'good', 1800); b.disabled = true; setTimeout(() => b.disabled = false, 8000); });
   }
   function renderLog() { $('#tabLog').innerHTML = S.log.slice().reverse().map(e => `<div class="log-i ${e.system ? 'sys' : ''}"><span>${e.system ? '✨' : ROLE[e.role] ? ROLE[e.role].icon : '•'}</span><span>${esc(e.text)}</span><time>${ago(e.t)}</time></div>`).join('') || '<p class="sub">Chưa có gì.</p>'; }
   function renderChat() { const c = $('#chatList'), p = c.parentElement, stick = p.scrollTop + p.clientHeight >= p.scrollHeight - 40; c.innerHTML = S.chat.map(m => `<div class="msg ${m.slot === me.slot ? 'me' : ''} ${m.poke ? 'poke' : ''}"><small>${esc(m.who)} · ${ago(m.t)}</small>${esc(m.text)}</div>`).join('') || '<p class="sub">Nhắn cho bạn đồng hành để phối hợp chăm bé nhé.</p>'; if (stick) p.scrollTop = p.scrollHeight; }
@@ -236,6 +241,7 @@
   /* ----- thanh công cụ: cửa hàng · tủ đồ · nhiệm vụ · mini game · nhà ----- */
   const withState = (f) => () => { if (S) { window.Shop.init(PD, S); f(); } };
   $('#tbShop').onclick = withState(() => window.Shop.openShop()); $('#tbWear').onclick = withState(() => window.Shop.openWardrobe());
+  $('#btnProfile').onclick = withState(() => window.Shop.openProfile());
   $('#tbMission').onclick = withState(() => window.Shop.openMissions()); $('#tbGame').onclick = withState(() => window.Shop.openGames()); $('#tbHome').onclick = withState(() => window.Shop.openHome());
 
   /* hiệu ứng thị sai nhẹ */

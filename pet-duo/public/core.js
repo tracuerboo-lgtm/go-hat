@@ -51,7 +51,7 @@
 
   /* ---------- lớn lên theo thời gian thật ---------- */
   function growthOf(room, t, speed) {
-    const age = Math.max(0, (t - room.born) * speed), g = Math.min(1, age / (C.GROW.days * 864e5));
+    const age = Math.max(0, (t - room.born) * speed + (room.bonusAge || 0)), g = Math.min(1, age / (C.GROW.days * 864e5));
     let i = 0; C.GROW.stages.forEach((st, k) => { if (g >= st[3]) i = k; });
     const st = C.GROW.stages[i], nx = C.GROW.stages[i + 1];
     return { g, id: st[0], name: st[1], icon: st[2], idx: i, pct: nx ? Math.round((g - st[3]) / (nx[3] - st[3]) * 100) : 100, nextName: nx ? nx[1] : null, daysLeft: nx ? Math.max(1, Math.ceil((nx[3] * C.GROW.days * 864e5 - age) / speed / 864e5)) : 0 };
@@ -113,6 +113,29 @@
   const owned = (room, id) => { const it = C.BY_ID[id]; return !!it && (it.free || (room.inv[id] || 0) > 0); };
   const bondLevel = (b) => Math.floor(Math.sqrt(b / 8)) + 1;
   const bondNext = (b) => { const L = bondLevel(b); return { from: Math.pow(L - 1, 2) * 8, to: Math.pow(L, 2) * 8 }; };
+  /* ---------- hồ sơ người chăm: nickname, avatar, kinh nghiệm, cấp độ ---------- */
+  const PF = C.PROFILE;
+  const dn = (p) => (p && (p.nick || p.name)) || 'Bạn';
+  const prof = (room, slot) => { const p = room.players[slot]; if (!p) return null; if (p.xp == null) p.xp = 0; if (!p.avatar) p.avatar = slot ? 'bunny' : 'bear'; if (!p.frame) p.frame = 'plain'; if (p.nick == null) p.nick = ''; return p; };
+  const profView = (room, slot) => { const p = prof(room, slot); if (!p) return null; const lv = PF.levelOf(p.xp), a = PF.xpTotal(lv), b = lv >= PF.MAX_LEVEL ? a : PF.xpTotal(lv + 1); return { nick: dn(p), avatar: p.avatar, frame: p.frame, level: lv, xp: p.xp, xpFrom: a, xpTo: b, title: PF.titleOf(lv) }; };
+  function addXp(room, slot, amount, ctx) {
+    const p = prof(room, slot); if (!p || !(amount > 0)) return;
+    const before = PF.levelOf(p.xp); p.xp += Math.round(amount); const after = PF.levelOf(p.xp);
+    for (let lv = before + 1; lv <= after; lv++) {
+      const r = PF.levelReward(lv); room.coins += r.coins; let toyTxt = '';
+      if (r.toy) { const L = C.items.filter(i => i.drop && !owned(room, i.id)); if (L.length) { const t = L[Math.floor(Math.random() * L.length)].id; room.inv[t] = 1; toyTxt = ` và đồ chơi ${C.BY_ID[t].name}`; } }
+      const unl = [...PF.AVATARS.filter(x => x[2] === lv).map(x => 'avatar ' + x[1]), ...PF.FRAMES.filter(x => x[2] === lv).map(x => x[1])];
+      pushLog(room, ctx.now, { who: '', slot: -1, system: true, text: `${dn(p)} lên cấp ${lv}! Thưởng ${r.coins} xu${toyTxt}${unl.length ? ' · mở khóa ' + unl.join(', ') : ''} 🌟`, levelup: lv, lvslot: slot });
+    }
+  }
+  function setProfile(room, slot, b, ctx) {
+    const p = prof(room, slot), lv = PF.levelOf(p.xp);
+    if (b.nick != null) { const n = String(b.nick).replace(/\s+/g, ' ').trim().slice(0, 14); p.nick = n; }
+    if (b.avatar) { const a = PF.AVATARS.find(x => x[0] === b.avatar); if (!a) return { error: 'Avatar không có.' }; if (a[2] > lv) return { error: `Avatar này mở ở cấp ${a[2]}.` }; p.avatar = a[0]; }
+    if (b.frame) { const f = PF.FRAMES.find(x => x[0] === b.frame); if (!f) return { error: 'Khung không có.' }; if (f[2] > lv) return { error: `Khung này mở ở cấp ${f[2]}.` }; p.frame = f[0]; }
+    return { ok: true };
+  }
+
   /* ---------- nhiệm vụ tích lũy ---------- */
   const lifeOf = (room) => (room.life || (room.life = { counts: {}, claimed: {} }));
   const bump = (room, key) => { const l = lifeOf(room); l.counts[key] = (l.counts[key] || 0) + 1; };
@@ -132,12 +155,12 @@
     const g = C.GOALS.find(x => x.id === gid); if (!g) return { error: 'Không có nhiệm vụ này.' };
     const l = lifeOf(room); if (l.claimed[gid]) return { error: 'Đã nhận thưởng rồi.' };
     if (goalValue(room, g.m, ctx.now, ctx.gspeed || ctx.speed) < g.target) return { error: 'Chưa hoàn thành nhiệm vụ.' };
-    l.claimed[gid] = true; room.coins += g.reward; let toy = null, extra = 0;
+    l.claimed[gid] = true; room.coins += g.reward; addXp(room, slot, 25, ctx); let toy = null, extra = 0;
     if (g.toy) {
       const L = C.items.filter(i => i.drop && !owned(room, i.id));
       if (L.length) { toy = L[Math.floor(Math.random() * L.length)].id; room.inv[toy] = 1; } else { extra = 60; room.coins += extra; }
     }
-    const who = room.players[slot].name;
+    const who = dn(room.players[slot]);
     pushLog(room, ctx.now, { who, slot, text: `${who} hoàn thành nhiệm vụ "${g.label}" 🏆${toy ? ` và nhận ${C.BY_ID[toy].name}` : ''}` });
     return { ok: true, coins: g.reward + extra, toy };
   }
@@ -157,8 +180,8 @@
     return Object.assign({
       code: room.code, serverNow: t, speed: ctx.speed,
       pet: Object.assign({}, room.pet, { wear: room.equip.wear, growth: Math.round(growthOf(room, t, ctx.gspeed || ctx.speed).g * 100) / 100 }), stage: (({ id, name, icon, pct, nextName, g, daysLeft }) => ({ id, name, icon, pct, nextName, g, daysLeft }))(growthOf(room, t, ctx.gspeed || ctx.speed)), born: room.born, sleeping: room.sleeping, forcedSleep: !!room.forcedSleep,
-      you: { slot, name: me.name, role: me.role },
-      partner: other ? { name: other.name, role: other.role, online: ctx.online(1 - slot), lastSeen: other.lastSeen } : null,
+      you: Object.assign({ slot, name: me.name, role: me.role }, profView(room, slot)),
+      partner: other ? Object.assign({ name: other.name, role: other.role }, profView(room, 1 - slot), { online: ctx.online(1 - slot), lastSeen: other.lastSeen }) : null,
       stats: myStats, rates: Object.fromEntries(Object.keys(myStats).map(k => [k, -DECAY[k][room.sleeping ? 1 : 0] * ctx.speed])), cooldowns: cd,
       bond: Math.floor(room.bond), bondLevel: bondLevel(room.bond), bondNext: bondNext(room.bond),
       coins: room.coins, inv: room.inv, equip: room.equip, home: room.home,
@@ -194,7 +217,9 @@
       case 'water': case 'water_milk': {
         if (sl) return asleepErr();
         if (s.water >= 96) return { error: 'Bé uống no nước rồi.' };
-        if (id === 'water') { s.water += 38; msg = 'cho bé uống nước'; } else { s.water += 50; s.mood += 5; msg = 'rót sữa dê ấm cho bé 🥛'; }
+        if (id === 'water') { s.water += 38; msg = 'cho bé uống nước'; } else { s.water += 50; s.mood += 5; msg = 'rót sữa dê ấm cho bé 🥛';
+          const dm = ensureDay(room, t);   // sữa giúp bé lớn nhanh hơn một chút (tối đa 4 lần/ngày)
+          if ((dm.milk || 0) < 4) { dm.milk = (dm.milk || 0) + 1; room.bonusAge = (room.bonusAge || 0) + 3 * 36e5; msg += ' — bé lớn nhanh hơn một chút 🍼'; } else msg += ' (hôm nay bé đã uống đủ sữa tăng trưởng)'; }
         break; }
       case 'bath':
         if (sl) return asleepErr('Bé đang ngủ, tắm bây giờ là bé quạu đó!');
@@ -231,9 +256,9 @@
     const both = room.lastAct[0] && room.lastAct[1] && Math.abs(room.lastAct[0] - room.lastAct[1]) < 10 * 60e3;
     room.bond += both ? 1.5 : 0.4;
     // nhiệm vụ + xu
-    const d = ensureDay(room, t); d.counts[base] = (d.counts[base] || 0) + 1; d.actors[slot] = true; bump(room, base);
+    const d = ensureDay(room, t); d.counts[base] = (d.counts[base] || 0) + 1; d.actors[slot] = true; bump(room, base); addXp(room, slot, ({ feed: 6, water: 4, treat: 5, bath: 10, brush: 8, play: 8, cuddle: 5, walk: 14, sleep: 3 })[base] || 3, ctx);
     const gain = C.REWARD[id] || 0; room.coins += gain;
-    pushLog(room, t, { who: me.name, slot, role: me.role, action: id, text: `${me.name} ${msg}` });
+    pushLog(room, t, { who: dn(me), slot, role: me.role, action: id, text: `${dn(me)} ${msg}` });
     if (fxmsg) pushLog(room, t, { who: '', slot: -1, text: fxmsg, system: true });
     return { ok: true, anim, variant: id, coins: gain };
   }
@@ -245,11 +270,11 @@
     if (!it.consumable && owned(room, id)) return { error: 'Bạn đã có món này rồi.' };
     if (room.coins < it.price) return { error: `Chưa đủ xu (cần ${it.price}, đang có ${room.coins}).` };
     room.coins -= it.price; room.inv[id] = (room.inv[id] || 0) + 1; bump(room, 'buy');
-    pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} mua ${it.name} (-${it.price} xu) 🛍️` });
+    pushLog(room, ctx.now, { who: dn(room.players[slot]), slot, text: `${dn(room.players[slot])} mua ${it.name} (-${it.price} xu) 🛍️` });
     return { ok: true, item: id };
   }
   function equip(room, slot, b, ctx) {
-    const who = room.players[slot].name, id = b.id || null;
+    const who = dn(room.players[slot]), id = b.id || null;
     if (b.kind === 'wear') {
       if (!C.WEAR_SLOTS.some(x => x[0] === b.slot)) return { error: 'Vị trí không hợp lệ.' };
       if (!id) { delete room.equip.wear[b.slot]; }
@@ -283,7 +308,7 @@
       slots[sk] = id;
     }
     room.home = { theme: h.theme, wall: h.wall.toLowerCase(), floor: h.floor, slots };
-    if (!silent) pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} sắp xếp lại nhà cho bé 🏠` });
+    if (!silent) pushLog(room, ctx.now, { who: dn(room.players[slot]), slot, text: `${dn(room.players[slot])} sắp xếp lại nhà cho bé 🏠` });
     return { ok: true };
   }
 
@@ -293,8 +318,8 @@
     const d = ensureDay(room, ctx.now);
     if (d.claimed[mid]) return { error: 'Đã nhận thưởng rồi.' };
     if (missionProgress(room, m) < m.target) return { error: 'Chưa hoàn thành nhiệm vụ.' };
-    d.claimed[mid] = true; room.coins += m.reward;
-    pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} nhận ${m.reward} xu từ nhiệm vụ “${m.label}” 🎯` });
+    d.claimed[mid] = true; room.coins += m.reward; addXp(room, slot, 12, ctx);
+    pushLog(room, ctx.now, { who: dn(room.players[slot]), slot, text: `${dn(room.players[slot])} nhận ${m.reward} xu từ nhiệm vụ “${m.label}” 🎯` });
     return { ok: true, coins: m.reward };
   }
   function gameResult(room, slot, b, ctx) {
@@ -302,10 +327,10 @@
     const d = ensureDay(room, ctx.now), score = Math.max(0, Math.min(1000, Math.floor(+b.score || 0)));
     let gain = Math.min(g.max, Math.round(score * g.rate));
     gain = Math.max(0, Math.min(gain, C.GAME_DAILY_CAP - d.gameCoins));
-    d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1; bump(room, 'game'); bump(room, 'g_' + b.game); lifeOf(room).counts.gcoins = (lifeOf(room).counts.gcoins || 0) + gain;
-    pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} chơi ${g.name}: ${score} điểm, nhận ${gain} xu 🎮` });
+    d.gameCoins += gain; room.coins += gain; addXp(room, slot, 5 + Math.round(gain * 0.5), ctx); d.counts.game = (d.counts.game || 0) + 1; bump(room, 'game'); bump(room, 'g_' + b.game); lifeOf(room).counts.gcoins = (lifeOf(room).counts.gcoins || 0) + gain;
+    pushLog(room, ctx.now, { who: dn(room.players[slot]), slot, text: `${dn(room.players[slot])} chơi ${g.name}: ${score} điểm, nhận ${gain} xu 🎮` });
     let toy = null; const ti = b.toy && C.BY_ID[b.toy];
-    if (ti && ti.drop && !owned(room, ti.id)) { room.inv[ti.id] = 1; toy = ti.id; pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} nhặt được đồ chơi mới: ${ti.name} 🧸` }); }
+    if (ti && ti.drop && !owned(room, ti.id)) { room.inv[ti.id] = 1; toy = ti.id; pushLog(room, ctx.now, { who: dn(room.players[slot]), slot, text: `${dn(room.players[slot])} nhặt được đồ chơi mới: ${ti.name} 🧸` }); }
     return { ok: true, coins: gain, capped: d.gameCoins >= C.GAME_DAILY_CAP, toy };
   }
 
@@ -317,15 +342,16 @@
       case 'action': { const r = doAction(room, slot, String(b.action), ctx); return done(r, { type: 'action', slot, action: String(b.action), anim: r.anim, variant: r.variant }); }
       case 'chat': {
         const text = String(b.text || '').trim().slice(0, 200); if (!text) return { json: { ok: true } };
-        bump(room, 'chat'); room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text }); if (room.chat.length > 200) room.chat.shift();
+        bump(room, 'chat'); room.chat.push({ t: ctx.now, slot, who: dn(room.players[slot]), text }); if (room.chat.length > 200) room.chat.shift();
         return { json: { ok: true }, event: { type: 'chat', slot }, save: true }; }
       case 'poke': {
-        room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text: String(b.text || '👋').slice(0, 80), poke: true }); if (room.chat.length > 200) room.chat.shift();
+        room.chat.push({ t: ctx.now, slot, who: dn(room.players[slot]), text: String(b.text || '👋').slice(0, 80), poke: true }); if (room.chat.length > 200) room.chat.shift();
         return { json: { ok: true }, event: { type: 'poke', slot, text: String(b.text || '').slice(0, 80) }, save: true }; }
       case 'rename': { room.pet.name = String(b.name || '').trim().slice(0, 16) || room.pet.name; return { json: { ok: true }, event: { type: 'rename' }, save: true }; }
       case 'buy': { const r = buy(room, slot, String(b.item), ctx); return done(r, { type: 'buy', slot, item: r.item }); }
       case 'equip': { const r = equip(room, slot, b, ctx); if (!r.error) bump(room, 'equip'); return done(r, { type: 'equip', slot, kind: b.kind }); }
       case 'home': { const r = setHome(room, slot, b.home, false, ctx); if (!r.error) bump(room, 'home'); return done(r, { type: 'home', slot }); }
+      case 'profile': { const r = setProfile(room, slot, b, ctx); return done(r, { type: 'profile', slot }); }
       case 'goal': { const r = claimGoal(room, slot, String(b.goal), ctx); return done(r, { type: 'claim', slot }); }
       case 'claim': { const r = claim(room, slot, String(b.mission), ctx); return done(r, { type: 'claim', slot }); }
       case 'game': { const r = gameResult(room, slot, b, ctx); return done(r, { type: 'game', slot }); }

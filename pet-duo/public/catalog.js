@@ -44,7 +44,7 @@
   [['toy_ball', 'Quả bóng', 0, 0], ['toy_yarn', 'Cuộn len', 40, 2], ['toy_mouse', 'Chuột bông', 60, 3], ['toy_duck', 'Vịt cao su', 80, 4], ['toy_bone', 'Xương cao su', 70, 4], ['toy_wand', 'Cần câu lông vũ', 120, 6]].forEach(([id, name, price, bonus]) => add('toy', 'toy', id, name, price, { bonus }));
   [['toy_fish', 'Cá bông', 4], ['toy_bear', 'Gấu bông', 5], ['toy_cheese', 'Miếng phô mai', 4], ['toy_star', 'Ngôi sao nhún', 5], ['toy_bell', 'Chuông vàng', 4], ['toy_carrot', 'Cà rốt vải', 5]].forEach(([id, name, bonus]) => add('toy', 'toy', id, name, 0, { bonus, drop: true })); // đồ chơi sưu tầm: chỉ nhận được từ mini game
   // quà & đồ ăn dùng 1 lần
-  [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
+  [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui, bé lớn nhanh hơn (≈3 giờ tuổi, tối đa 4 lần/ngày)']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
 
   const BY_ID = {}; items.forEach(i => { BY_ID[i.id] = i; });
 
@@ -156,5 +156,17 @@
   // lớn lên theo thời gian thật: g = tuổi / days; mỗi mốc [id, tên, icon, g bắt đầu]
   const GROW = { days: 30, stages: [['baby', 'Sơ sinh', '🍼', 0], ['kid', 'Bé con', '🐣', .1], ['teen', 'Thiếu niên', '🐾', .33], ['adult', 'Trưởng thành', '⭐', .7]] };
 
-  return { THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
+
+  /* ---------- hồ sơ người chăm: avatar, khung, cấp độ ---------- */
+  const AVATARS = [['bear', 'Gấu nâu', 1], ['bunny', 'Thỏ hồng', 1], ['chick', 'Gà con', 1], ['panda', 'Gấu trúc', 3], ['fox', 'Cáo cam', 5], ['frog', 'Ếch xanh', 7], ['penguin', 'Cánh cụt', 9], ['whale', 'Cá voi', 12], ['unicorn', 'Kỳ lân', 15], ['dragon', 'Rồng con', 20], ['astro', 'Phi hành gia', 25], ['crown', 'Hoàng tử mèo', 30]];
+  const FRAMES = [['plain', 'Viền nâu', 1], ['mint', 'Viền bạc hà', 2], ['sun', 'Viền nắng', 6], ['gold', 'Viền vàng', 10], ['rose', 'Viền hoa hồng', 14], ['rainbow', 'Viền cầu vồng', 18], ['neon', 'Viền neon', 25]];
+  const TITLES = [[1, 'Người mới nhập môn'], [3, 'Bạn nhỏ của bé'], [6, 'Bảo mẫu tập sự'], [10, 'Người chăm chỉ'], [14, 'Cha mẹ tâm lý'], [18, 'Chuyên gia thú cưng'], [22, 'Bậc thầy chăm bé'], [26, 'Huyền thoại'], [30, 'Thần hộ mệnh của bé']];
+  const MAX_LEVEL = 30;
+  const xpNeed = (lv) => 40 + 20 * lv;                 // xp để lên từ cấp lv lên lv+1
+  const xpTotal = (lv) => { let s = 0; for (let i = 1; i < lv; i++) s += xpNeed(i); return s; };
+  const levelOf = (xp) => { let L = 1; while (L < MAX_LEVEL && xp >= xpTotal(L + 1)) L++; return L; };
+  const titleOf = (lv) => { let t = TITLES[0][1]; TITLES.forEach(x => { if (lv >= x[0]) t = x[1]; }); return t; };
+  const levelReward = (lv) => ({ coins: 20 + lv * 10, toy: lv === 5 || lv === 12 || lv === 20 || lv === 28 });
+  const PROFILE = { AVATARS, FRAMES, TITLES, MAX_LEVEL, xpNeed, xpTotal, levelOf, titleOf, levelReward };
+  return { PROFILE, THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
 });

@@ -141,3 +141,24 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 .mission .toytag { color: #c2561c; } .tabs2 .dotn { position: static; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f4607e; color: #fff; font-style: normal; font-size: 11px; vertical-align: 2px; }
 
 .pwrow { display: none; } :root[data-online='1'] .pwrow { display: block; }
+
+/* ===== avatar + khung + cấp độ ===== */
+.avt { position: relative; display: inline-block; width: var(--s, 44px); height: var(--s, 44px); flex: none; border-radius: 50%; border: 3.5px solid var(--brown); background: #fff; box-shadow: 0 3px 0 var(--brown), inset 0 2px 0 rgba(255,255,255,.7); overflow: visible; vertical-align: middle; }
+.avt .avs { width: 100%; height: 100%; display: block; border-radius: 50%; overflow: hidden; }
+.avt.fr-mint { border-color: #46b8a3; box-shadow: 0 3px 0 #2a8a78, 0 0 0 3px #bff3e6; }
+.avt.fr-sun { border-color: #f3a21d; box-shadow: 0 3px 0 #b8741a, 0 0 0 3px #ffe9a8, 0 0 10px #ffd24d; }
+.avt.fr-gold { border-color: #d89a10; box-shadow: 0 3px 0 #8a5a10, 0 0 0 3px #ffd24d, 0 0 14px rgba(255,210,77,.9); }
+.avt.fr-rose { border-color: #e04a78; box-shadow: 0 3px 0 #a02b52, 0 0 0 3px #ffc0d8, 0 0 12px rgba(255,111,168,.8); }
+.avt.fr-rainbow { border-color: transparent; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(#ff5d86, #ffb02e, #ffe14d, #6cc57a, #4fb6e8, #a07be0, #ff5d86) border-box; box-shadow: 0 3px 0 rgba(74,44,42,.6), 0 0 12px rgba(160,123,224,.6); }
+.avt.fr-neon { border-color: #7af6ff; box-shadow: 0 0 0 2px #1d2763, 0 0 8px #7af6ff, 0 0 18px #ff6fe8; animation: neonpulse 1.8s ease-in-out infinite alternate; } @keyframes neonpulse { to { box-shadow: 0 0 0 2px #1d2763, 0 0 12px #ff6fe8, 0 0 24px #7af6ff; } }
+.avbtn { position: relative; flex: none; border: 0; background: none; padding: 0 6px 0 0; cursor: pointer; display: flex; align-items: center; } .avbtn .lvb { position: absolute; right: -2px; bottom: -4px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #ffc94a); border: 2.5px solid var(--brown); font-family: var(--font-h); font-weight: 800; font-size: 11px; line-height: 1.5; color: var(--brown); box-shadow: 0 2px 0 var(--brown); text-align: center; }
+.avbtn:active { transform: translateY(2px); }
+.mateinfo .avt { margin-right: 4px; }
+.prof-top { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; } .prof-top .avt { --s: 92px; border-width: 5px; }
+.prof-top .ttl { font-family: var(--font-h); font-weight: 800; font-size: 15px; color: var(--teal-d); } .prof-top .lvbig { font-family: var(--font-h); font-weight: 800; font-size: 22px; color: var(--brown); }
+.xpbar { width: 100%; max-width: 320px; } .xpbar .bar { height: 16px; } .xpbar small { display: block; color: var(--muted); font-weight: 700; font-size: 12px; margin-top: 2px; }
+.nickrow { display: flex; gap: 8px; margin: 10px 0 4px; } .nickrow input { flex: 1; min-width: 0; }
+.avgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; margin: 6px 0; } .avopt { position: relative; border: 3.5px solid var(--brown); border-radius: 18px; background: #fff; padding: 8px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; font-weight: 800; font-size: 11.5px; color: var(--brown); cursor: pointer; box-shadow: 0 4px 0 var(--brown); } .avopt.on { background: linear-gradient(180deg, #ffe08a, var(--yellow)); } .avopt .avt { --s: 48px; }
+.avopt.lock { opacity: .55; cursor: not-allowed; } .avopt.lock .avt { filter: grayscale(1); } .avopt .lk { position: absolute; top: 2px; right: 4px; font-size: 11px; background: var(--brown); color: #fff; border-radius: 999px; padding: 0 6px; }
+.lvup { position: absolute; left: 50%; top: 28%; z-index: 30; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; animation: lvup 2.4s ease-out forwards; } .lvup .avt { --s: 84px; } .lvup b { font-family: var(--font-h); font-size: 30px; color: #fff; -webkit-text-stroke: 7px var(--brown); paint-order: stroke fill; text-shadow: 0 4px 0 var(--orange); white-space: nowrap; }
+@keyframes lvup { 0% { opacity: 0; transform: translate(-50%, 30px) scale(.5); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50px) scale(1); } }

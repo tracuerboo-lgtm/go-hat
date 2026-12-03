@@ -40,16 +40,17 @@
 
   /* ----- đổ đồ ăn / nước vào bát ----- */
   async function pour(kind) {
-    const b = rel(bowlEl(kind)), w = sceneRect().width * .16, x = b.cx - w * .55;
+    const b = rel(bowlEl(kind)), w = sceneRect().width * .16; let x = b.cx + w * .46; const flip = x + w * 1.05 > sceneRect().width, sg = flip ? -1 : 1;
+    if (flip) x = b.cx - w * 1.46;   // miệng bình/túi (góc trên-trái) nằm đúng trên bát sau khi nghiêng
     const it = kind === 'food' ? H.FX.bag() : H.FX.jug();
-    const f = fxAdd(holder(it), w, x, b.top - w * 1.9, 'arm');
+    const f = fxAdd(holder(it), w, x, b.top - w * 2.3, 'arm'); const itm = f.querySelector('.itm'); if (flip && itm) itm.style.transform = 'translateX(-50%) scaleX(-1)';
     await anim(f, [{ transform: 'translateY(-260px)' }, { transform: 'translateY(0)' }], { duration: 480 });
     f.style.transformOrigin = '50% 88%';
-    await anim(f, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(0) rotate(-68deg)' }], { duration: 320 });
+    await anim(f, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(0) rotate(${sg * -68}deg)` }], { duration: 320 });
     const col = kind === 'food' ? '#8a5a2c' : '#8fd6f5';
-    for (let i = 0; i < 7; i++) { const d = fxAdd(`<svg class="dc" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.2" fill="${col}" stroke="#4a2c2a" stroke-width="1.2"/></svg>`, 9, b.cx - 4 + rnd(-6, 6), b.top - w * .55); anim(d, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${w * .5}px)`, opacity: .9 }], { duration: 330, delay: i * 70 }).then(() => d.remove()); }
+    for (let i = 0; i < 7; i++) { const d = fxAdd(`<svg class="dc" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.2" fill="${col}" stroke="#4a2c2a" stroke-width="1.2"/></svg>`, 9, b.cx - 4 + rnd(-3, 3), b.top - w * .42); anim(d, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${w * .5}px)`, opacity: .9 }], { duration: 330, delay: i * 70 }).then(() => d.remove()); }
     await wait(300); setBowl(kind, true); await wait(300);
-    await anim(f, [{ transform: 'translateY(0) rotate(-68deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 260 });
+    await anim(f, [{ transform: `translateY(0) rotate(${sg * -68}deg)` }, { transform: 'translateY(0) rotate(0)' }], { duration: 260 });
     await anim(f, [{ transform: 'translateY(0)' }, { transform: 'translateY(-260px)' }], { duration: 420 });
     f.remove();
   }
