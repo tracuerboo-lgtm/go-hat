@@ -99,11 +99,6 @@
     ${o(R(266, 190, 170, 60, '#fff', 12) + `<text x="351" y="216" text-anchor="middle" ${FONT} font-size="17" fill="#4a3a58">Bạn đồng hành</text><text x="351" y="236" text-anchor="middle" ${FONT} font-size="13" fill="#7b6a7c">chơi · ôm · ngủ</text>`)}
     ${o(`<g transform="translate(30 350)">${Pa('M0 40 H110 L96 100 H14Z', c.red)}${E(55, 40, 55, 14, deep('#c63f3b'))}${E(35, 36, 6, 6, '#8a5a2c')}${E(58, 40, 6, 6, '#9a6a38')}${E(78, 36, 6, 6, '#8a5a2c')}</g>`, 'bob')}
     ${heart(380, 370, 1.6, deep('#f4a6b8'), 'bob2')}${petC(cfg, 150, 320, 190)}${flowers(30, 495)}${flowers(410, 495, 'sway2')}`);
-  S.how3 = (cfg) => wrap(`${R(0, 0, 470, 700, c.peach)}${R(0, 470, 470, 230, c.wood)}${R(20, 130, 430, 14, c.trunk, 4)}${R(20, 280, 430, 14, c.trunk, 4)}
-    ${[[40, c.red], [150, c.blue], [260, '#f4c542'], [360, '#8a6fd6']].map(([x, col], i) => o(`<g transform="translate(${x} ${i % 2 ? 60 : 56})">${R(0, 20, 72, 54, col, 10)}${E(36, 14, 14, 14, col)}</g>`)).join('')}
-    ${o(`<g transform="translate(50 214)">${Pa('M0 30 H70 L62 66 H8Z', '#8fd6f5')}</g><g transform="translate(200 200)">${E(36, 36, 30, 30, c.red)}</g><g transform="translate(330 216)">${R(0, 10, 72, 56, '#fff6e0', 8)}</g>`)}
-    ${[[60, 420], [100, 400], [140, 420]].map(([x, y], i) => o(E(x, y, 20, 20, c.gold) + E(x, y, 8, 8, deep('#e0a020')), i === 1 ? 'bob2' : 'bob')).join('')}
-    ${petC(cfg, 250, 335, 190)}`);
   S.role = (cfg) => wrap(`${R(0, 0, 470, 700, c.sky)}${cloud(34, 56, 1)}${cloud(300, 90, .8, 'drift2')}${o(R(0, 400, 470, 300, c.grass))}${tree(40, 300, 1.2)}${tree(436, 310, 1.1, 'sway2')}${petC(cfg, 130, 330, 210)}${flowers(40, 480)}${flowers(380, 486, 'sway2')}${butterfly(120, 330, deep('#f6a0b8'))}`);
   S.counter = () => wrap(`${R(0, 0, 470, 700, '#f6e6cf')}${R(0, 520, 470, 180, c.wood)}<path d="M0 580 H470 M0 640 H470" stroke="#a56f4f" stroke-width="2" opacity=".3"/>
     ${o(R(60, 120, 350, 14, c.trunk, 4) + R(60, 260, 350, 14, c.trunk, 4))}
@@ -121,48 +116,18 @@
     ${o(R(70, 90, 60, 70, '#35303f', 12) + R(80, 70, 40, 24, '#4a3a58', 6) + `<path d="M120 80 q60 -70 90 -50 q-30 10 -60 60Z" fill="#f4a6b8"/>`, 'bob2')}${bush(360, 80, .9, c.tree)}${flowers(30, 660)}`);
   S.desk = () => wrap(`${R(0, 0, 470, 700, c.wood)}<g>${Array.from({ length: 8 }, (_, i) => `<path d="M0 ${i * 90} H470" stroke="#c9a05a" stroke-width="3" opacity=".45"/>`).join('')}</g>${bush(380, 40, .8, c.tree)}${flowers(30, 660)}`);
 
-  /* ---- 3 phương án vẽ lại trang "kiếm xu" (xem trước) ---- */
-  const coin = (x, y, r, cls) => o(E(x, y, r, r, c.gold) + E(x, y, r * .58, r * .58, deep('#e0a020')) + E(x - r * .28, y - r * .3, r * .18, r * .12, '#fff3c0'), cls);
-  const star4 = (x, y, s, f, cls) => o(`<g transform="translate(${x} ${y}) scale(${s})">${Pa('M0 -14 Q2 -2 14 0 Q2 2 0 14 Q-2 2 -14 0 Q-2 -2 0 -14Z', f || '#fff6c8')}</g>`, cls);
-  const gift = (x, y, w, col, rib, cls) => o(`<g transform="translate(${x} ${y})">${R(0, w * .28, w, w * .72, col, 6)}${R(-4, w * .2, w + 8, w * .2, col, 5)}${R(w / 2 - 5, w * .2, 10, w * .8, rib)}${E(w / 2 - 9, w * .12, 9, 6, rib, -20)}${E(w / 2 + 9, w * .12, 9, 6, rib, 20)}</g>`, cls);
-  const shirt = (x, y, s, f) => o(`<g transform="translate(${x} ${y}) scale(${s})">${Pa('M0 12 L18 0 Q32 16 46 0 L64 12 L55 34 L46 29 V66 H18 V29 L9 34Z', f)}</g>`);
-  const crown = (x, y, s) => o(`<g transform="translate(${x} ${y}) scale(${s})">${Pa('M0 44 L7 8 L22 26 L32 2 L42 26 L57 8 L64 44Z', c.gold)}${R(0, 40, 64, 10, deep('#e0a020'), 4)}${E(32, 12, 4, 4, c.red)}${E(10, 18, 3, 3, c.blue)}${E(54, 18, 3, 3, c.blue)}</g>`);
-  const bowl = (x, y, s, f) => o(`<g transform="translate(${x} ${y}) scale(${s})">${Pa('M0 20 H70 Q66 54 35 56 Q4 54 0 20Z', f)}${E(35, 20, 35, 9, deep('#f3d9a8'))}${E(24, 18, 5, 4, '#a0643c')}${E(40, 16, 5, 4, '#b0743c')}${E(50, 20, 5, 4, '#a0643c')}</g>`);
-  const plant = (x, y, s) => o(`<g transform="translate(${x} ${y}) scale(${s})">${Pa('M6 30 H44 L38 62 H12Z', '#d98a5e')}${Pa('M25 30 Q4 6 12 -8 Q30 6 25 30Z', c.tree)}${Pa('M25 30 Q48 8 40 -6 Q22 8 25 30Z', c.tree2)}</g>`);
-  const FNT = (t, x, y, fs, col, anch) => `<text x="${x}" y="${y}" text-anchor="${anch || 'middle'}" ${FONT} font-size="${fs}" fill="${col}">${t}</text>`;
-
-  /* A — Cửa hàng nhỏ ấm áp: mái hiên, kệ đồ, quầy gỗ có hũ xu */
-  S.how3A = (cfg) => wrap(`${R(0, 0, 470, 700, '#fbe6cf')}${R(0, 470, 470, 230, c.wood)}
-    ${o(R(0, 0, 470, 30, '#e98f86') + Array.from({ length: 10 }, (_, i) => Pa(`M${i * 47} 26 h47 q0 36 -23.5 36 q-23.5 0 -23.5 -36Z`, i % 2 ? '#fff6e4' : deep('#e98f86'))).join(''))}
-    ${o(R(105, 76, 260, 46, '#fffaf0', 12) + FNT('CỬA HÀNG', 235, 108, 28, '#b0452f'))}${o(`<path d="M130 74 V58 M340 74 V58" stroke="#8a5a3a" stroke-width="3"/>`)}
-    ${o(R(24, 170, 422, 14, c.trunk, 4) + R(24, 300, 422, 14, c.trunk, 4))}
-    ${crown(40, 124, .8)}${shirt(130, 108, .95, '#8fd6f5')}${bowl(230, 134, .7, c.red)}${gift(328, 128, 46, '#f29bb0', '#fff6e4', 'bob')}${plant(404, 142, .8)}
-    ${o(E(70, 268, 22, 22, c.red) + `<path d="M50 268 Q70 258 90 268" stroke="#fff" stroke-width="3" fill="none"/>`, 'bob2')}${shirt(130, 238, .9, '#f4c542')}${gift(236, 246, 42, '#8a6fd6', '#fff6e4')}${o(Pa('M330 280 Q350 252 380 262 L402 252 L398 286 L380 278 Q354 296 330 280Z', '#8fd6f5') + E(366, 268, 3, 3, '#3b3440'))}
-    ${o(R(30, 450, 410, 100, deep('#c98f6a'), 14) + R(20, 440, 430, 22, deep('#e0b07a'), 10))}
-    ${o(R(344, 372, 70, 70, '#fffdf5', 12) + R(340, 366, 78, 12, '#c9a05a', 5) + FNT('XU', 379, 416, 22, '#b0452f'))}${coin(366, 386, 11)}${coin(392, 392, 11)}${coin(376, 404, 11)}
-    ${petC(cfg, 118, 330, 190)}${coin(80, 360, 17, 'bob')}${coin(330, 340, 15, 'bob2')}${coin(300, 300, 12, 'bob')}${star4(60, 320, .8, '#fff6c8', 'bob2')}${star4(300, 380, .7, '#fff6c8')}
-    ${o(`<path d="M0 150 Q235 190 470 150" stroke="#8a5a3a" stroke-width="2" fill="none"/>` + [40, 120, 200, 280, 360, 430].map((x, i) => E(x, 165 + Math.sin(i * 1.3) * 10 + 8, 7, 7, ['#ffd45e', '#f29bb0', '#8fd6f5'][i % 3])).join(''))}`);
-
-  /* B — Giấc mơ kho báu: bầu trời đêm, rương kho báu đầy xu, quà bay lên như bóng bay */
-  S.how3B = (cfg) => wrap(`${R(0, 0, 470, 700, deep('#3a3f8a'))}${o(R(0, 0, 470, 300, '#5560b0') + R(0, 300, 470, 120, '#7a7cc8'))}${o(E(360, 100, 44, 44, '#fff3c4') + E(376, 92, 36, 36, '#5560b0'))}
-    ${[[60, 70], [150, 40], [230, 110], [300, 50], [420, 190], [90, 190], [40, 140], [190, 170]].map(([x, y], i) => star4(x, y, .6 + (i % 3) * .25, '#fff6c8', i % 2 ? 'bob' : 'bob2')).join('')}
-    ${cloud(20, 250, 1.1)}${cloud(300, 280, .9, 'drift2')}
-    ${o(R(0, 470, 470, 230, '#5a4a90'))}
-    ${o(`<g transform="translate(70 400)">${R(0, 40, 330, 120, deep('#c98f6a'), 16)}${R(0, 70, 330, 12, deep('#e0b07a'))}${R(150, 60, 30, 36, c.gold, 6)}${Pa('M0 44 Q165 -30 330 44 L330 46 H0Z', deep('#e0b07a'))}${R(-6, 36, 342, 14, c.gold, 6)}</g>`)}
-    ${[[110, 410], [150, 400], [200, 396], [250, 402], [300, 398], [340, 412], [180, 380], [270, 384], [225, 372]].map(([x, y], i) => coin(x, y, 18 - (i % 3) * 2, i % 2 ? 'bob' : 'bob2')).join('')}
-    ${petC(cfg, 142, 300, 190)}
-    ${heart(70, 220, 1.3, deep('#f4a6b8'), 'bob')}${gift(366, 218, 48, '#f29bb0', '#fff6e4', 'bob2')}${crown(54, 300, .8)}${shirt(378, 330, .8, '#8fd6f5')}${bowl(40, 360, .6, c.red)}
-    ${o(`<path d="M94 270 V310 M390 266 V330" stroke="#fff6c8" stroke-width="2" opacity=".6"/>`)}${butterfly(210, 240, deep('#f6a0b8'))}`);
-
-  /* C — Cây xu: cây mọc ra xu vàng, bảng nhiệm vụ, cúp và tay cầm mini game */
-  S.how3C = (cfg) => wrap(`${R(0, 0, 470, 700, c.sky)}${o(E(400, 80, 32, 32, c.sun), 'pulse')}${cloud(30, 60, 1)}${cloud(260, 40, .8, 'drift2')}${o(Pa('M0 380 Q120 320 250 370 T470 350 V500 H0Z', c.hill))}${o(R(0, 440, 470, 260, c.grass))}
-    ${o(`<g transform="translate(300 90)">${Pa('M-14 360 Q-6 220 -2 150 L22 150 Q20 230 34 360Z', c.trunk)}<g class="sway">${E(10, 100, 110, 86, c.tree)}${E(-40, 140, 64, 52, c.tree2)}${E(62, 140, 64, 52, c.tree2)}${E(10, 60, 70, 54, deep('#8fc9a0'))}</g></g>`)}
-    ${[[270, 120], [330, 100], [376, 150], [250, 180], [300, 160], [350, 200], [400, 120], [310, 220], [240, 140], [380, 190]].map(([x, y], i) => coin(x, y, 17, i % 2 ? 'bob' : 'bob2')).join('')}
-    ${o(`<g transform="translate(30 250)">${R(52, 40, 12, 150, c.trunk)}${R(0, 0, 118, 66, '#fffaf0', 10)}<path d="M12 30 l8 8 l14 -16" stroke="#6cc57a" stroke-width="5" fill="none" stroke-linecap="round"/>${R(46, 14, 56, 7, '#d9c8b0', 3)}${R(46, 30, 40, 7, '#d9c8b0', 3)}${R(46, 46, 48, 7, '#d9c8b0', 3)}</g>`)}
-    ${o(`<g transform="translate(36 392)">${Pa('M6 0 H54 V24 Q54 44 30 46 Q6 44 6 24Z', c.gold)}${R(26, 44, 8, 14, c.gold)}${R(14, 56, 32, 8, deep('#e0a020'), 3)}${Pa('M6 8 Q-10 12 -4 30 Q0 36 8 32', 'none')}</g>`)}
-    ${o(`<g transform="translate(360 392)">${R(0, 14, 80, 40, '#8a6fd6', 16)}${R(14, 26, 8, 18, '#fff6e0')}${R(9, 31, 18, 8, '#fff6e0')}${E(56, 30, 5, 5, c.red)}${E(66, 40, 5, 5, '#f4c542')}</g>`, 'bob2')}
-    ${petC(cfg, 120, 340, 190)}${coin(110, 330, 14, 'bob')}${star4(60, 360, .8, '#fff6c8', 'bob2')}${star4(330, 400, .7, '#fff6c8')}
-    ${flowers(40, 500)}${flowers(400, 506, 'sway2')}${butterfly(240, 300, deep('#f6a0b8'))}`);
+  /* Trang kiếm xu: giấc mơ kho báu, phong cách màu nước */
+  S.how3 = (cfg) => wrap(`${R(0, 0, 470, 700, deep('#cdbfe8'))}${o(R(0, 250, 470, 260, deep('#f7dc9a')))}${o(R(0, 360, 470, 160, deep('#f0b9c4')))}
+    ${o(E(385, 96, 40, 40, c.sun), 'pulse')}${o(E(150, 70, 5, 5, '#fff8e0'), 'pulse')}${o(E(250, 120, 4, 4, '#fff8e0'), 'pulse2')}${o(E(60, 150, 4, 4, '#fff8e0'), 'pulse')}${o(E(320, 200, 4, 4, '#fff8e0'), 'pulse2')}
+    ${cloud(30, 90, 1)}${cloud(280, 180, .85, 'drift2')}${cloud(60, 270, .7)}
+    ${o(R(0, 480, 470, 220, c.grass))}
+    ${heart(82, 250, 1.6, deep('#f29bb0'), 'bob')}${o('<path d="M82 282 Q96 340 110 420" stroke="#a88a98" stroke-width="2" fill="none" opacity=".6"/>')}
+    ${o(`<g transform="translate(352 250)">${R(0, 14, 64, 54, deep('#8a6fd6'), 8)}${R(26, 14, 12, 54, '#fff6e4')}${R(-4, 4, 72, 16, deep('#8a6fd6'), 6)}${E(24, -2, 12, 8, '#fff6e4', -20)}${E(42, -2, 12, 8, '#fff6e4', 20)}</g>`, 'bob2')}${o('<path d="M384 322 Q380 380 372 430" stroke="#a88a98" stroke-width="2" fill="none" opacity=".6"/>')}
+    ${o(`<g transform="translate(250 190)">${Pa('M0 44 L7 8 L22 26 L32 2 L42 26 L57 8 L64 44Z', c.gold)}${R(0, 40, 64, 10, deep('#e0a020'), 4)}</g>`, 'bob')}
+    ${o(R(78, 450, 314, 100, deep('#c98f6a'), 16) + R(68, 436, 334, 30, deep('#e0b07a'), 12) + E(235, 482, 15, 15, c.gold))}
+    ${[[118, 440, 20], [160, 430, 22], [210, 428, 20], [262, 430, 22], [312, 432, 20], [352, 440, 20], [186, 412, 18], [286, 412, 18]].map(([x, y, r], i) => o(E(x, y, r, r, c.gold) + E(x, y, r * .55, r * .55, deep('#e0a020')), i % 3 === 0 ? 'bob' : i % 3 === 1 ? 'bob2' : '')).join('')}
+    ${petC(cfg, 142, 292, 190)}
+    ${flowers(34, 560)}${flowers(396, 566, 'sway2')}${butterfly(120, 330, deep('#f6a0b8'))}`);
 
   root.SCN = { S, sign, wrap, c };
 })(typeof window !== 'undefined' ? window : globalThis);
