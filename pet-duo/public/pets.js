@@ -529,7 +529,7 @@
     else if (c.pattern === 'bicolor') tail += TP('0 78 22', light, T.w);
     tail += `<path d="${T.d}" fill="none" stroke="url(#ov_${uid})" stroke-width="${T.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (T.pom) tail += `<path d="${furEdge(T.pom[0], T.pom[1], T.pom[2], T.pom[2], 9, 6, 'bump')}" fill="${base}" ${S(5)}/>`;
-    const tailG = `<g transform="translate(400 0) scale(-1 1)"><g transform="translate(40 0)"><g class="tail-g">${tail}</g></g></g>`;
+    const tailG = `<g transform="translate(400 0) scale(-1 1)"><g transform="translate(284 368) scale(.82) translate(-284 -368)"><g class="tail-g">${tail}</g></g></g>`;
 
     /* ----- tai ----- */
     const es = [b.earScale[0] * gk.ear, b.earScale[1] * gk.ear], spec = earSpec(b.ears);
@@ -660,10 +660,10 @@
     const defs = `<defs>
       <clipPath id="cbd_${uid}"><path d="${BODY_D}"/></clipPath><clipPath id="nb_${uid}"><path clip-rule="evenodd" d="M-300 -300H700V800H-300Z ${BODY_D}"/></clipPath><clipPath id="chd_${uid}"><path d="${HEAD_D}"/></clipPath>
       <clipPath id="ce_${uid}"><rect x="40" y="40" width="160" height="130"/></clipPath>
-      <linearGradient id="ov_${uid}" x1=".15" y1=".05" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#5a3050" stop-opacity="0"/><stop offset="1" stop-color="#5a3050" stop-opacity=".24"/></linearGradient>
-      <radialGradient id="hl_${uid}"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ov_${uid}" x1=".15" y1=".05" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#5a3050" stop-opacity="0"/><stop offset="1" stop-color="#5a3050" stop-opacity=".24"/></linearGradient>
+      <radialGradient id="hl_${uid}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <radialGradient id="ao_${uid}"><stop offset="0" stop-color="#3a1f3a" stop-opacity=".42"/><stop offset="1" stop-color="#3a1f3a" stop-opacity="0"/></radialGradient>
-      <radialGradient id="sh_${uid}"><stop offset="0" stop-color="#5a3050" stop-opacity=".2"/><stop offset=".55" stop-color="#5a3050" stop-opacity=".09"/><stop offset="1" stop-color="#5a3050" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sh_${uid}"><stop offset="0" stop-color="#5a3050" stop-opacity=".22"/><stop offset=".7" stop-color="#5a3050" stop-opacity=".14"/><stop offset="1" stop-color="#5a3050" stop-opacity="0"/></radialGradient>
       <radialGradient id="gs_${uid}"><stop offset="0" stop-color="#3a1f3a" stop-opacity=".55"/><stop offset=".6" stop-color="#3a1f3a" stop-opacity=".25"/><stop offset="1" stop-color="#3a1f3a" stop-opacity="0"/></radialGradient>
       <linearGradient id="rim_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".38"/><stop offset=".3" stop-color="#fff6dc" stop-opacity="0"/><stop offset=".72" stop-color="#8fe0ff" stop-opacity="0"/><stop offset="1" stop-color="#8fe0ff" stop-opacity=".3"/></linearGradient>
       ${['head', 'face', 'neck', 'body', 'back'].map(sl => { const col = wearCol(cfg, sl); return `<linearGradient id="wg_${sl}_${uid}" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${shade(col, .32)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -.3)}"/></linearGradient>`; }).join('')}
