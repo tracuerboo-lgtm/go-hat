@@ -4,9 +4,9 @@
    - Mỗi thao tác ghi đè qua "khóa ngắn" (acquire) để hai người bấm cùng lúc không mất lượt của nhau.
    Phải nạp SAU catalog.js + core.js và TRƯỚC app.js. */
 (function () {
+  'use strict';
   // mở link kèm #reset để xóa dữ liệu lưu trong trình duyệt và chơi lại từ đầu
   try { if (location.hash === '#reset') { localStorage.clear(); sessionStorage.clear(); history.replaceState(null, '', location.pathname + location.search); } } catch (e) { /* bỏ qua */ }
-  'use strict';
   const Core = window.PetCore;
   const SPEED = 1;
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));

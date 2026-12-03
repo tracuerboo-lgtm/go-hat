@@ -61,3 +61,9 @@ Toàn bộ vẽ bằng SVG trong `public/pets.js`: đầu tròn + thân nhỏ, n
 - `public/shop.js` (cửa hàng, tủ đồ, chỉnh nhà, nhiệm vụ), `games.js` (mini game), `app.js` (màn chơi chính).
 - `public/book.js` + `scenes.js` + `book.css` — quyển sách mở đầu và các trang tranh.
 - `demo/` — bản chơi thử 1 file không cần server.
+
+## Bản công khai (chơi chung với người thật)
+
+`play/index.html` là bản dựng nối Firebase (cùng project với game ném mũ): `python3 demo/build-demo.py play/index.html public`.
+Muốn chạy được cần dán `firestore-petduo.rules` vào Firebase console → Firestore → Rules (đã bật đăng nhập ẩn danh sẵn).
+Link GitHub Pages: https://tracuerboo-lgtm.github.io/go-hat/pet-duo/play/
