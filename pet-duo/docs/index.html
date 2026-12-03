@@ -572,8 +572,10 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .stry .pv svg { overflow: hidden; height: auto; border-radius: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff6e6, #ecd9bd); }
 /* ảnh phóng to: lớp nhòe nhẹ (zb) + lớp nét mờ dần ở mép (zs) */
 .zf { position: relative; width: 100%; height: 100%; min-height: 84px; border-radius: 12px; overflow: hidden; }
-.zf .zb, .zf .zs { position: absolute; inset: 0; display: grid; place-items: center; }
-.zf .zb svg, .zf .zs svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+.zf .zs { position: absolute; inset: 0; display: grid; place-items: center; }
+.zf .zs svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+.zf .zs { position: absolute; inset: 0; display: grid; place-items: center; }
+.zf .zs svg { width: 100%; height: 100%; max-width: none; max-height: none; }
 .zf .zb { filter: blur(4px); transform: scale(1.04);
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); mask-composite: intersect; }
@@ -3339,7 +3341,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
   // góc nhìn gần theo từng hạng mục: mũ → đỉnh đầu, kính → mắt, đồ cổ → cổ, quần áo/lưng → cả bé
   const WEAR_VIEW = { head: '82 66 236 166', face: '120 186 160 110', neck: '95 266 210 144', body: 'full', back: 'full' };
   function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${wearArt(w, slot)}</div>`; }
-  // ảnh phóng to: một lớp nhòe nhẹ nằm dưới + một lớp nét mờ dần ở mép → mép chuyển mềm, không cắt cứng
+  // ảnh phóng to: lớp ảnh nét mờ dần ở mép (feather, không blur) → mép chuyển mềm, không cắt cứng
   // canh phụ kiện vào chính giữa khung xem trước (đo hộp bao của món rồi đặt viewBox quanh nó)
   function fitWear(root) {
     (root || document).querySelectorAll('.thumb[class*="wv-"] .zs svg, .stry .pv .zs svg').forEach(svg => {
@@ -3353,7 +3355,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
       const mate = wv.querySelectorAll('svg'); mate.forEach(x => x.setAttribute('viewBox', val));
     });
   }
-  function wearArt(w, slot) { const v = WEAR_VIEW[slot] || WEAR_VIEW.body, mk = () => P.renderPet(petCfg(w), { view: v, anim: false }); return (slot === 'body' || slot === 'back' || !WEAR_VIEW[slot]) ? mk() : `<div class="zf"><div class="zb">${mk()}</div><div class="zs">${mk()}</div></div>`; }
+  function wearArt(w, slot) { const v = WEAR_VIEW[slot] || WEAR_VIEW.body, mk = () => P.renderPet(petCfg(w), { view: v, anim: false }); return (slot === 'body' || slot === 'back' || !WEAR_VIEW[slot]) ? mk() : `<div class="zf"><div class="zs">${mk()}</div></div>`; }
   function itemArt(it) {
     if (it.cat === 'decor') return `<div class="thumb decor">${H.decorSvg(it.id)}</div>`;
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
