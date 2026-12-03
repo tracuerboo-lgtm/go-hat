@@ -187,3 +187,10 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .item small.fxl { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; margin: 2px 0 4px; }
 .gamecard > b { display: flex; align-items: center; gap: 8px; }
 .gamecard > b .ico { flex: none; width: 1.5em; height: 1.5em; vertical-align: middle; }
+
+/* cửa hàng: khung thử đồ luôn dính phía trên khi cuộn, phóng to đúng vùng đang chọn */
+.stry { position: sticky; top: 0; z-index: 6; box-shadow: 0 4px 10px rgba(74,44,42,.12); }
+.stry .pv { width: 150px; }
+.stry .pv.wv-body, .stry .pv.wv-back { width: 120px; }
+.thumb[class*="wv-"]:not(.wv-body):not(.wv-back) { height: 96px; } .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) .pet { height: 92px; width: 100%; }
+.stry .pv svg { overflow: hidden; height: auto; border-radius: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff6e6, #ecd9bd); }

@@ -563,6 +563,13 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .item small.fxl { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; margin: 2px 0 4px; }
 .gamecard > b { display: flex; align-items: center; gap: 8px; }
 .gamecard > b .ico { flex: none; width: 1.5em; height: 1.5em; vertical-align: middle; }
+
+/* cửa hàng: khung thử đồ luôn dính phía trên khi cuộn, phóng to đúng vùng đang chọn */
+.stry { position: sticky; top: 0; z-index: 6; box-shadow: 0 4px 10px rgba(74,44,42,.12); }
+.stry .pv { width: 150px; }
+.stry .pv.wv-body, .stry .pv.wv-back { width: 120px; }
+.thumb[class*="wv-"]:not(.wv-body):not(.wv-back) { height: 96px; } .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) .pet { height: 92px; width: 100%; }
+.stry .pv svg { overflow: hidden; height: auto; border-radius: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff6e6, #ecd9bd); }
 /* ===== Quyển sách mở đầu ===== */
 #s-intro.active { display: block; }
 .bk-desk { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #b9a09f 0 40%, #8d767a 100%); }
@@ -2774,7 +2781,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
       ${['head', 'face', 'neck', 'body', 'back'].map(sl => { const col = wearCol(cfg, sl); return `<linearGradient id="wg_${sl}_${uid}" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${shade(col, .32)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -.3)}"/></linearGradient>`; }).join('')}
       <clipPath id="cbs_${uid}"><path d="${BODY_D}" transform="translate(200 330) scale(0.8696) translate(-200 -330)"/></clipPath>
     </defs>`;
-    const view = opt.view === 'head' ? '50 88 300 232' : '0 96 400 320';
+    const view = opt.view === 'head' ? '50 88 300 232' : /^[-\d. ]+$/.test(opt.view || '') ? ((v, k) => `${f1(200 + (v[0] - 200) * k)} ${f1(396 + (v[1] - 396) * k)} ${f1(v[2] * k)} ${f1(v[3] * k)}`)(opt.view.trim().split(/\s+/).map(Number), sc / .9) : '0 96 400 320';
     return `<svg class="pet ${opt.anim === false ? 'static' : ''} ex-normal" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${b.name}">
       ${defs}
       <ellipse class="pet-shadow" cx="200" cy="402" rx="${f1(160 * sc)}" ry="${f1(19 * sc)}" fill="url(#gs_${uid})"/>
@@ -3319,7 +3326,9 @@ body.modal-open #s-game .scene { visibility: hidden; }
   async function act(route, body, okMsg) { const r = await call(route, body); if (r.error) PD.toast(r.error, 'bad'); else if (okMsg) PD.toast(okMsg, 'good'); return r; }
 
   /* ---------- xem trước ---------- */
-  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb">${P.renderPet(petCfg(w), { view: (slot === 'body' || slot === 'back') ? 'full' : 'head', anim: false })}</div>`; }
+  // góc nhìn gần theo từng hạng mục: mũ → đỉnh đầu, kính → mắt, đồ cổ → cổ, quần áo/lưng → cả bé
+  const WEAR_VIEW = { head: '82 66 236 166', face: '120 186 160 110', neck: '95 266 210 144', body: 'full', back: 'full' };
+  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[slot] || WEAR_VIEW.body, anim: false })}</div>`; }
   function itemArt(it) {
     if (it.cat === 'decor') return `<div class="thumb decor">${H.decorSvg(it.id)}</div>`;
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
@@ -3350,7 +3359,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
         if (cat !== 'wear') { tryEl.hidden = true; return; } tryEl.hidden = false;
         const w = Object.assign({}, S.equip.wear); Object.keys(tryOn).forEach(sl => { w[sl] = { id: tryOn[sl], c: '#e0524d' }; });
         const n = Object.keys(tryOn).length;
-        tryEl.innerHTML = `<div class="pv">${P.renderPet(petCfg(w), { anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
+        tryEl.innerHTML = `<div class="pv wv-${subs.wear}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[subs.wear] || WEAR_VIEW.body, anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
       };
       const drawSub = () => {
         const c = SHOP_CATS.find(x => x[0] === cat), list = c[3];
@@ -3370,7 +3379,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
       const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); };
       body.addEventListener('click', async (e) => {
         const c = e.target.closest('[data-c]'); if (c) { cat = c.dataset.c; all(); body.scrollTop = 0; return; }
-        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawGrid(); return; }
+        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawTry(); drawGrid(); return; }
         if (e.target.closest('#tryClear')) { Object.keys(tryOn).forEach(k => delete tryOn[k]); drawTry(); drawGrid(); return; }
         const buy = e.target.closest('[data-buy]'); if (buy) { if (buy.disabled) return; buy.disabled = true; const r = await act('buy', { item: buy.dataset.buy }, 'Đã mua! 🛍️'); if (!r.error) { PD.sfx && PD.sfx('buy'); } else buy.disabled = false; return; }
         const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); }

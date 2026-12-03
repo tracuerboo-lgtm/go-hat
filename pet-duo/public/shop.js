@@ -30,7 +30,9 @@
   async function act(route, body, okMsg) { const r = await call(route, body); if (r.error) PD.toast(r.error, 'bad'); else if (okMsg) PD.toast(okMsg, 'good'); return r; }
 
   /* ---------- xem trước ---------- */
-  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb">${P.renderPet(petCfg(w), { view: (slot === 'body' || slot === 'back') ? 'full' : 'head', anim: false })}</div>`; }
+  // góc nhìn gần theo từng hạng mục: mũ → đỉnh đầu, kính → mắt, đồ cổ → cổ, quần áo/lưng → cả bé
+  const WEAR_VIEW = { head: '82 66 236 166', face: '120 186 160 110', neck: '95 266 210 144', body: 'full', back: 'full' };
+  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[slot] || WEAR_VIEW.body, anim: false })}</div>`; }
   function itemArt(it) {
     if (it.cat === 'decor') return `<div class="thumb decor">${H.decorSvg(it.id)}</div>`;
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
@@ -61,7 +63,7 @@
         if (cat !== 'wear') { tryEl.hidden = true; return; } tryEl.hidden = false;
         const w = Object.assign({}, S.equip.wear); Object.keys(tryOn).forEach(sl => { w[sl] = { id: tryOn[sl], c: '#e0524d' }; });
         const n = Object.keys(tryOn).length;
-        tryEl.innerHTML = `<div class="pv">${P.renderPet(petCfg(w), { anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
+        tryEl.innerHTML = `<div class="pv wv-${subs.wear}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[subs.wear] || WEAR_VIEW.body, anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
       };
       const drawSub = () => {
         const c = SHOP_CATS.find(x => x[0] === cat), list = c[3];
@@ -81,7 +83,7 @@
       const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); };
       body.addEventListener('click', async (e) => {
         const c = e.target.closest('[data-c]'); if (c) { cat = c.dataset.c; all(); body.scrollTop = 0; return; }
-        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawGrid(); return; }
+        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawTry(); drawGrid(); return; }
         if (e.target.closest('#tryClear')) { Object.keys(tryOn).forEach(k => delete tryOn[k]); drawTry(); drawGrid(); return; }
         const buy = e.target.closest('[data-buy]'); if (buy) { if (buy.disabled) return; buy.disabled = true; const r = await act('buy', { item: buy.dataset.buy }, 'Đã mua! 🛍️'); if (!r.error) { PD.sfx && PD.sfx('buy'); } else buy.disabled = false; return; }
         const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); }

@@ -692,7 +692,7 @@
       ${['head', 'face', 'neck', 'body', 'back'].map(sl => { const col = wearCol(cfg, sl); return `<linearGradient id="wg_${sl}_${uid}" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${shade(col, .32)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -.3)}"/></linearGradient>`; }).join('')}
       <clipPath id="cbs_${uid}"><path d="${BODY_D}" transform="translate(200 330) scale(0.8696) translate(-200 -330)"/></clipPath>
     </defs>`;
-    const view = opt.view === 'head' ? '50 88 300 232' : '0 96 400 320';
+    const view = opt.view === 'head' ? '50 88 300 232' : /^[-\d. ]+$/.test(opt.view || '') ? ((v, k) => `${f1(200 + (v[0] - 200) * k)} ${f1(396 + (v[1] - 396) * k)} ${f1(v[2] * k)} ${f1(v[3] * k)}`)(opt.view.trim().split(/\s+/).map(Number), sc / .9) : '0 96 400 320';
     return `<svg class="pet ${opt.anim === false ? 'static' : ''} ex-normal" viewBox="${view}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${b.name}">
       ${defs}
       <ellipse class="pet-shadow" cx="200" cy="402" rx="${f1(160 * sc)}" ry="${f1(19 * sc)}" fill="url(#gs_${uid})"/>
