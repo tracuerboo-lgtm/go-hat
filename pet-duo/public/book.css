@@ -105,3 +105,7 @@
 .hp-card .home-editor .hpopts { flex: 1; min-height: 0; overflow-y: auto; padding: 0 2px 8px; }
 .hp-card > .btn.big { flex: none; margin-top: 8px; } .hp-card > .mini-link { flex: none; margin-top: 6px; }
 .mini-link { background: none; border: 0; box-shadow: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 2px; text-align: center; }
+
+/* bút: ngòi (đáy hình) đặt đúng điểm viết; chữ co theo nội dung để đo chính xác */
+.written { width: max-content; max-width: 100%; margin: 0 auto; }
+.pen { top: 0; transform: translateY(-26px) rotate(24deg); transform-origin: 14% 100%; } .pen.go { opacity: 1; transform: rotate(24deg); } .pen.away { opacity: 0; transform: translate(60px, -90px) rotate(46deg); }

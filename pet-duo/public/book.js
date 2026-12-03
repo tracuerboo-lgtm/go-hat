@@ -94,8 +94,10 @@
       written = true; st.name = n; btn.disabled = true; input.blur();
       const w = $('#written', el), pen = $('#pen', el), wrap = input.parentNode, ul = $('#penu path', el);
       w.textContent = n; input.style.visibility = 'hidden'; w.style.display = 'block';
-      const total = Math.min(3600, 1500 + n.length * 140), t0 = performance.now(), W = w.getBoundingClientRect().width || 120; pen.classList.add('go');
-      await new Promise(done => { const step = (now) => { const p = Math.min(1, (now - t0) / total); w.style.clipPath = `inset(-10% ${100 - p * 100}% -10% 0)`; pen.style.left = (p * W) + 'px'; pen.style.top = (-8 + Math.sin(p * 40) * 5) + 'px'; if (Math.random() < .35) sfx.write(); if (p < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step); });
+      const total = Math.min(3600, 1500 + n.length * 140), t0 = performance.now(); pen.classList.add('go');
+      // chữ nằm giữa ô: đo đúng vị trí & bề rộng chữ để ngòi bút bám sát nét đang viết
+      const tx = w.offsetLeft, tw = w.offsetWidth, base = w.offsetTop + w.offsetHeight * .82;
+      await new Promise(done => { const step = (now) => { const p = Math.min(1, (now - t0) / total); w.style.clipPath = `inset(-10% ${100 - p * 100}% -10% 0)`; pen.style.left = (tx + p * tw - 4) + 'px'; pen.style.top = (base - 58 + Math.sin(p * 44) * 3) + 'px'; if (Math.random() < .35) sfx.write(); if (p < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step); });
       ul.style.transition = 'stroke-dashoffset .5s'; ul.style.strokeDashoffset = 0; await new Promise(r => setTimeout(r, 500));
       pen.classList.remove('go'); pen.classList.add('away'); const stamp = $('#stamp', el); stamp.classList.add('on'); sfx.thump(); await new Promise(r => setTimeout(r, 600));
       btn.disabled = false; btn.textContent = '📕 Gập sách lại'; btn.classList.add('alt');
