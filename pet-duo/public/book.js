@@ -124,12 +124,17 @@
         if (pn && !p.next && !p.needs) pn.disabled = true; if (pn && p.needs) pn.disabled = !p.needs();
         return l;
       }
+      const frames = (k) => new Promise(r => { const f = (i) => (i <= 0 ? r() : requestAnimationFrame(() => f(i - 1))); f(k); });
       async function go(n, dir) {
         if (busy || n < 0 || n >= pages.length || cancelled) return; busy = true; sfx.flip(); hint.textContent = '';
         const nl = pageEl(n); const old = cur;
-        if (dir > 0) { nl.style.zIndex = 1; stack.appendChild(nl); old.style.zIndex = 2; void old.offsetWidth; old.classList.add('flipped'); }
-        else { nl.style.zIndex = 3; nl.classList.add('flipped'); stack.appendChild(nl); void nl.offsetWidth; nl.classList.remove('flipped'); }
-        await new Promise(r => setTimeout(r, 950)); old && old.remove(); nl.style.zIndex = ''; cur = nl; idx = n; busy = false; const m = pages[n].mount; scrollIntoView();
+        if (dir > 0) {
+          // trang mới nằm sẵn bên dưới và được vẽ xong TRƯỚC khi trang cũ bắt đầu lật (tránh nháy hình/chữ)
+          nl.style.zIndex = 1; stack.appendChild(nl); old.style.zIndex = 2; await frames(3); old.classList.add('flipped');
+        } else {
+          nl.style.zIndex = 3; nl.classList.add('flipped'); stack.appendChild(nl); await frames(3); nl.classList.remove('flipped');
+        }
+        await new Promise(r => setTimeout(r, 960)); old && old.remove(); cur = nl; idx = n; busy = false; scrollIntoView();
       }
       const scrollIntoView = () => { window.scrollTo(0, 0); };
       async function closeBook() {

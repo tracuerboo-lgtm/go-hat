@@ -109,3 +109,11 @@
 /* bút: ngòi (đáy hình) đặt đúng điểm viết; chữ co theo nội dung để đo chính xác */
 .written { width: max-content; max-width: 100%; margin: 0 auto; }
 .pen { top: 0; transform: translateY(-26px) rotate(24deg); transform-origin: 14% 100%; } .pen.go { opacity: 1; transform: rotate(24deg); } .pen.away { opacity: 0; transform: translate(60px, -90px) rotate(46deg); }
+
+/* lật trang không nháy: mỗi trang là một lớp GPU riêng, vẽ một lần rồi chỉ xoay */
+.leaf { will-change: transform; transform: translateZ(0); -webkit-transform-style: preserve-3d; }
+.leaf .face { -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translate3d(0, 0, .1px); will-change: transform; }
+.leaf .back { transform: rotateY(180deg) translate3d(0, 0, .1px); }
+.leaf.flipped { transform: rotateY(-180deg); }
+.scn-svg { shape-rendering: geometricPrecision; transform: translateZ(0); }
+.pgin, .scn, .cap { -webkit-font-smoothing: antialiased; }

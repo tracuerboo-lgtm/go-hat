@@ -6,7 +6,7 @@
   const O = '#35303f';
   const L = (w) => `stroke="${O}" stroke-width="${w || 2.4}" stroke-linejoin="round" stroke-linecap="round"`;
   const FONT = 'font-family="Baloo 2, Nunito, Segoe UI, sans-serif" font-weight="800"';
-  const DEFS = `<filter id="stk" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.4" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="0" dy="3" stdDeviation="2.2" flood-color="#3a1f3a" flood-opacity=".38" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  const DEFS = `<filter id="stk" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="0" dy="3" stdDeviation="1.8" flood-color="#3a1f3a" flood-opacity=".34" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   const wrap = (inner) => `<svg class="scn-svg" viewBox="0 0 470 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${DEFS}</defs>${inner}</svg>`;
   const stk = (inner) => `<g filter="url(#stk)">${inner}</g>`;
   const f1 = (n) => Math.round(n * 10) / 10;

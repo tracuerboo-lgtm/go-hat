@@ -46,6 +46,8 @@
     leaf: () => sh('M8 40 C6 18 20 6 42 6 C42 28 30 42 8 40Z', '#6cc57a') + `<path d="M10 38 Q22 26 34 14" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
     key: () => circ(15, 18, 10, '#ffd24d') + `<circle cx="15" cy="18" r="3.4" fill="#fff6e0" stroke="${O}" stroke-width="2.2"/>` + sh('M22 24 L42 44 M34 36 l5 -5 M39 41 l4 -4', 'none', 5).replace('fill="none"', 'fill="none"'),
     chili: () => sh('M30 8 C40 10 42 22 34 32 C28 40 16 44 8 42 C14 36 20 30 22 22 C23 14 25 9 30 8Z', '#e0524d') + `<path d="M30 8 C31 4 35 3 38 5" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 9 Q27 6 31 8 L30 12 Q26 11 24 9Z" fill="#6cc57a" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + hl('M28 18 q-1 7 -6 13'),
+    sound: () => sh('M6 18 H15 L26 9 V39 L15 30 H6Z', '#ffd24d') + `<path d="M32 17 q6 7 0 14 M37 12 q10 12 0 24" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+    mute: () => sh('M6 18 H15 L26 9 V39 L15 30 H6Z', '#c9bbb8') + `<path d="M33 18 l11 12 M44 18 l-11 12" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`,
     dice: () => rect(6, 6, 36, 36, 8, '#fff') + [[16, 16], [32, 16], [24, 24], [16, 32], [32, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${O}"/>`).join(''),
     clock: () => circ(24, 24, 18, '#fff6e0') + `<path d="M24 12 V24 L32 29" stroke="${O}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
     paw: () => I.walk(),
@@ -60,7 +62,7 @@
     '🎾': 'play', '⚽': 'play', '🧸': 'toy', '🤗': 'heart', '💗': 'heart', '💕': 'heart', '💖': 'heart', '💞': 'heart', '❤': 'heart', '💌': 'heart', '🥰': 'heart', '😇': 'heart',
     '🌳': 'tree', '🌲': 'tree', '🌱': 'leaf', '🍃': 'leaf', '🌿': 'leaf', '🪴': 'leaf', '😴': 'sleep', '💤': 'sleep', '☀': 'wake', '🛍': 'shop', '🛒': 'shop', '👕': 'wear',
     '📋': 'mission', '🎮': 'game', '🏠': 'home', '🏡': 'home', '🪙': 'coin', '⭐': 'star', '🌟': 'star', '🎯': 'star', '✨': 'sparkle', '🎉': 'sparkle', '🫧': 'bubbles',
-    '😊': 'mood', '🙂': 'mood', '😄': 'mood', '⚡': 'energy', '🔑': 'key', '🎲': 'dice', '🎁': 'gift', '🐾': 'paw', '📖': 'book', '📕': 'book', '📜': 'book', '⏱': 'clock', '🕒': 'clock', '✅': 'check', '✔': 'check',
+    '😊': 'mood', '🙂': 'mood', '😄': 'mood', '⚡': 'energy', '🔑': 'key', '🎲': 'dice', '🔊': 'sound', '🔇': 'mute', '🔈': 'sound', '🎁': 'gift', '🐾': 'paw', '📖': 'book', '📕': 'book', '📜': 'book', '⏱': 'clock', '🕒': 'clock', '✅': 'check', '✔': 'check',
   };
   const RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
   const key = (m) => m.replace(/[️‍]/g, '');
