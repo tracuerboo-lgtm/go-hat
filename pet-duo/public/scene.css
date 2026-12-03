@@ -58,3 +58,26 @@
 .tint::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(58,31,58,.45)); }
 .sleep-veil { position: absolute; inset: 0; background: rgba(40,30,100,.4); opacity: 0; transition: opacity 1s; pointer-events: none; } .scene.sleeping .sleep-veil { opacity: 1; }
 .conn { position: absolute; left: 10px; right: 10px; top: 10px; background: var(--rose); color: #fff; font-weight: 800; text-align: center; border-radius: 12px; border: 3px solid var(--brown); padding: 3px; display: none; z-index: 9; font-size: 13px; } .scene.offline .conn { display: block; }
+
+/* ===== ánh sáng: ban ngày lung linh / ban đêm có đèn dọi (spotlight) ===== */
+.lightfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lightfx > * { position: absolute; opacity: 0; transition: opacity 1.2s; }
+.lightfx .sunbeam { top: -6%; height: 96%; width: 18%; background: linear-gradient(180deg, rgba(255,246,196,.7), rgba(255,246,196,.18) 60%, transparent); mix-blend-mode: screen; transform-origin: 50% 0; filter: blur(3px); }
+.lightfx .b1 { left: 30%; transform: rotate(16deg); animation: beam 6s ease-in-out infinite alternate; } .lightfx .b2 { left: 44%; width: 12%; transform: rotate(22deg); animation: beam 7.5s ease-in-out -2s infinite alternate; } .lightfx .b3 { left: 54%; width: 22%; transform: rotate(10deg); animation: beam 9s ease-in-out -4s infinite alternate; }
+@keyframes beam { from { filter: blur(3px) brightness(.8); } to { filter: blur(5px) brightness(1.25); } }
+.lightfx .glow-win { left: 18%; top: 0; width: 64%; height: 38%; background: radial-gradient(60% 70% at 50% 28%, rgba(255,244,190,.55), transparent 72%); mix-blend-mode: screen; animation: glowp 5s ease-in-out infinite alternate; } @keyframes glowp { to { opacity: .6 !important; } }
+.lightfx .motes { inset: 0; } .lightfx .motes i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff, rgba(255,240,170,.9) 40%, transparent 72%); box-shadow: 0 0 8px 2px rgba(255,236,150,.7); opacity: 0; animation: mote 7s ease-in-out var(--d) infinite; }
+@keyframes mote { 0% { opacity: 0; transform: translate(0, 10px) scale(.6); } 20% { opacity: 1; } 50% { opacity: .5; transform: translate(var(--x), -18px) scale(1.1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--x) * -.6), -42px) scale(.6); } }
+.lightfx .motes { opacity: 0; transition: opacity 1.2s; }
+/* ban ngày: tia nắng + bụi sáng lung linh */
+.scene[data-phase="day"] .lightfx .sunbeam { opacity: .75; } .scene[data-phase="day"] .lightfx .glow-win { opacity: .9; } .scene[data-phase="day"] .lightfx .motes { opacity: 1; }
+.scene[data-phase="dusk"] .lightfx .sunbeam { opacity: .4; filter: sepia(.7) saturate(2) blur(3px); } .scene[data-phase="dusk"] .lightfx .glow-win { opacity: .5; } .scene[data-phase="dusk"] .lightfx .motes { opacity: .6; }
+/* ban đêm: đèn dọi từ trần xuống chỗ bé, xung quanh vẫn tối */
+.lightfx .spot { left: 50%; top: 0; width: 86%; height: 100%; transform: translateX(-50%); background: linear-gradient(180deg, rgba(255,238,190,.36), rgba(255,236,180,.2) 55%, rgba(255,230,170,.08)); clip-path: polygon(46% 0, 54% 0, 90% 86%, 10% 86%); mix-blend-mode: screen; filter: blur(9px); animation: spotb 4.5s ease-in-out infinite alternate; }
+@keyframes spotb { from { filter: blur(9px) brightness(.9); } to { filter: blur(11px) brightness(1.15); } }
+.lightfx .spot-pool { left: 50%; bottom: 10%; width: 78%; height: 22%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(255,240,196,.5), rgba(255,226,150,.22) 55%, transparent 72%); mix-blend-mode: screen; filter: blur(4px); }
+.lightfx .spot-lamp { left: 50%; top: 0; width: 50px; transform: translateX(-50%); height: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.scene[data-phase="night"] .lightfx .spot, .scene[data-phase="night"] .lightfx .spot-pool, .scene[data-phase="night"] .lightfx .spot-lamp { opacity: 1; }
+.scene[data-phase="night"] .lightfx .motes { opacity: .7; } .scene[data-phase="night"] .lightfx .motes i { background: radial-gradient(circle, #fff, rgba(255,246,200,.8) 40%, transparent 72%); }
+.scene[data-phase="dusk"] .lightfx .spot, .scene[data-phase="dusk"] .lightfx .spot-pool { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .lightfx * { animation: none !important; } }
