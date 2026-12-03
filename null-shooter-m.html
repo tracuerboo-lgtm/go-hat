@@ -32,7 +32,7 @@ addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 // Every player name has its own profile: progress keys are stored per name; settings and the shared local board stay global.
-const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills','nullBoss2','nullTrial','nullTrialDay','nullTicket'];
+const PKEYS=['nullWallet','nullTotal','nullWOwn','nullOwn','nullAtt','nullGren','nullQ','nullDD','nullDB','nullPts','nullAch','nullBestDmg','nullSkin','nullWpn','nullbest','nullKills','nullBoss2','nullTrial','nullTrialDay','nullTicket','nullTrialLife'];
 const PSET=new Set(PKEYS);
 const PROF=(()=>{try{return (localStorage.getItem('nullname')||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,8)||'PLAYER'}catch(e){return 'PLAYER'}})();
 const pkey=k=>PSET.has(k)?k+'@'+PROF:k;
@@ -345,7 +345,7 @@ function trialTap(k){
   if(trialTaps<11){sfx.no();selMsg="CAN'T BE UNLOCKED";selMsgT=100;return}
   trialTaps=0;
   if(store.get('nullTrialLife','')==='1'){sfx.no();selMsg='DA DUNG THU ROI - CHI 1 LAN DUY NHAT';selMsgT=160;return}
-  store.set('nullTrialLife','1');   // one trial for the whole life of the game (kept outside the per-name profiles)
+  store.set('nullTrialLife','1');   // one trial per player name, for the whole life of that profile
   trialLeft=2;store.set('nullTrial',String(trialLeft));
   wsel=k;pend=null;cur=effStats(k);sfx.ok();selFlash=12;selMsg='DUNG THU 2 VAN - LINH KIEN MIEN PHI';selMsgT=220;focusSel();
 }                                               // unlocked by points: can be bought
