@@ -3,7 +3,7 @@
   'use strict';
   const H = root.HOME;
   const POS = { food: 19, water: 81, bed: 37, center: 50, toy: 62, outR: 135, outL: -35 };
-  let R = null, el = null, cur = 50, running = false, q = [], sleeping = false, idleT = null, mood = 'normal', equip = {}, stopped = false;
+  let R = null, el = null, cur = 50, running = false, held = false, inScene = false, q = [], sleeping = false, idleT = null, mood = 'normal', equip = {}, stopped = false;
   const ext = new Set(); let exOverride = '';
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const anim = (e, k, o) => { try { return e.animate(k, Object.assign({ fill: 'forwards', easing: 'ease-in-out' }, o)).finished.catch(() => {}); } catch (err) { return wait((o && o.duration) || 0); } };
@@ -27,13 +27,14 @@
 
   /* ----- di chuyển ----- */
   async function walkTo(x, o) {
-    o = o || {}; const dist = Math.abs(x - cur); if (dist < 1.2 || stopped) { cur = x; R.petBox.style.left = x + '%'; return; }
+    o = o || {}; if (held) return; const dist = Math.abs(x - cur); if (dist < 1.2 || stopped) { cur = x; R.petBox.style.left = x + '%'; return; }
     const dir = x > cur ? 1 : -1, dur = dist / (o.run ? 38 : 17) * 1000;
     R.petBox.style.setProperty('--lean', (dir * 5) + 'deg'); setExt('walking', true); if (o.run) setExt('running', true);
     await anim(R.petBox, [{ left: cur + '%' }, { left: x + '%' }], { duration: dur, easing: 'linear' });
+    if (held) return;
     R.petBox.style.left = x + '%'; cur = x; setExt('walking', false); setExt('running', false); R.petBox.style.setProperty('--lean', '0deg');
   }
-  async function jump(h, ms) { await anim(R.petBox, [{ transform: 'translateX(-50%) translateY(0) scale(1.04,.92)' }, { transform: `translateX(-50%) translateY(${-h}px) scale(.96,1.06)`, offset: .5 }, { transform: 'translateX(-50%) translateY(0) scale(1.05,.9)' }], { duration: ms || 600, easing: 'ease-out' }); R.petBox.style.transform = 'translateX(-50%)'; }
+  async function jump(h, ms) { if (held) return; await anim(R.petBox, [{ transform: 'translateX(-50%) translateY(0) scale(1.04,.92)' }, { transform: `translateX(-50%) translateY(${-h}px) scale(.96,1.06)`, offset: .5 }, { transform: 'translateX(-50%) translateY(0) scale(1.05,.9)' }], { duration: ms || 600, easing: 'ease-out' }); if (held) return; R.petBox.style.transform = 'translateX(-50%)'; }
   const bowlEl = (k) => el.querySelector(k === 'food' ? '.bowl-food' : '.bowl-water');
   const setBowl = (k, full) => bowlEl(k).classList.toggle('full', !!full);
   async function emptyBowl(k, ms) { const f = bowlEl(k).querySelector(k === 'food' ? '.food' : '.water'); if (f) await anim(f, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.05)' }], { duration: ms }); setBowl(k, false); if (f) f.getAnimations().forEach(a => a.cancel()); }
@@ -179,14 +180,78 @@
 
   /* ----- hàng đợi ----- */
   async function pump() {
-    if (running) return; running = true;
-    while (q.length && !stopped) { const [name, v] = q.shift(); const f = SCENES[name]; if (f) { try { await f(v); } catch (e) { console.error(e); } } }
+    if (running || held) return; running = true;
+    while (q.length && !stopped && !held) { const [name, v] = q.shift(); const f = SCENES[name]; if (f) { inScene = true; try { await f(v); } catch (e) { console.error(e); } inScene = false; } }
     running = false; setExt('walking', false); setEx('');
+  }
+
+
+  /* ----- nhấc bé lên: ấn giữ → bé bay theo ngón tay, chân tay đung đưa theo hướng kéo; thả ra bé rơi xuống sàn ----- */
+  function bindGrab(scene) {
+    if (scene._grab) return; scene._grab = true;
+    let tm = 0, pid = null, sx = 0, sy = 0, g = null, justHeld = false;
+    const pt = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top, W: s.width, H: s.height }; };
+    const inPet = (e) => { if (!R || !R.petBox) return false; const r = R.petBox.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height; return px > .12 && px < .88 && py > .05 && py < .98; };
+    const endTimer = () => { clearTimeout(tm); tm = 0; };
+    function lift(e) {
+      if (!R || stopped || inScene || q.length || sleeping || g) return;
+      const p = petRect(), P = pt(e);
+      R.petBox.getAnimations().forEach(a => a.cancel());
+      ['walking', 'running', 'begging', 'stretch', 'lookl', 'lookr', 'act-shake'].forEach(c => setExt(c, false));
+      held = true; setExt('held', true); setEx('happy'); scene.classList.add('holding');
+      const b = R.petBox.style; b.left = p.cx + 'px'; b.bottom = 'auto'; b.top = p.top + 'px'; b.transformOrigin = '50% 18%';
+      g = { dx: P.x - p.cx, dy: P.y - p.top, x: p.cx, y: p.top, tx: p.cx, ty: p.top, ground: p.top, w: p.width, h: p.height, vx: 0, vy: 0, raf: 0, last: performance.now() };
+      try { scene.setPointerCapture(pid); } catch (err) { /* bỏ qua */ }
+      try { navigator.vibrate && navigator.vibrate(18); } catch (err) { /* bỏ qua */ }
+      Stage.onVoice && Stage.onVoice('touch'); emoji(['💗'], p.cx, p.top, 1);
+      const tick = (now) => {
+        if (!g) return; const dt = Math.min(48, now - g.last) || 16; g.last = now;
+        const ox = g.x, oy = g.y, k = 1 - Math.pow(.0009, dt / 1000);
+        g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k;
+        const vx = (g.x - ox) / dt * 16, vy = (g.y - oy) / dt * 16;      // px mỗi khung ~60fps
+        g.vx += (Math.max(-1, Math.min(1, vx / 9)) - g.vx) * .22; g.vy += (Math.max(-1, Math.min(1, vy / 9)) - g.vy) * .22;
+        const bs = R.petBox.style; bs.left = g.x + 'px'; bs.top = g.y + 'px';
+        bs.transform = `translateX(-50%) rotate(${(g.vx * 13).toFixed(2)}deg) scale(${(1 - Math.abs(g.vx) * .03).toFixed(3)}, ${(1.03 + Math.abs(g.vy) * .03).toFixed(3)})`;
+        bs.setProperty('--vx', g.vx.toFixed(3)); bs.setProperty('--vy', g.vy.toFixed(3));
+        g.raf = requestAnimationFrame(tick);
+      };
+      g.raf = requestAnimationFrame(tick);
+    }
+    async function drop() {
+      if (!g) return; const d = g; g = null; cancelAnimationFrame(d.raf);
+      const W = scene.getBoundingClientRect().width, bs = R.petBox.style, from = d.y, dist = Math.max(0, d.ground - from);
+      bs.setProperty('--vx', 0); bs.setProperty('--vy', 0);
+      const xPct = Math.max(12, Math.min(88, d.x / W * 100));
+      bs.left = (xPct / 100 * W) + 'px';
+      if (dist > 3) await anim(R.petBox, [{ top: from + 'px', transform: bs.transform }, { top: d.ground + 'px', transform: 'translateX(-50%) rotate(0deg) scale(1,1)' }], { duration: Math.min(620, 200 + dist * .9), easing: 'cubic-bezier(.5,0,.9,.6)' });
+      R.petBox.getAnimations().forEach(a => a.cancel());
+      bs.left = xPct + '%'; bs.top = ''; bs.bottom = ''; bs.transformOrigin = ''; bs.transform = 'translateX(-50%)'; cur = xPct;
+      held = false; setExt('held', false); scene.classList.remove('holding');
+      const p = petRect(); emoji(['✨'], p.cx, p.bottom - p.height * .1, 2);
+      if (dist > 3) await anim(R.petBox, [{ transform: 'translateX(-50%) scale(1.08,.86)' }, { transform: 'translateX(-50%) scale(.97,1.06)', offset: .55 }, { transform: 'translateX(-50%) scale(1,1)' }], { duration: 360, easing: 'ease-out' });
+      R.petBox.getAnimations().forEach(a => a.cancel()); bs.transform = 'translateX(-50%)'; setEx('');
+      pump();
+    }
+    scene.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || !inPet(e) || tm || g) return; pid = e.pointerId; sx = e.clientX; sy = e.clientY;
+      tm = setTimeout(() => { tm = 0; lift(e); }, 380);
+    });
+    scene.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      if (tm) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) endTimer(); return; }
+      if (!g) return; const P = pt(e);
+      g.tx = Math.max(g.w * .3, Math.min(P.W - g.w * .3, P.x - g.dx + g.w * 0)); g.ty = Math.max(-g.h * .15, Math.min(g.ground + g.h * .02, P.y - g.dy));
+      if (e.cancelable) e.preventDefault();
+    });
+    const up = (e) => { if (e.pointerId !== pid) return; endTimer(); pid = null; if (g) { justHeld = true; setTimeout(() => { justHeld = false; }, 350); try { scene.releasePointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ } drop(); } };
+    scene.addEventListener('pointerup', up); scene.addEventListener('pointercancel', up);
+    scene.addEventListener('click', (e) => { if (justHeld) { e.stopPropagation(); e.preventDefault(); justHeld = false; } }, true);
+    scene.addEventListener('contextmenu', (e) => { if (inPet(e)) e.preventDefault(); });
   }
 
   const Stage = {
     onChange: null, POS,
-    mount(refs, scene, eq, state) { stop(); R = refs; el = scene; equip = eq || {}; stopped = false; cur = 50; q = []; running = false; ext.clear(); exOverride = ''; sleeping = !!(state && state.sleeping); if (sleeping) { cur = POS.bed; R.petBox.style.left = POS.bed + '%'; bedPose(true); ext.add('curled'); } scheduleIdle(); },
+    mount(refs, scene, eq, state) { stop(); R = refs; el = scene; held = false; inScene = false; bindGrab(scene); equip = eq || {}; stopped = false; cur = 50; q = []; running = false; ext.clear(); exOverride = ''; sleeping = !!(state && state.sleeping); if (sleeping) { cur = POS.bed; R.petBox.style.left = POS.bed + '%'; bedPose(true); ext.add('curled'); } scheduleIdle(); },
     setEquip(eq) { equip = eq || {}; },
     play(name, variant) { if (!R) return; if (q.length > 5) q.shift(); q.push([name === 'sleep' ? 'sleep' : name, variant]); pump(); },
     // đồng bộ trạng thái ngủ/thức (kể cả khi vào lại phòng)

@@ -92,3 +92,8 @@
 .prop.bowl-food::after, .prop.bowl-water::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -6%; height: 22%; border-radius: 50%; background: radial-gradient(ellipse, rgba(58,31,58,.34), transparent 70%); z-index: -1; }
 .dec.rugd::after { content: ""; position: absolute; left: 3%; right: 3%; bottom: -4%; height: 16%; border-radius: 50%; background: radial-gradient(ellipse, rgba(58,31,58,.26), transparent 72%); z-index: -1; }
 .propsF .prop, .rugl .dec { transform: translateZ(0); }
+
+/* nhấc bé lên bằng cách ấn giữ */
+.petwrap > .pet-box { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.scene.holding .petwrap { z-index: 3; } .scene.holding { cursor: grabbing; }
+.scene.holding .pet-shadow { opacity: .35; }
