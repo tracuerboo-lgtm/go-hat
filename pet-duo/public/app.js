@@ -273,7 +273,7 @@
   {
     const pf = $('.playframe'), fab = $('#menuFab');
     const q = new URLSearchParams(location.search).get('layout');
-    let L = ['side', 'dock', 'fab'].includes(q) ? q : store.get('petduo.layout', 'dock');
+    let L = ['side', 'dock', 'fab'].includes(q) ? q : store.get('petduo.layout', 'side');
     if (['side', 'dock', 'fab'].includes(q)) store.set('petduo.layout', q);
     pf.dataset.layout = L;
     const setOpen = (o) => { pf.classList.toggle('menu-open', o); fab.setAttribute('aria-expanded', String(o)); };
