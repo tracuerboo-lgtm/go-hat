@@ -20,7 +20,7 @@
   const WEAR_SLOTS = [['head', 'Mũ'], ['face', 'Kính'], ['neck', 'Cổ'], ['body', 'Áo'], ['back', 'Lưng']];
 
   const items = [];
-  const add = (cat, slot, id, name, price, extra) => items.push(Object.assign({ id, cat, slot, name, price, free: price === 0 }, extra || {}));
+  const add = (cat, slot, id, name, price, extra) => items.push(Object.assign({ id, cat, slot, name, price, free: price === 0 && !(extra && extra.drop) }, extra || {}));
   // trang trí nhà
   [['frame_flower', 'wallL', 'Tranh hoa', 0], ['mirror', 'wallR', 'Gương tròn', 0], ['lantern', 'ceil', 'Đèn lồng giấy', 0], ['basket', 'floorL', 'Giỏ mây', 0], ['cushion', 'floorR', 'Gối tựa', 0], ['rug_stripe', 'rug', 'Thảm sọc', 0],
     ['frame_sun', 'wallL', 'Tranh hoàng hôn', 0], ['frame_cat', 'wallL', 'Tranh mèo', 60], ['clock', 'wallL', 'Đồng hồ treo tường', 80], ['pennants', 'wallL', 'Cờ đuôi nheo', 70],
@@ -42,6 +42,7 @@
   [['water_blue', 'Bát nước xanh', 0], ['water_glass', 'Bát nước thủy tinh', 60], ['water_mug', 'Cốc nước', 80], ['water_pink', 'Bát nước hồng', 70], ['water_fountain', 'Đài phun nước', 180]].forEach(([id, name, price]) => add('bowl', 'water', id, name, price));
   // đồ chơi (bonus = số điểm vui thêm mỗi lần chơi)
   [['toy_ball', 'Quả bóng', 0, 0], ['toy_yarn', 'Cuộn len', 40, 2], ['toy_mouse', 'Chuột bông', 60, 3], ['toy_duck', 'Vịt cao su', 80, 4], ['toy_bone', 'Xương cao su', 70, 4], ['toy_wand', 'Cần câu lông vũ', 120, 6]].forEach(([id, name, price, bonus]) => add('toy', 'toy', id, name, price, { bonus }));
+  [['toy_fish', 'Cá bông', 4], ['toy_bear', 'Gấu bông', 5], ['toy_cheese', 'Miếng phô mai', 4], ['toy_star', 'Ngôi sao nhún', 5], ['toy_bell', 'Chuông vàng', 4], ['toy_carrot', 'Cà rốt vải', 5]].forEach(([id, name, bonus]) => add('toy', 'toy', id, name, 0, { bonus, drop: true })); // đồ chơi sưu tầm: chỉ nhận được từ mini game
   // quà & đồ ăn dùng 1 lần
   [['pate', 'Pate cá hồi', 30, 'Cho ăn: +50 no, +8 vui'], ['snack_bone', 'Xương gặm thơm', 25, 'Thưởng: +24 vui, +8 no'], ['milk', 'Sữa dê ấm', 20, 'Uống: +50 nước, +5 vui']].forEach(([id, name, price, desc]) => add('gift', 'gift', id, name, price, { consumable: true, desc }));
 

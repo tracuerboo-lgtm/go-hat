@@ -41,7 +41,7 @@
     openPanel('Cửa hàng', body => {
       const draw = () => {
         $('#mCoins', panel).textContent = S.coins;
-        const items = C.items.filter(i => i.cat === tab);
+        const items = C.items.filter(i => i.cat === tab && !i.drop);
         body.innerHTML = `<div class="tabs2">${SHOP_TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
           <div class="grid-items">${items.map(it => {
             const have = owned(it.id), cons = it.consumable, afford = S.coins >= it.price;
@@ -145,7 +145,7 @@
       const left = S.gameCap - S.gameCoins;
       body.innerHTML = `<p class="hint">Xu mini game hôm nay: <b>${S.gameCoins}/${S.gameCap}</b>${left <= 0 ? ' — đã đủ cho hôm nay, vẫn chơi vui được nhé!' : ''}</p>` +
         Object.entries(C.GAMES).map(([id, g]) => `<button class="gamecard" data-g="${id}"><b>${{ catch: '🍪', memory: '🃏', whack: '🐭' }[id]} ${esc(g.name)}</b><small>${{ catch: 'Kéo ngang để bé hứng bánh quy rơi, tránh ớt cay. 30 giây.', memory: 'Lật thẻ tìm các đôi thú cưng giống nhau. Càng nhanh càng nhiều xu.', whack: 'Chạm vào chuột nghịch ngợm trước khi nó chạy mất. 30 giây.' }[id]}</small><span>Tối đa ${g.max} xu/ván</span></button>`).join('');
-      $$('[data-g]', body).forEach(b => b.onclick = () => { const id = b.dataset.g; closePanel(); root.Games.start(id, { pet: petCfg(), left: Math.max(0, S.gameCap - S.gameCoins), onDone: async (score) => { const r = await call('game', { game: id, score }); if (r.error) PD.toast(r.error, 'bad'); else PD.toast(`Được ${score} điểm → +${r.coins} xu! 🎮${r.capped ? ' (đủ trần hôm nay)' : ''}`, 'good', 4200); } }); });
+      $$('[data-g]', body).forEach(b => b.onclick = () => { const id = b.dataset.g; closePanel(); root.Games.start(id, { pet: petCfg(), drops: C.items.filter(i => i.drop && !owned(i.id)).map(i => i.id), left: Math.max(0, S.gameCap - S.gameCoins), onDone: async (score, toy) => { const r = await call('game', { game: id, score, toy }); if (r.error) PD.toast(r.error, 'bad'); else PD.toast(`Được ${score} điểm → +${r.coins} xu! 🎮${r.capped ? ' (đủ trần hôm nay)' : ''}${toy ? ' Có thêm đồ chơi mới trong kho!' : ''}`, 'good', 4200); } }); });
     }, 'games');
   }
 

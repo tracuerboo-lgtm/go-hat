@@ -275,7 +275,9 @@
     gain = Math.max(0, Math.min(gain, C.GAME_DAILY_CAP - d.gameCoins));
     d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1;
     pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} chơi ${g.name}: ${score} điểm, nhận ${gain} xu 🎮` });
-    return { ok: true, coins: gain, capped: d.gameCoins >= C.GAME_DAILY_CAP };
+    let toy = null; const ti = b.toy && C.BY_ID[b.toy];
+    if (ti && ti.drop && !owned(room, ti.id)) { room.inv[ti.id] = 1; toy = ti.id; pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} nhặt được đồ chơi mới: ${ti.name} 🧸` }); }
+    return { ok: true, coins: gain, capped: d.gameCoins >= C.GAME_DAILY_CAP, toy };
   }
 
   /* ---------- một cửa vào cho server và bản chơi thử ---------- */

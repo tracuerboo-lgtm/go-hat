@@ -9,6 +9,12 @@
   const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
   const sfx = (n, a, b) => { if (root.PDMusic) root.PDMusic.sfx(n, a, b); };
   const headSvg = (cfg, cls) => P.renderPet(Object.assign({}, cfg, { growth: 1 }), { view: 'head', anim: false }).replace(/^<svg class="pet[^"]*"/, `<svg class="pet static ${cls || 'ex-happy'}"`);
+  // đồ chơi sưu tầm: mỗi ván tối đa 1 món, xác suất p, chọn ngẫu nhiên trong các món chưa có
+  let gotToy = null;
+  const rollToy = (opt, p) => { gotToy = null; const L = opt.drops || []; return L.length && Math.random() < p ? L[Math.floor(Math.random() * L.length)] : null; };
+  const toyIcon = (id) => (root.HOME && root.HOME.toySvg ? root.HOME.toySvg(id) : '');
+  const toyName = (id) => (C.BY_ID[id] || {}).name || 'đồ chơi';
+  const collect = (st, id, x, y) => { gotToy = id; sfx('win', 3); pop(st, x, y, 'Đồ chơi mới!', 'toy'); const f = document.createElement('div'); f.className = 'toyget'; f.innerHTML = toyIcon(id) + `<b>${toyName(id)}</b>`; st.appendChild(f); setTimeout(() => f.remove(), 1700); };
   const breedSize = (cfg) => (P.BREED_BY_ID[cfg.breed] || { size: 1 }).size;
 
   const META = {
@@ -46,11 +52,11 @@
     card.innerHTML = `<div class="gx-conf" id="gConf"></div><div class="gx-res"><div class="gx-ribbon big"><span>Hết giờ!</span></div>
       <div class="gx-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="--i:${i}">${IC.svg('star')}</span>`).join('')}</div>
       <div class="gx-score"><small>Điểm của bạn</small><b>${score}</b></div>
-      <div class="gx-reward">${IC.svg('coin')}<span>+${gain} xu</span></div><p class="gx-note">${note}</p>
+      <div class="gx-reward">${IC.svg('coin')}<span>+${gain} xu</span></div>${gotToy ? `<div class="gx-toy"><span class="gx-toyi">${toyIcon(gotToy)}</span><span><small>Đồ chơi mới đã vào kho!</small><b>${toyName(gotToy)}</b></span></div>` : ''}<p class="gx-note">${note}</p>
       <button class="btn" id="gOk">Nhận xu</button></div>`;
     sfx('win', stars); for (let i = 0; i < Math.min(6, Math.ceil(gain / 6)); i++) later(() => sfx('coin'), 700 + i * 110);
     if (stars >= 2) { const cf = $('#gConf', ov); for (let i = 0; i < 26; i++) { const p = document.createElement('i'); p.style.cssText = `left:${rnd(4, 96)}%;background:${['#ffd24d', '#f4607e', '#5fb3e8', '#6cc57a', '#8a6fd6'][i % 5]};animation-delay:${rnd(0, .8)}s;animation-duration:${rnd(1.6, 2.6)}s`; cf.appendChild(p); } }
-    $('#gOk', ov).onclick = () => { sfx('coin'); stop(); opt.onDone && opt.onDone(score); };
+    $('#gOk', ov).onclick = () => { sfx('coin'); stop(); opt.onDone && opt.onDone(score, gotToy); };
   }
 
   /* ---------- phông nền ---------- */
@@ -87,17 +93,19 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     const meta = META.catch, sh = shell(meta, catchBg()), st = sh.st; st.classList.add('g-catch');
     st.insertAdjacentHTML('beforeend', `<div class="catcher" id="cat"><div class="cface">${headSvg(opt.pet)}</div><svg class="basket" viewBox="0 0 90 40"><path d="M6 8 H84 L74 36 Q45 42 16 36Z" fill="#d9a56e" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/><path d="M14 18 H76 M18 27 H72" stroke="#a8704a" stroke-width="3" opacity=".7"/><rect x="2" y="4" width="86" height="9" rx="4.5" fill="#e8c28a" stroke="#4a2c2a" stroke-width="4"/></svg></div>`);
     await sh.start(); if (!ov) return;
-    const cat = $('#cat', st); let x = .5, score = 0, combo = 0, items = [], spawn = 0, last = performance.now(), elapsed = 0;
+    const cat = $('#cat', st); let x = .5, score = 0, combo = 0, items = [], spawn = 0, last = performance.now(), elapsed = 0; const toyId = rollToy(opt, .18), toyAt = rnd(5000, 21000); let toySent = false;
     const move = (e) => { const r = st.getBoundingClientRect(); x = Math.max(.1, Math.min(.9, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width)); };
     st.addEventListener('pointermove', move); st.addEventListener('pointerdown', move);
     countdown(meta.sec, () => finish(meta, score, opt));
     const loop = (now) => {
       if (!ov || over) return; const dt = Math.min(50, now - last); last = now; elapsed += dt; const Hh = st.clientHeight, W = st.clientWidth;
       cat.style.left = (x * 100) + '%'; spawn -= dt;
+      if (toyId && !toySent && elapsed >= toyAt) { toySent = true; const el = document.createElement('span'); el.className = 'fall toyfall'; el.innerHTML = toyIcon(toyId); const fx = rnd(.2, .8); el.style.left = (fx * 100) + '%'; st.appendChild(el); items.push({ el, fx, y: -40, toy: true, v: .17 }); }
       if (spawn <= 0) { spawn = Math.max(380, 780 - elapsed / 60); const bad = Math.random() < .2, el = document.createElement('span'); el.className = 'fall'; el.innerHTML = IC.svg(bad ? 'chili' : 'treat'); const fx = rnd(.1, .9); el.style.left = (fx * 100) + '%'; st.appendChild(el); items.push({ el, fx, y: -40, bad, v: rnd(.16, .26) + elapsed / 90000 }); }
       items = items.filter(it => {
         it.y += it.v * dt; it.el.style.transform = `translate(-50%, ${it.y}px) rotate(${it.y * 1.1}deg)`;
         if (it.y > Hh - 96 && it.y < Hh - 34 && Math.abs(it.fx - x) < .14) {
+          if (it.toy) { collect(st, toyId, it.fx * W, Hh - 120); it.el.remove(); cat.classList.add('yum'); return false; }
           if (it.bad) { combo = 0; sfx('ouch'); if (root.PDMusic) root.PDMusic.voice(opt.pet.form, 1, breedSize(opt.pet), 'ouch'); } else { combo++; sfx('yum', combo); }
           score = Math.max(0, score + (it.bad ? -2 : 1)); setScore(score); pop(st, it.fx * W, Hh - 110, it.bad ? '-2' : (combo >= 3 ? `+1 x${combo}` : '+1'), it.bad ? 'bad' : ''); it.el.remove(); cat.classList.remove('hit', 'yum'); void cat.offsetWidth; cat.classList.add(it.bad ? 'hit' : 'yum'); return false;
         }
@@ -116,7 +124,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     const cards = pool.concat(pool).map(c => Object.assign({}, c)).sort(() => Math.random() - .5);
     st.insertAdjacentHTML('beforeend', `<div class="mgrid">${cards.map((c, k) => `<button class="mcard" data-k="${k}" aria-label="Thẻ ${k + 1}"><span class="back">${IC.svg('paw')}<i class="shine"></i></span><span class="face">${headSvg(c.cfg)}</span></button>`).join('')}</div><div class="mstat"><span id="mMoves">0 lượt</span><span id="mPairs">0/6 đôi</span></div>`);
     await sh.start(); if (!ov) return;
-    let open = [], matched = 0, mistakes = 0, moves = 0, lock = false, done = false; const t0 = performance.now();
+    const toyId = rollToy(opt, .2), toyMatch = 1 + Math.floor(Math.random() * 6); let open = [], matched = 0, mistakes = 0, moves = 0, lock = false, done = false; const t0 = performance.now();
     const clock = setInterval(() => { if (!ov) clearInterval(clock); else { const e = $('#gTime', ov); if (e) e.textContent = Math.round((performance.now() - t0) / 1000); } }, 400); timers.push(clock);
     const end = () => { done = true; clearInterval(clock); const sec = (performance.now() - t0) / 1000, sc = Math.max(10, Math.round(100 - sec * 1.1 - mistakes * 3)); setScore(sc); later(() => finish(meta, sc, opt), 900); };
     $('.mgrid', st).addEventListener('click', e => {
@@ -126,7 +134,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
         lock = true; moves++; $('#mMoves', st).textContent = moves + ' lượt'; const [a, c] = open;
         if (cards[+a.dataset.k].pair === cards[+c.dataset.k].pair) {
           const col = PAIR_COL[matched % PAIR_COL.length]; later(() => { [a, c].forEach(el => { el.style.setProperty('--pc', col); el.classList.add('ok'); const sp = document.createElement('i'); sp.className = 'burst'; el.appendChild(sp); setTimeout(() => sp.remove(), 700); }); sfx('match', matched); }, 280);
-          matched++; open = []; later(() => { lock = false; }, 320); $('#mPairs', st).textContent = matched + '/6 đôi'; setScore(matched * 10); if (matched === 6) end();
+          matched++; if (toyId && matched === toyMatch) { const rr = a.getBoundingClientRect(), sr = st.getBoundingClientRect(); later(() => collect(st, toyId, rr.left - sr.left + rr.width, rr.top - sr.top), 420); } open = []; later(() => { lock = false; }, 320); $('#mPairs', st).textContent = matched + '/6 đôi'; setScore(matched * 10); if (matched === 6) end();
         } else { mistakes++; later(() => { a.classList.add('no'); c.classList.add('no'); sfx('wrong'); }, 380); later(() => { a.classList.remove('on', 'no'); c.classList.remove('on', 'no'); open = []; lock = false; sfx('flip'); }, 1050); }
       }
     });
@@ -140,14 +148,14 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     const meta = META.whack, sh = shell(meta, whackBg()), st = sh.st; st.classList.add('g-whack');
     st.insertAdjacentHTML('beforeend', `<div class="holes">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-i="${i}" aria-label="Lỗ ${i + 1}"><span class="turf"><i></i><i></i><i></i></span><span class="mound"></span><span class="pit"></span><span class="who"><span class="rise"></span></span><span class="specks"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>`);
     await sh.start(); if (!ov) return;
-    let score = 0, streak = 0; const holes = [...st.querySelectorAll('.hole')], form = opt.pet.form, sz = breedSize(opt.pet);
+    const toyId = rollToy(opt, .2), toyAt = Date.now() + rnd(5000, 21000); let toyOut = false; let score = 0, streak = 0; const holes = [...st.querySelectorAll('.hole')], form = opt.pet.form, sz = breedSize(opt.pet);
     countdown(meta.sec, () => finish(meta, score, opt));
     const popUp = () => {
       if (over || !ov) return; const h = holes[Math.floor(Math.random() * 9)];
       if (!h.classList.contains('up') && !h.classList.contains('warn')) {
-        const nice = Math.random() < .18; h.dataset.t = nice ? 'cat' : 'mouse'; h.querySelector('.rise').innerHTML = (nice ? `<div class="sleepy">${headSvg(opt.pet, 'ex-sleep fxs-zzz')}</div>` : MOUSE) + STARS;
+        const isToy = toyId && !toyOut && Date.now() >= toyAt; if (isToy) toyOut = true; const nice = !isToy && Math.random() < .18; h.dataset.t = isToy ? 'toy' : nice ? 'cat' : 'mouse'; h.querySelector('.rise').innerHTML = (isToy ? `<div class="toypop">${toyIcon(toyId)}</div>` : nice ? `<div class="sleepy">${headSvg(opt.pet, 'ex-sleep fxs-zzz')}</div>` : MOUSE) + STARS; h.classList.toggle('istoy', !!isToy);
         const first = !h.classList.contains('dug'); h.classList.add('warn'); sfx('rumble'); if (first) { h.classList.add('dug', 'digging'); later(() => h.classList.remove('digging'), 650); }          // đất rung nhẹ trước khi chuột chui lên
-        later(() => { h.classList.remove('warn'); h.classList.add('up'); sfx('boing'); if (!nice && Math.random() < .5) later(() => sfx('squeak'), 160); later(() => h.classList.remove('up'), rnd(760, 1150)); }, first ? 560 : 300);
+        later(() => { h.classList.remove('warn'); h.classList.add('up'); sfx('boing'); if (!nice && Math.random() < .5) later(() => sfx('squeak'), 160); later(() => h.classList.remove('up'), isToy ? 1500 : rnd(760, 1150)); }, first ? 560 : 300);
       }
       later(popUp, rnd(380, 680));
     };
@@ -155,6 +163,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     st.addEventListener('pointerdown', e => {
       const sr = st.getBoundingClientRect(); const hm = document.createElement('div'); hm.className = 'hammer'; hm.innerHTML = HAMMER; hm.style.cssText = `left:${e.clientX - sr.left}px;top:${e.clientY - sr.top}px`; st.appendChild(hm); setTimeout(() => hm.remove(), 360);
       const h = e.target.closest('.hole'); if (!h || !h.classList.contains('up') || h.classList.contains('hit') || over) return;
+      if (h.dataset.t === 'toy') { h.classList.add('hit'); sfx('bonk'); const r0 = h.getBoundingClientRect(); collect(st, toyId, r0.left - sr.left + r0.width / 2, r0.top - sr.top); later(() => h.classList.remove('up', 'hit', 'istoy'), 420); return; }
       const cat = h.dataset.t === 'cat'; sfx('bonk'); h.classList.add('hit');
       if (cat) { streak = 0; const sv = h.querySelector('.sleepy .pet'); sv && sv.setAttribute('class', 'pet static ex-sad'); if (root.PDMusic) root.PDMusic.voice(form, 1, sz, 'ouch'); } else { streak++; sfx('squeak'); }
       score = Math.max(0, score + (cat ? -3 : 1)); setScore(score); const r = h.getBoundingClientRect(); pop(st, r.left - sr.left + r.width / 2, r.top - sr.top + r.height * .1, cat ? '-3' : (streak >= 3 ? `+1 x${streak}` : '+1'), cat ? 'bad' : '');
