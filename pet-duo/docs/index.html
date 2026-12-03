@@ -122,6 +122,8 @@
 .pet.held:not(.static) .head-g { animation: none !important; transform: rotate(calc(var(--vx, 0) * 7deg)); }
 @keyframes dangle { from { transform: rotate(calc(var(--vx, 0) * 48deg - 12deg - var(--vy, 0) * 18deg)); } to { transform: rotate(calc(var(--vx, 0) * 48deg + 14deg + var(--vy, 0) * 10deg)); } }
 @keyframes dangleF { from { transform: translateY(calc(var(--vy, 0) * -6px + 5px)) rotate(calc(var(--vx, 0) * 26deg - 6deg)); } to { transform: translateY(calc(var(--vy, 0) * -6px + 11px)) rotate(calc(var(--vx, 0) * 26deg + 8deg)); } }
+/* nhấc bé lên: chân đung đưa nên tự có viền riêng (viền tĩnh ở dưới không đi theo) */
+.pet.held:not(.static) .foot { stroke: #4a2c2a; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke fill; }
 /* ===== Chung Một Bé — style "nhãn dán hoạt hình": viền nâu dày, màu phẳng, tông kem + tím tro ===== */
 :root {
   --brown: #4b2d29; --brown2: #6b4540; --cream: #fff6e6; --cream2: #ffe9c4; --paper: #fff6e6; --text: #4b2d29; --muted: #8a6b66;
@@ -370,6 +372,8 @@ h1::before { content: ''; position: absolute; right: -10px; top: -4px; width: 26
 .petwrap > .pet-box { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .scene.holding .petwrap { z-index: 3; } .scene.holding { cursor: grabbing; }
 .pet-shadow { transition: opacity .12s; } .scene.holding .pet-shadow { opacity: 0; }
+
+.bubble { opacity: 0; transition: opacity .35s; pointer-events: none; } .bubble.show { opacity: 1; }
 /* ===== Giao diện có chiều khối (đổ bóng, chuyển sắc) + cửa hàng, tủ đồ, nhà, nhiệm vụ, mini game ===== */
 .card { background: linear-gradient(180deg, #fffaf0, #fbe9cf); box-shadow: 0 4px 0 var(--brown), 0 16px 22px rgba(58,31,58,.28), inset 0 3px 0 rgba(255,255,255,.85), inset 0 -8px 14px rgba(201,151,106,.22); }
 .btn { background: linear-gradient(180deg, #ffb066, var(--orange) 55%, #e07a2a); box-shadow: 0 3.5px 0 var(--brown), 0 12px 16px rgba(58,31,58,.3), inset 0 3px 0 rgba(255,255,255,.45); }
@@ -2846,7 +2850,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
     cat_tree: () => svg('0 0 100 180', shp('rect', 'x="6" y="150" width="88" height="26" rx="6"', '#d9a56e') + shp('rect', 'x="40" y="56" width="20" height="98"', '#e9d29a') + `<path d="M40 70 h20 M40 90 h20 M40 110 h20 M40 130 h20" stroke="${OL}" stroke-width="1.8" opacity=".5"/>` + shp('rect', 'x="4" y="96" width="62" height="14" rx="6"', '#d9a56e') + shp('rect', 'x="26" y="44" width="68" height="14" rx="6"', '#d9a56e') + shp('path', 'd="M58 44 V18 Q58 6 72 6 Q86 6 86 18 V44Z"', '#f4a6b8') + shp('ellipse', 'cx="72" cy="30" rx="8" ry="10"', '#4a2c2a', 3)),
     bookcase: () => svg('0 0 100 150', shp('rect', 'x="6" y="6" width="88" height="140" rx="5"', '#c97f45') + `<rect x="14" y="14" width="72" height="124" fill="#8a5a3a" stroke="${OL}" stroke-width="1.8"/>` + [0, 1, 2].map(r => `<path d="M14 ${52 + r * 42} h72" stroke="${OL}" stroke-width="2.4"/>` + [0, 1, 2, 3, 4].map(c => shp('rect', `x="${18 + c * 14}" y="${r * 42 + 22}" width="11" height="${26 - (c % 2) * 4}" rx="2"`, ['#e0524d', '#3b9bb5', '#ffc94a', '#6cc57a', '#8a6fd6'][(c + r) % 5], 2.5)).join('')).join('')),
     toybox: () => svg('0 0 100 90', shp('circle', 'cx="30" cy="26" r="14"', '#e0524d', 3.5) + shp('circle', 'cx="64" cy="22" r="12"', '#c9976a', 3.5) + shp('circle', 'cx="58" cy="12" r="5"', '#c9976a', 3) + shp('rect', 'x="6" y="34" width="88" height="52" rx="7"', '#8fd6f5') + `<path d="M6 48 H94" stroke="${OL}" stroke-width="2.4"/>` + shp('circle', 'cx="50" cy="62" r="8"', '#ffd24d', 3.5)),
-    lamp_floor: () => svg('0 0 70 170', shp('path', 'd="M14 56 L24 12 H46 L56 56Z"', '#f4a6b8') + shp('rect', 'x="31" y="56" width="8" height="98"', '#c97f45', 3) + shp('ellipse', 'cx="35" cy="156" rx="24" ry="8"', '#c97f45', 4) + `<ellipse cx="35" cy="62" rx="20" ry="9" fill="#fff6c4" opacity=".6"/>`, 'glow'),
+    lamp_floor: () => svg('0 0 70 170', `<defs><linearGradient id="lfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient><radialGradient id="lfp"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient><filter id="lfb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><path d="M20 58 L50 58 L68 152 L2 152Z" fill="url(#lfg)" filter="url(#lfb)"/><ellipse cx="35" cy="156" rx="34" ry="9" fill="url(#lfp)"/>` + shp('path', 'd="M14 56 L24 12 H46 L56 56Z"', '#f4a6b8') + shp('rect', 'x="31" y="56" width="8" height="98"', '#c97f45', 3) + shp('ellipse', 'cx="35" cy="156" rx="24" ry="8"', '#c97f45', 4) + `<ellipse cx="35" cy="57" rx="16" ry="4" fill="#fff6c4" opacity=".55"/>`, 'glow'),
     fishtank: () => svg('0 0 110 110', shp('rect', 'x="10" y="76" width="90" height="30" rx="4"', '#c97f45') + shp('rect', 'x="8" y="12" width="94" height="66" rx="8"', '#8fd6f5') + `<rect x="8" y="12" width="94" height="66" rx="8" fill="#4aa3c8" opacity=".45"/>` + shp('ellipse', 'cx="42" cy="46" rx="12" ry="7"', '#f28c3c', 3) + shp('path', 'd="M54 46 l10 -7 v14Z"', '#f28c3c', 3) + shp('ellipse', 'cx="74" cy="32" rx="8" ry="5"', '#ffd24d', 3) + `<circle cx="22" cy="30" r="3" fill="#fff" opacity=".8"/><circle cx="28" cy="20" r="2" fill="#fff" opacity=".8"/>` + shp('path', 'd="M16 78 q4 -14 8 0 q4 -18 8 0Z"', '#6cc57a', 3)),
     armchair: () => svg('0 0 110 100', shp('rect', 'x="14" y="8" width="82" height="62" rx="16"', '#8a6fd6') + shp('rect', 'x="4" y="40" width="26" height="46" rx="10"', '#7358c0') + shp('rect', 'x="80" y="40" width="26" height="46" rx="10"', '#7358c0') + shp('rect', 'x="22" y="52" width="66" height="34" rx="10"', '#a58ae8') + shp('path', 'd="M20 86 v10 M90 86 v10"', 'none', 6)),
     scratcher: () => svg('0 0 80 130', shp('rect', 'x="4" y="112" width="72" height="14" rx="5"', '#d9a56e') + shp('rect', 'x="28" y="22" width="24" height="92"', '#e9d29a') + `<path d="M28 34 h24 M28 50 h24 M28 66 h24 M28 82 h24 M28 98 h24" stroke="${OL}" stroke-width="1.8" opacity=".55"/>` + shp('ellipse', 'cx="40" cy="20" rx="26" ry="9"', '#d9a56e', 4) + shp('circle', 'cx="62" cy="10" r="7"', '#e0524d', 3)),
@@ -3998,6 +4002,16 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     const gk = .56 + .44 * Math.max(0, Math.min(1, S.pet.growth == null ? 1 : S.pet.growth)), sc = br.size * .9 * gk, top = Math.max(2, (300 - 288 * sc) / 320 * 100 - 3);
     bb.style.top = top + '%';
   }
+  // bong bóng nói: chỉ hiện thi thoảng (~15 giây một lần, vài giây rồi ẩn)
+  const IDLE_SAY = ['Hôm nay trời đẹp ghê!', 'Bé muốn được cưng nựng~', 'Ơ, ai đang nhìn bé đó?', 'Bé thích ở cùng hai bạn lắm!', 'Gâu gâu… à nhầm, meo meo!', 'Chơi cùng bé một lát nhé?', 'Bé vừa mơ thấy một bữa tiệc to bự!'];
+  let sayLast = -1, sayT = null;
+  function bubbleCycle() {
+    const bb = $('#bubble'); if (!bb || !S) return;
+    const h = S.hints && S.hints[0]; let t;
+    if (S.sleeping) t = 'Khò… khò…'; else if (h) t = h.text; else { let i; do { i = (Math.random() * IDLE_SAY.length) | 0; } while (i === sayLast && IDLE_SAY.length > 1); sayLast = i; t = IDLE_SAY[i]; }
+    bb.textContent = t; placeBubble(); bb.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => bb.classList.remove('show'), 4500);
+  }
+  setTimeout(bubbleCycle, 3000); setInterval(bubbleCycle, 15000);
   function render() {
     if (!S) return;
     if (!refs || !sceneEl.querySelector('.statics')) mountScene();
@@ -4018,7 +4032,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     }
     $('#petHead').innerHTML = `<b id="petNameB">${esc(S.pet.name)}</b><small id="persBadge">${S.stage.icon} ${esc(S.stage.name)} · ${S.personality.icon} ${esc(S.personality.title)}</small>`;
     $('#petNameB').onclick = renamePet; $('#persBadge').onclick = () => toast(`${S.stage.icon} ${S.stage.name}${S.stage.nextName ? ` — ${S.stage.pct}%, còn khoảng ${S.stage.daysLeft} ngày nữa thành ${S.stage.nextName}` : ''}. ${S.personality.icon} ${S.personality.desc}`, '', 5600);
-    $('#bubble').textContent = S.speech; placeBubble();
+    placeBubble();
     $('#mateDot').className = 'ond' + (S.partner && S.partner.online ? ' on' : '');
     $('#coinChip').innerHTML = `<span class="coin"></span><b>${S.coins}</b>`;
     const claimable = S.missions.some(m => m.progress >= m.target && !m.claimed) || (S.goals || []).some(g => g.progress >= g.target && !g.claimed); $('#dotMission').hidden = !claimable;

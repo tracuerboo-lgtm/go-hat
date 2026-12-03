@@ -97,3 +97,5 @@
 .petwrap > .pet-box { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .scene.holding .petwrap { z-index: 3; } .scene.holding { cursor: grabbing; }
 .pet-shadow { transition: opacity .12s; } .scene.holding .pet-shadow { opacity: 0; }
+
+.bubble { opacity: 0; transition: opacity .35s; pointer-events: none; } .bubble.show { opacity: 1; }

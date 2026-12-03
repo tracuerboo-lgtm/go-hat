@@ -151,6 +151,16 @@
     const gk = .56 + .44 * Math.max(0, Math.min(1, S.pet.growth == null ? 1 : S.pet.growth)), sc = br.size * .9 * gk, top = Math.max(2, (300 - 288 * sc) / 320 * 100 - 3);
     bb.style.top = top + '%';
   }
+  // bong bóng nói: chỉ hiện thi thoảng (~15 giây một lần, vài giây rồi ẩn)
+  const IDLE_SAY = ['Hôm nay trời đẹp ghê!', 'Bé muốn được cưng nựng~', 'Ơ, ai đang nhìn bé đó?', 'Bé thích ở cùng hai bạn lắm!', 'Gâu gâu… à nhầm, meo meo!', 'Chơi cùng bé một lát nhé?', 'Bé vừa mơ thấy một bữa tiệc to bự!'];
+  let sayLast = -1, sayT = null;
+  function bubbleCycle() {
+    const bb = $('#bubble'); if (!bb || !S) return;
+    const h = S.hints && S.hints[0]; let t;
+    if (S.sleeping) t = 'Khò… khò…'; else if (h) t = h.text; else { let i; do { i = (Math.random() * IDLE_SAY.length) | 0; } while (i === sayLast && IDLE_SAY.length > 1); sayLast = i; t = IDLE_SAY[i]; }
+    bb.textContent = t; placeBubble(); bb.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => bb.classList.remove('show'), 4500);
+  }
+  setTimeout(bubbleCycle, 3000); setInterval(bubbleCycle, 15000);
   function render() {
     if (!S) return;
     if (!refs || !sceneEl.querySelector('.statics')) mountScene();
@@ -171,7 +181,7 @@
     }
     $('#petHead').innerHTML = `<b id="petNameB">${esc(S.pet.name)}</b><small id="persBadge">${S.stage.icon} ${esc(S.stage.name)} · ${S.personality.icon} ${esc(S.personality.title)}</small>`;
     $('#petNameB').onclick = renamePet; $('#persBadge').onclick = () => toast(`${S.stage.icon} ${S.stage.name}${S.stage.nextName ? ` — ${S.stage.pct}%, còn khoảng ${S.stage.daysLeft} ngày nữa thành ${S.stage.nextName}` : ''}. ${S.personality.icon} ${S.personality.desc}`, '', 5600);
-    $('#bubble').textContent = S.speech; placeBubble();
+    placeBubble();
     $('#mateDot').className = 'ond' + (S.partner && S.partner.online ? ' on' : '');
     $('#coinChip').innerHTML = `<span class="coin"></span><b>${S.coins}</b>`;
     const claimable = S.missions.some(m => m.progress >= m.target && !m.claimed) || (S.goals || []).some(g => g.progress >= g.target && !g.claimed); $('#dotMission').hidden = !claimable;

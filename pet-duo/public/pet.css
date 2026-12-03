@@ -119,3 +119,5 @@
 .pet.held:not(.static) .head-g { animation: none !important; transform: rotate(calc(var(--vx, 0) * 7deg)); }
 @keyframes dangle { from { transform: rotate(calc(var(--vx, 0) * 48deg - 12deg - var(--vy, 0) * 18deg)); } to { transform: rotate(calc(var(--vx, 0) * 48deg + 14deg + var(--vy, 0) * 10deg)); } }
 @keyframes dangleF { from { transform: translateY(calc(var(--vy, 0) * -6px + 5px)) rotate(calc(var(--vx, 0) * 26deg - 6deg)); } to { transform: translateY(calc(var(--vy, 0) * -6px + 11px)) rotate(calc(var(--vx, 0) * 26deg + 8deg)); } }
+/* nhấc bé lên: chân đung đưa nên tự có viền riêng (viền tĩnh ở dưới không đi theo) */
+.pet.held:not(.static) .foot { stroke: #4a2c2a; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke fill; }
