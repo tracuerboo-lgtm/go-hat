@@ -125,15 +125,32 @@
   }
 
   /* ---------- NHIỆM VỤ ---------- */
-  function openMissions() {
-    openPanel('Nhiệm vụ hôm nay', body => {
+  function openMissions(startTab) {
+    let tab = startTab || 'day';
+    openPanel('Nhiệm vụ', body => {
       const draw = () => {
         $('#mCoins', panel).textContent = S.coins;
-        body.innerHTML = `<p class="hint">Nhiệm vụ làm mới mỗi ngày. Hai người cùng làm, xu chung nhé!</p>` + S.missions.map(m => {
-          const done = m.progress >= m.target, role = m.role === 'tummy' ? '🍖 Quản gia bụng' : m.role === 'heart' ? '💗 Bạn đồng hành' : '🤝 Cả hai';
-          return `<div class="mission ${m.claimed ? 'claimed' : ''}"><div><b>${esc(m.label)}</b><small>${role}</small><div class="bar"><i style="width:${m.progress / m.target * 100}%"></i></div></div><div class="mr"><span>${m.progress}/${m.target}</span>${m.claimed ? '<em>Đã nhận ✔</em>' : `<button class="btn mini ${done ? '' : 'alt'}" ${done ? '' : 'disabled'} data-claim="${m.id}">${COIN}${m.reward}</button>`}</div></div>`;
-        }).join('') + `<p class="hint">Xu từ mini game hôm nay: ${S.gameCoins}/${S.gameCap}</p>`;
+        const claimN = (S.goals || []).filter(g => g.progress >= g.target && !g.claimed).length, dayN = S.missions.filter(m => m.progress >= m.target && !m.claimed).length;
+        const tabs = `<div class="tabs2">${[['day', '📋 Hôm nay', dayN], ['goal', '🏆 Hành trình', claimN]].map(([k, n, c]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}${c ? ` <i class="dotn">${c}</i>` : ''}</button>`).join('')}</div>`;
+        let inner;
+        if (tab === 'day') {
+          inner = `<p class="hint">Nhiệm vụ làm mới mỗi ngày. Hai người cùng làm, xu chung nhé!</p>` + S.missions.map(m => {
+            const done = m.progress >= m.target, role = m.role === 'tummy' ? '🍖 Quản gia bụng' : m.role === 'heart' ? '💗 Bạn đồng hành' : '🤝 Cả hai';
+            return `<div class="mission ${m.claimed ? 'claimed' : ''}"><div><b>${esc(m.label)}</b><small>${role}</small><div class="bar"><i style="width:${m.progress / m.target * 100}%"></i></div></div><div class="mr"><span>${m.progress}/${m.target}</span>${m.claimed ? '<em>Đã nhận ✔</em>' : `<button class="btn mini ${done ? '' : 'alt'}" ${done ? '' : 'disabled'} data-claim="${m.id}">${COIN}${m.reward}</button>`}</div></div>`;
+          }).join('') + `<p class="hint">Xu từ mini game hôm nay: ${S.gameCoins}/${S.gameCap}</p>`;
+        } else {
+          const G = (S.goals || []).slice(), rank = g => (g.claimed ? 2 : g.progress >= g.target ? 0 : 1);
+          G.sort((a, b) => rank(a) - rank(b));
+          const doneN = G.filter(g => g.claimed).length;
+          inner = `<p class="hint">Nhiệm vụ hành trình không reset: làm dần trong suốt quá trình nuôi bé. Đã xong <b>${doneN}/${G.length}</b>.</p>` + G.map(g => {
+            const done = g.progress >= g.target;
+            return `<div class="mission goal ${g.claimed ? 'claimed' : ''} ${done && !g.claimed ? 'ready' : ''}"><div><b>${esc(g.label)}</b>${g.toy ? '<small class="toytag">🧸 Thưởng thêm đồ chơi hiếm</small>' : ''}<div class="bar"><i style="width:${g.progress / g.target * 100}%"></i></div></div><div class="mr"><span>${g.progress}/${g.target}</span>${g.claimed ? '<em>Đã nhận ✔</em>' : `<button class="btn mini ${done ? '' : 'alt'}" ${done ? '' : 'disabled'} data-goal="${g.id}">${COIN}${g.reward}</button>`}</div></div>`;
+          }).join('');
+        }
+        body.innerHTML = tabs + inner;
+        $$('[data-t]', body).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         $$('[data-claim]', body).forEach(b => b.onclick = async () => { const r = await act('claim', { mission: b.dataset.claim }); if (!r.error) PD.toast(`+${r.coins} xu! 🎯`, 'good'); });
+        $$('[data-goal]', body).forEach(b => b.onclick = async () => { const r = await act('goal', { goal: b.dataset.goal }); if (!r.error) { PD.sfx && PD.sfx('coin'); PD.toast(`+${r.coins} xu! 🏆${r.toy ? ' Nhận thêm đồ chơi hiếm: ' + ((C.BY_ID[r.toy] || {}).name || '') + '!' : ''}`, 'good', 4200); } });
       };
       api.redraw = draw; draw();
     }, 'missions');

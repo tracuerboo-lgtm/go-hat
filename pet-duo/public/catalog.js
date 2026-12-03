@@ -59,6 +59,27 @@
     { id: 'm_game', role: 'any', label: 'Chơi 2 ván mini game', type: 'game', target: 2, reward: 30 },
     { id: 'm_both', role: 'any', label: 'Cả hai cùng chăm bé hôm nay', type: 'both', target: 2, reward: 30 },
   ];
+  // nhiệm vụ tích lũy (cả hành trình): m = chỉ số, toy = tặng 1 đồ chơi sưu tầm chưa có (ít thôi)
+  const GOALS = [
+    { id: 'g_kid', m: 'stage', target: 1, label: 'Bé lớn thành Bé con', reward: 60 },
+    { id: 'g_teen', m: 'stage', target: 2, label: 'Bé lớn thành Thiếu niên', reward: 150, toy: true },
+    { id: 'g_adult', m: 'stage', target: 3, label: 'Bé trưởng thành', reward: 300, toy: true },
+    { id: 'g_days7', m: 'days', target: 7, label: 'Nuôi bé tròn 7 ngày', reward: 80 },
+    { id: 'g_feed10', m: 'feed', target: 10, label: 'Cho bé ăn 10 lần', reward: 30 },
+    { id: 'g_feed60', m: 'feed', target: 60, label: 'Cho bé ăn 60 lần', reward: 100 },
+    { id: 'g_water20', m: 'water', target: 20, label: 'Cho bé uống nước 20 lần', reward: 50 },
+    { id: 'g_bath10', m: 'bath', target: 10, label: 'Tắm cho bé 10 lần', reward: 60 },
+    { id: 'g_brush15', m: 'brush', target: 15, label: 'Chải lông cho bé 15 lần', reward: 60 },
+    { id: 'g_play15', m: 'play', target: 15, label: 'Chơi đùa với bé 15 lần', reward: 60 },
+    { id: 'g_cuddle30', m: 'cuddle', target: 30, label: 'Vuốt ve bé 30 lần', reward: 70 },
+    { id: 'g_walk10', m: 'walk', target: 10, label: 'Dắt bé đi dạo 10 lần', reward: 90 },
+    { id: 'g_care100', m: 'care', target: 100, label: 'Chăm bé tổng cộng 100 lần', reward: 150 },
+    { id: 'g_bond5', m: 'bond', target: 5, label: 'Gắn kết đạt cấp 5', reward: 120, toy: true },
+    { id: 'g_game10', m: 'game', target: 10, label: 'Chơi 10 ván mini game', reward: 80 },
+    { id: 'g_game30', m: 'game', target: 30, label: 'Chơi 30 ván mini game', reward: 150, toy: true },
+    { id: 'g_toys3', m: 'toys', target: 3, label: 'Sưu tầm 3 món đồ chơi hiếm', reward: 150 },
+    { id: 'g_buy5', m: 'buy', target: 5, label: 'Mua 5 món ở cửa hàng', reward: 60 },
+  ];
   // xu nhận được mỗi lần chăm
   const REWARD = { feed: 4, feed_pate: 4, treat: 3, treat_bone: 3, water: 2, water_milk: 2, bath: 6, brush: 4, play: 4, cuddle: 2, walk: 10, sleep: 0 };
   // mini game: xu tối đa mỗi ván, hệ số điểm → xu, trần mỗi ngày
@@ -68,5 +89,5 @@
   // lớn lên theo thời gian thật: g = tuổi / days; mỗi mốc [id, tên, icon, g bắt đầu]
   const GROW = { days: 30, stages: [['baby', 'Sơ sinh', '🍼', 0], ['kid', 'Bé con', '🐣', .1], ['teen', 'Thiếu niên', '🐾', .33], ['adult', 'Trưởng thành', '⭐', .7]] };
 
-  return { THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
+  return { THEMES, WALL_COLORS, FLOORS, DECOR_SLOTS, WEAR_SLOTS, items, BY_ID, MISSIONS, GOALS, REWARD, GAMES, GAME_DAILY_CAP, START_COINS, GROW };
 });

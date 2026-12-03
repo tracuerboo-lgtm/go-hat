@@ -160,7 +160,7 @@
     $('#bubble').textContent = S.speech; placeBubble();
     $('#mateDot').className = 'ond' + (S.partner && S.partner.online ? ' on' : '');
     $('#coinChip').innerHTML = `<span class="coin"></span><b>${S.coins}</b>`;
-    const claimable = S.missions.some(m => m.progress >= m.target && !m.claimed); $('#dotMission').hidden = !claimable;
+    const claimable = S.missions.some(m => m.progress >= m.target && !m.claimed) || (S.goals || []).some(g => g.progress >= g.target && !g.claimed); $('#dotMission').hidden = !claimable;
     window.Shop.onState(S); renderMine(); renderOther(); renderLog(); renderChat();
   }
   const ago = (t) => { const s = Math.max(0, (Date.now() - t) / 1000); if (s < 45) return 'vừa xong'; if (s < 3600) return Math.round(s / 60) + ' phút trước'; if (s < 86400) return Math.round(s / 3600) + ' giờ trước'; return Math.round(s / 86400) + ' ngày trước'; };

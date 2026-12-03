@@ -113,6 +113,33 @@
   const owned = (room, id) => { const it = C.BY_ID[id]; return !!it && (it.free || (room.inv[id] || 0) > 0); };
   const bondLevel = (b) => Math.floor(Math.sqrt(b / 8)) + 1;
   const bondNext = (b) => { const L = bondLevel(b); return { from: Math.pow(L - 1, 2) * 8, to: Math.pow(L, 2) * 8 }; };
+  /* ---------- nhiệm vụ tích lũy ---------- */
+  const lifeOf = (room) => (room.life || (room.life = { counts: {}, claimed: {} }));
+  const bump = (room, key) => { const l = lifeOf(room); l.counts[key] = (l.counts[key] || 0) + 1; };
+  function goalValue(room, m, t, gs) {
+    const l = lifeOf(room), cn = l.counts;
+    switch (m) {
+      case 'stage': return growthOf(room, t, gs).idx;
+      case 'days': return Math.floor(growthOf(room, t, gs).g * C.GROW.days);
+      case 'bond': return bondLevel(room.bond);
+      case 'toys': return C.items.filter(i => i.drop && (room.inv[i.id] || 0) > 0).length;
+      case 'care': return ['feed', 'water', 'bath', 'brush', 'play', 'cuddle', 'walk'].reduce((s, k2) => s + (cn[k2] || 0), 0);
+      default: return cn[m] || 0;
+    }
+  }
+  function claimGoal(room, slot, gid, ctx) {
+    const g = C.GOALS.find(x => x.id === gid); if (!g) return { error: 'Không có nhiệm vụ này.' };
+    const l = lifeOf(room); if (l.claimed[gid]) return { error: 'Đã nhận thưởng rồi.' };
+    if (goalValue(room, g.m, ctx.now, ctx.gspeed || ctx.speed) < g.target) return { error: 'Chưa hoàn thành nhiệm vụ.' };
+    l.claimed[gid] = true; room.coins += g.reward; let toy = null, extra = 0;
+    if (g.toy) {
+      const L = C.items.filter(i => i.drop && !owned(room, i.id));
+      if (L.length) { toy = L[Math.floor(Math.random() * L.length)].id; room.inv[toy] = 1; } else { extra = 60; room.coins += extra; }
+    }
+    const who = room.players[slot].name;
+    pushLog(room, ctx.now, { who, slot, text: `${who} hoàn thành nhiệm vụ "${g.label}" 🏆${toy ? ` và nhận ${C.BY_ID[toy].name}` : ''}` });
+    return { ok: true, coins: g.reward + extra, toy };
+  }
   function missionProgress(room, m) {
     const d = room.day || { counts: {}, actors: [false, false] };
     if (m.type === 'both') return d.actors.filter(Boolean).length;
@@ -135,6 +162,7 @@
       bond: Math.floor(room.bond), bondLevel: bondLevel(room.bond), bondNext: bondNext(room.bond),
       coins: room.coins, inv: room.inv, equip: room.equip, home: room.home,
       missions: C.MISSIONS.map(m => ({ id: m.id, role: m.role, label: m.label, target: m.target, reward: m.reward, progress: missionProgress(room, m), claimed: !!room.day.claimed[m.id] })),
+      goals: C.GOALS.map(g => ({ id: g.id, label: g.label, target: g.target, reward: g.reward, toy: !!g.toy, progress: Math.min(g.target, goalValue(room, g.m, t, ctx.gspeed || ctx.speed)), claimed: !!lifeOf(room).claimed[g.id] })),
       gameCoins: room.day.gameCoins, gameCap: C.GAME_DAILY_CAP,
       log: room.log.slice(-40), chat: room.chat.slice(-60),
     }, look(room));
@@ -202,7 +230,7 @@
     const both = room.lastAct[0] && room.lastAct[1] && Math.abs(room.lastAct[0] - room.lastAct[1]) < 10 * 60e3;
     room.bond += both ? 1.5 : 0.4;
     // nhiệm vụ + xu
-    const d = ensureDay(room, t); d.counts[base] = (d.counts[base] || 0) + 1; d.actors[slot] = true;
+    const d = ensureDay(room, t); d.counts[base] = (d.counts[base] || 0) + 1; d.actors[slot] = true; bump(room, base);
     const gain = C.REWARD[id] || 0; room.coins += gain;
     pushLog(room, t, { who: me.name, slot, role: me.role, action: id, text: `${me.name} ${msg}` });
     if (fxmsg) pushLog(room, t, { who: '', slot: -1, text: fxmsg, system: true });
@@ -215,7 +243,7 @@
     if (it.free) return { error: 'Món này tặng sẵn rồi.' };
     if (!it.consumable && owned(room, id)) return { error: 'Bạn đã có món này rồi.' };
     if (room.coins < it.price) return { error: `Chưa đủ xu (cần ${it.price}, đang có ${room.coins}).` };
-    room.coins -= it.price; room.inv[id] = (room.inv[id] || 0) + 1;
+    room.coins -= it.price; room.inv[id] = (room.inv[id] || 0) + 1; bump(room, 'buy');
     pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} mua ${it.name} (-${it.price} xu) 🛍️` });
     return { ok: true, item: id };
   }
@@ -273,7 +301,7 @@
     const d = ensureDay(room, ctx.now), score = Math.max(0, Math.min(1000, Math.floor(+b.score || 0)));
     let gain = Math.min(g.max, Math.round(score * g.rate));
     gain = Math.max(0, Math.min(gain, C.GAME_DAILY_CAP - d.gameCoins));
-    d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1;
+    d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1; bump(room, 'game');
     pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} chơi ${g.name}: ${score} điểm, nhận ${gain} xu 🎮` });
     let toy = null; const ti = b.toy && C.BY_ID[b.toy];
     if (ti && ti.drop && !owned(room, ti.id)) { room.inv[ti.id] = 1; toy = ti.id; pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} nhặt được đồ chơi mới: ${ti.name} 🧸` }); }
@@ -283,7 +311,7 @@
   /* ---------- một cửa vào cho server và bản chơi thử ---------- */
   function handle(room, slot, route, b, ctx) {
     room.players[slot].lastSeen = ctx.now; advance(room, ctx.now, ctx.speed, ctx.gspeed);
-    const done = (r, ev) => (r.error ? { json: r } : { json: { ok: true, coins: r.coins }, event: ev, save: true });
+    const done = (r, ev) => (r.error ? { json: r } : { json: { ok: true, coins: r.coins, toy: r.toy }, event: ev, save: true });
     switch (route) {
       case 'action': { const r = doAction(room, slot, String(b.action), ctx); return done(r, { type: 'action', slot, action: String(b.action), anim: r.anim, variant: r.variant }); }
       case 'chat': {
@@ -297,6 +325,7 @@
       case 'buy': { const r = buy(room, slot, String(b.item), ctx); return done(r, { type: 'buy', slot, item: r.item }); }
       case 'equip': { const r = equip(room, slot, b, ctx); return done(r, { type: 'equip', slot, kind: b.kind }); }
       case 'home': { const r = setHome(room, slot, b.home, false, ctx); return done(r, { type: 'home', slot }); }
+      case 'goal': { const r = claimGoal(room, slot, String(b.goal), ctx); return done(r, { type: 'claim', slot }); }
       case 'claim': { const r = claim(room, slot, String(b.mission), ctx); return done(r, { type: 'claim', slot }); }
       case 'game': { const r = gameResult(room, slot, b, ctx); return done(r, { type: 'game', slot }); }
     }
