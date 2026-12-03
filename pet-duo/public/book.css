@@ -258,3 +258,9 @@
 .cage.pick .cpet { width: 74%; bottom: 3%; }
 .cage.pick .pet:not(.static) .tail-g { animation: wag .42s ease-in-out infinite !important; }
 .cage.pick .pet:not(.static) .eye-open { animation: blink 1.5s infinite !important; }
+
+/* ===== Trang truyện: tranh nằm phía trên, chữ nằm riêng trên nền giấy phía dưới, canh giữa đồng bộ ===== */
+.scn.part { inset: 0 0 28% 0; container-type: size; --s: min(100cqw / 470, 100cqh / var(--vb, 600)); }
+.scn.part .scn-svg { inset: 0 auto 0 50%; width: auto; max-width: 100%; height: 100%; aspect-ratio: 470 / var(--vb, 600); transform: translateX(-50%); border-radius: 0 0 14px 14px; -webkit-mask-image: linear-gradient(180deg, #000 94%, transparent); mask-image: linear-gradient(180deg, #000 94%, transparent); }
+.scn.part ~ .cap { left: 9%; right: 9%; top: calc(72% + 2px); bottom: 42px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.scn.part ~ .cap .ct { width: 100%; }

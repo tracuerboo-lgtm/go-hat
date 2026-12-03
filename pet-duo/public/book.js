@@ -18,7 +18,8 @@
   root.PDsfx = sfx;
 
   const SCN = root.SCN;
-  const hit = (x, y, w, h) => `left:calc((${x} - var(--cl, 0)) / var(--vw, 470) * 100%);top:${(y / 7).toFixed(2)}%;width:calc(${w} / var(--vw, 470) * 100%);height:${(h / 7).toFixed(2)}%`;
+  let vbH = 600; /* chiều cao (đơn vị tranh) hiện ra ở phần tranh của trang */
+  const hit = (x, y, w, h) => `left:calc(50cqw + (${x} - 235) * var(--s));top:calc(${y} * var(--s));width:calc(${w} * var(--s));height:calc(${h} * var(--s))`;
 
   /* ---------- sổ sách: dữ liệu + trang ---------- */
   const NAMES = { cat: ['Bông', 'Mướp', 'Kem', 'Su Su', 'Mochi', 'Bơ', 'Xíu', 'Mít', 'Cốm', 'Nhím', 'Pudding', 'Tắc'], dog: ['Đậu', 'Gạo', 'Bánh Bao', 'Lu', 'Vàng', 'Cà Phê', 'Nâu', 'Bo', 'Heo', 'Sữa', 'Khoai', 'Mực'] };
@@ -30,7 +31,7 @@
 
   function makePages(st, mode) {
     const pg = (o) => o;
-    const scn = (svg, cap, extra) => `<div class="scn">${svg}${extra || ''}</div>${cap ? `<div class="cap">${cap}</div>` : ''}`;
+    const scn = (svg, cap, extra) => `<div class="scn part">${svg.replace('viewBox="0 0 470 700"', `viewBox="0 0 470 ${vbH}"`).replace('xMidYMid slice', 'xMidYMin meet')}${extra || ''}</div>${cap ? `<div class="cap"><div class="ct">${cap}</div></div>` : ''}`;
     const cfg = () => st.cfg || P.defaultConfig('meo-ta', 2);
     const story = [
       pg({ html: () => scn(SCN.S.street(), 'Chiều nay, thành phố yên ắng hơn thường lệ…'), next: true }),
@@ -38,7 +39,7 @@
       pg({ html: () => scn(SCN.S.shopfront(), 'Và rồi bạn dừng lại trước một tiệm thú cưng nhỏ xíu, ánh đèn vàng ấm áp. Leng keng! Bạn đẩy cửa bước vào.'), next: true }),
       pg({ html: () => scn(SCN.S.counter(), 'Trong tiệm thơm mùi bánh quy và nắng sớm. Chuông cửa vẫn còn khe khẽ rung…'), next: true }),
       pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(62, 250, 160, 310)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(248, 250, 160, 310)}" aria-label="Khu Mèo"></button>`),
-        mount(el, b) { const sv = el.querySelector('.scn-svg'); ['goDog', 'goCat'].forEach((id, i) => { const bt = $('#' + id, el), on = () => sv.classList.add('d' + i), off = () => sv.classList.remove('d' + i); ['pointerenter', 'pointerdown', 'focus'].forEach((ev) => bt.addEventListener(ev, on)); ['pointerleave', 'pointercancel', 'blur'].forEach((ev) => bt.addEventListener(ev, off)); }); $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.refresh(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.refresh(); b.next(); }; } }),
+        mount(el, b) { const sv = el.querySelector('.scn-svg'); let locked = false; ['goDog', 'goCat'].forEach((id, i) => { const bt = $('#' + id, el), on = () => { if (!locked) sv.classList.add('d' + i); }, off = () => { if (!locked) sv.classList.remove('d' + i); }; ['pointerenter', 'pointerdown', 'focus'].forEach((ev) => bt.addEventListener(ev, on)); ['pointerleave', 'pointercancel', 'blur'].forEach((ev) => bt.addEventListener(ev, off)); bt.onclick = () => { if (locked) return; locked = true; sv.classList.add('d' + i); st.zone = i ? 'cat' : 'dog'; sfx.pop(); setTimeout(() => { b.refresh(); b.next(); setTimeout(() => { locked = false; sv.classList.remove('d0', 'd1'); }, 1600); }, 650); }; }); } }),
       pg({ html: () => scn(SCN.S.play(st.zone || 'cat'), 'Phía sau cánh cửa là khu vui chơi nhộn nhịp. Bạn nhỏ nào cũng muốn làm quen với bạn.'), next: true }),
       pg({ html: () => cagesHtml(st), mount: (el, b) => cagesMount(el, b, st) }),
     ];
@@ -50,7 +51,7 @@
     const role = pg({ html: () => scn(SCN.S.role(cfg()), 'Bạn muốn giữ vai nào? Bạn của bạn sẽ nhận vai còn lại.', `<button class="rolebtn l" data-r="tummy" style="${hit(62, 110, 165, 150)}"><b>Quản gia bụng</b><small>ăn · uống · tắm rửa</small></button><button class="rolebtn r" data-r="heart" style="${hit(243, 110, 165, 150)}"><b>Bạn đồng hành</b><small>chơi · ôm · ru ngủ</small></button>`),
       mount(el, b) { const draw = () => $$('.rolebtn', el).forEach(x => x.classList.toggle('on', x.dataset.r === st.role)); $$('.rolebtn', el).forEach(x => x.onclick = () => { st.role = x.dataset.r; sfx.pop(); draw(); b.setNext(true); }); draw(); b.setNext(!!st.role); }, needs: () => !!st.role });
     const namePg = pg({ html: () => nameHtml(st), mount: (el, b) => nameMount(el, b, st) });
-    const guestEnd = pg({ html: () => scn(SCN.S.how1(cfg()), 'Sẵn sàng rồi! Cùng chăm bé nào.', '<button class="btn big" id="gGo" style="position:absolute;left:10%;right:10%;bottom:24%;z-index:5">📕 Gập sách, vào nhà bé</button>'), mount: (el, b) => { $('#gGo', el).onclick = () => b.closeBook(); } });
+    const guestEnd = pg({ html: () => scn(SCN.S.how1(cfg()), 'Sẵn sàng rồi! Cùng chăm bé nào.', '<button class="btn big" id="gGo" style="position:absolute;left:10%;right:10%;bottom:6%;z-index:5">📕 Gập sách, vào nhà bé</button>'), mount: (el, b) => { $('#gGo', el).onclick = () => b.closeBook(); } });
     const writeIntro = pg({ html: () => scn(SCN.S.write(), 'Chọn xong bé rồi, bạn mở quyển sổ nhận nuôi và cầm bút lên…'), next: true });
     return mode === 'guest' ? how.concat([guestEnd]) : story.concat(how, [role, writeIntro, namePg]);
   }
@@ -127,7 +128,7 @@
       const place = () => {
         const vw = root_.clientWidth || innerWidth, vh = root_.clientHeight || innerHeight;
         const pw = Math.max(200, Math.min(340, vw - 56)), ph = Math.min(Math.max(vh - 150, pw / .67), pw / .52), a = pw / ph, visW = Math.min(470, 700 * a);
-        bk.style.setProperty('--pw', pw + 'px'); bk.style.setProperty('--ph', ph + 'px'); bk.style.setProperty('--vw', visW.toFixed(1)); bk.style.setProperty('--cl', ((470 - visW) / 2).toFixed(1));
+        bk.style.setProperty('--pw', pw + 'px'); bk.style.setProperty('--ph', ph + 'px'); bk.style.setProperty('--vw', visW.toFixed(1)); vbH = Math.round(Math.max(520, Math.min(620, (ph - 40) * .72 / (pw / 470)))); bk.style.setProperty('--vb', vbH); bk.querySelectorAll('.scn.part .scn-svg').forEach((v) => v.setAttribute('viewBox', `0 0 470 ${vbH}`)); bk.style.setProperty('--cl', ((470 - visW) / 2).toFixed(1));
         bk.style.fontSize = Math.max(11, pw / 330 * 14) + 'px';
         shift.style.transform = 'none';
       };

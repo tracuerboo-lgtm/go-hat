@@ -524,7 +524,7 @@
     const base = c.base, light = c.light, accent = c.accent;
     const sh = shade(base, -.17);
     const S = () => 'stroke="none"';   // kiểu nhãn dán: không viền từng phần, chỉ có một viền nâu dày quanh cả hình
-    const HW = 20, HALO = `fill="${OL}" stroke="${OL}" stroke-width="${HW}" stroke-linejoin="round" stroke-linecap="round"`;
+    const HW = 12, HALO = `fill="${OL}" stroke="${OL}" stroke-width="${HW}" stroke-linejoin="round" stroke-linecap="round"`;
     const TL = (col) => `stroke="${shade(col, -.3)}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"`;
     const fluffy = b.fur === 'fluffy' || b.fur === 'long', curly = b.fur === 'curly';
     const hasSocks = c.pattern === 'bicolor' && (c.marks || b.marks || []).includes('socks');
