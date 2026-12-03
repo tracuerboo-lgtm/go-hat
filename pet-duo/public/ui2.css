@@ -162,3 +162,6 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 .avopt.lock { opacity: .55; cursor: not-allowed; } .avopt.lock .avt { filter: grayscale(1); } .avopt .lk { position: absolute; top: 2px; right: 4px; font-size: 11px; background: var(--brown); color: #fff; border-radius: 999px; padding: 0 6px; }
 .lvup { position: absolute; left: 50%; top: 28%; z-index: 30; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; animation: lvup 2.4s ease-out forwards; } .lvup .avt { --s: 84px; } .lvup b { font-family: var(--font-h); font-size: 30px; color: #fff; -webkit-text-stroke: 7px var(--brown); paint-order: stroke fill; text-shadow: 0 4px 0 var(--orange); white-space: nowrap; }
 @keyframes lvup { 0% { opacity: 0; transform: translate(-50%, 30px) scale(.5); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50px) scale(1); } }
+
+/* nút nhận thưởng dễ bấm */
+.mission .mr .btn { min-width: 72px; min-height: 46px; padding: 8px 12px; touch-action: manipulation; } .mission .mr { min-width: 76px; } .mission.goal.ready { cursor: pointer; } .mission .mr .btn:active { transform: translateY(2px); }

@@ -7,7 +7,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COIN = '<span class="coin"></span>';
   const COLORS = ['#e0524d', '#f28c3c', '#ffc94a', '#6cc57a', '#3b9bb5', '#8a6fd6', '#f4a6b8', '#ffffff', '#4a2c2a'];
-  let S = null, PD = null, panel = null;
+  let S = null, PD = null, panel = null, pressed = false, pend = false;
   const owned = (id) => { const it = C.BY_ID[id]; return !!it && (it.free || ((S.inv && S.inv[id]) || 0) > 0); };
   const count = (id) => (S.inv && S.inv[id]) || 0;
   const petCfg = (wear) => Object.assign({}, S.pet, { wear: wear || S.equip.wear });
@@ -17,7 +17,9 @@
     closePanel(); api.redraw = null;
     panel = document.createElement('div'); panel.className = 'modal';
     panel.innerHTML = `<div class="modal-card ${cls || ''}"><header><h2>${esc(title)}</h2><span class="wallet">${COIN}<b id="mCoins">${S.coins}</b></span><button class="icon-btn" id="mClose">✕</button></header><div class="modal-body" id="mBody"></div></div>`;
-    document.body.appendChild(panel); $('#mClose', panel).onclick = closePanel; panel.addEventListener('pointerdown', e => { if (e.target === panel) closePanel(); });
+    document.body.appendChild(panel); pressed = false; pend = false; $('#mClose', panel).onclick = closePanel;
+    const rel = () => { if (!pressed) return; pressed = false; if (pend) { pend = false; setTimeout(() => { if (panel && !pressed && api.redraw) api.redraw(); }, 450); } };
+    panel.addEventListener('pointerdown', () => { pressed = true; }); panel.addEventListener('pointerup', rel); panel.addEventListener('pointercancel', rel); panel.addEventListener('pointerleave', rel); panel.addEventListener('pointerdown', e => { if (e.target === panel) closePanel(); });
     build($('#mBody', panel)); return panel;
   }
   function closePanel() { if (panel) { panel.remove(); panel = null; } if (api.onClose) api.onClose(); }
@@ -171,7 +173,9 @@
         body.innerHTML = tabs + inner;
         $$('[data-t]', body).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         $$('[data-claim]', body).forEach(b => b.onclick = async () => { const r = await act('claim', { mission: b.dataset.claim }); if (!r.error) PD.toast(`+${r.coins} xu! 🎯`, 'good'); });
-        $$('[data-goal]', body).forEach(b => b.onclick = async () => { const r = await act('goal', { goal: b.dataset.goal }); if (!r.error) { PD.sfx && PD.sfx('coin'); PD.toast(`+${r.coins} xu! 🏆${r.toy ? ' Nhận thêm đồ chơi hiếm: ' + ((C.BY_ID[r.toy] || {}).name || '') + '!' : ''}`, 'good', 4200); } });
+        let busy = false; const claimGoal = async (b) => {if (busy) return; busy = true; b.disabled = true; const r = await act('goal', { goal: b.dataset.goal }); if (!r.error) { PD.sfx && PD.sfx('coin'); PD.toast(`+${r.coins} xu! 🏆${r.toy ? ' Nhận thêm đồ chơi hiếm: ' + ((C.BY_ID[r.toy] || {}).name || '') + '!' : ''}`, 'good', 4200); } ; busy = false; };
+        $$('[data-goal]', body).forEach(b => b.onclick = (e) => { e.stopPropagation(); claimGoal(b); });
+        $$('.mission.goal.ready', body).forEach(card => card.onclick = () => { const b = card.querySelector('[data-goal]'); if (b && !b.disabled) claimGoal(b); });
       };
       api.redraw = draw; draw();
     }, 'missions');
@@ -188,7 +192,7 @@
   }
 
   /* ---------- đồng bộ khi trạng thái đổi ---------- */
-  function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) api.redraw(); } }
+  function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) { if (pressed) pend = true; else api.redraw(); } } }
   const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
   root.Shop = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -20,7 +20,7 @@
   const META = {
     catch: { id: 'catch', icon: 'treat', name: 'Hứng bánh quy', how: 'Kéo ngang để bé hứng bánh quy. Tránh trái ớt cay nhé!', sec: 30, stars: [12, 22, 32] },
     memory: { id: 'memory', icon: 'game', name: 'Lật hình ghép đôi', how: 'Lật hai thẻ để tìm hai bé giống hệt nhau. Cặp nào đúng sẽ đổi màu. Càng nhanh, càng ít lật sai thì điểm càng cao.', sec: 0, stars: [45, 65, 80] },
-    cook: { id: 'cook', icon: 'treat', name: 'Bếp pate cho mèo', how: 'Khách mèo gọi món pate! Chọn đúng nguyên liệu trong thực đơn của khách, bấm Xay, rồi chạm vào khách để phục vụ trước khi họ hết kiên nhẫn. Phục vụ liên tiếp được thưởng thêm điểm.', sec: 60, stars: [40, 75, 105] },
+    cook: { id: 'cook', icon: 'treat', name: 'Bếp pate cho mèo', how: 'Chọn nguyên liệu như khách gọi → bấm Xay → pate tự lên bếp, đợi chín rồi chạm nồi để lấy ra khay (đừng để cháy!). Chạm vào khách để phục vụ. Phục vụ nhanh và liên tiếp được tiền boa, giờ cao điểm xu nhân 1.5.', sec: 80, stars: [60, 110, 160] },
     whack: { id: 'whack', icon: 'play', name: 'Bắt chuột nghịch ngợm', how: 'Chạm vào chuột thật nhanh khi nó chui lên. Đừng đánh thức bé mèo đang ngủ nhé!', sec: 30, stars: [10, 18, 26] },
   };
 
@@ -156,71 +156,104 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
 
   async function cookGame(opt) {
     const meta = META.cook, sh = shell(meta, cookBg()), st = sh.st; st.classList.add('g-cook');
+    const COOK = 3200, BURN = 5200, RUSH_AT = 45000, kitchen = [];
     st.insertAdjacentHTML('beforeend', `<div class="ck">
+      <div class="ck-goal"><i class="gf" id="ckGF"></i>${meta.stars.map((v, i) => `<b style="left:${v / meta.stars[2] * 100}%">★</b>`).join('')}</div>
+      <div class="ck-rush" id="ckR">🔥 Giờ cao điểm! Xu nhân 1.5</div>
       <div class="ck-cust" id="ckC">${[0, 1, 2].map(i => `<div class="ck-slot" data-i="${i}"></div>`).join('')}</div>
+      <div class="ck-tray" id="ckTray"><small>Khay</small><div class="tslots" id="ckTS"></div><span class="combo" id="ckCombo"></span></div>
       <div class="ck-work">
+        <div class="ck-blender" id="ckB"><div class="jar" id="ckJar"><div class="bowl" id="ckBowl"></div></div><div class="base"><button class="btn mini" id="ckGo">Xay!</button><span class="wait" id="ckWait"></span></div></div>
+        <div class="ck-pots">${[0, 1].map(i => `<button class="pot" data-p="${i}"><span class="ring"></span><svg viewBox="0 0 64 56"><path d="M8 24 H56 V40 Q56 52 32 52 Q8 52 8 40Z" fill="#8f98a6" stroke="#4a2c2a" stroke-width="3.4" stroke-linejoin="round"/><rect x="4" y="19" width="56" height="8" rx="4" fill="#b8c0cc" stroke="#4a2c2a" stroke-width="3.2"/><path d="M14 30 V40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg><i class="flame"></i><span class="pc"></span></button>`).join('')}</div>
         <button class="ck-trash" id="ckT" aria-label="Đổ bỏ"><svg viewBox="0 0 40 44"><path d="M8 12 H32 L30 40 H10Z" fill="#cfd6e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="7" width="30" height="6" rx="3" fill="#aab4c4" stroke="#4a2c2a" stroke-width="3"/><path d="M16 16 V36 M24 16 V36" stroke="#4a2c2a" stroke-width="2.4" stroke-linecap="round" opacity=".5"/></svg></button>
-        <div class="ck-blender" id="ckB"><div class="jar" id="ckJar"><div class="bowl" id="ckBowl"></div></div><div class="base"><button class="btn mini" id="ckGo">Xay!</button></div></div>
-        <div class="ck-tray" id="ckTray"><small>Pate</small><div class="slot" id="ckReady"></div></div>
       </div>
       <div class="ck-shelf" id="ckS">${ING_IDS.map(k => `<button class="ing" data-k="${k}">${ING[k].svg}<span>${ING[k].name}</span></button>`).join('')}</div></div>`);
     await sh.start(); if (!ov) return;
-    const slotsEl = [...st.querySelectorAll('.ck-slot')], bowlEl = $('#ckBowl', st), readyEl = $('#ckReady', st), jarEl = $('#ckJar', st);
+    const slotsEl = [...st.querySelectorAll('.ck-slot')], bowlEl = $('#ckBowl', st), jarEl = $('#ckJar', st), tsEl = $('#ckTS', st), goalEl = $('#ckGF', st), rushEl = $('#ckR', st), comboEl = $('#ckCombo', st), waitEl = $('#ckWait', st), blendEl = $('#ckB', st);
+    const potEls = [...st.querySelectorAll('.pot')];
     const cats = (P.BREEDS.filter(b => b.form === 'cat').length ? P.BREEDS.filter(b => b.form === 'cat') : P.BREEDS);
     const toyId = rollToy(opt, .2), toyAt = 2 + Math.floor(Math.random() * 4);
-    let bowl = [], ready = null, blending = false, score = 0, streak = 0, served = 0, spawnT = 0, last = performance.now(), elapsed = 0; const cust = [null, null, null];
-    const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+    let bowl = [], blending = false, mixed = null, score = 0, streak = 0, done = 0, spawned = 0, vipDone = false, spawnT = 0, last = performance.now(), elapsed = 0, rush = false;
+    const pots = [{ s: 'idle', t: 0, mix: null }, { s: 'idle', t: 0, mix: null }], tray = [], cust = [null, null, null];
+    const key = (a) => a.slice().sort().join('+');
+    const shake = (el) => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+    const addScore = (n) => { score = Math.max(0, score + n); setScore(score); goalEl.style.width = Math.min(100, score / meta.stars[2] * 100) + '%'; };
+    const say = (txt, cls, el) => { const sr = st.getBoundingClientRect(), r = el.getBoundingClientRect(); pop(st, r.left - sr.left + r.width / 2, r.top - sr.top + 4, txt, cls); };
     const drawBowl = () => { bowlEl.innerHTML = bowl.map((k, i) => `<button class="bi" data-i="${i}">${ING[k].svg}</button>`).join('') + Array.from({ length: 3 - bowl.length }, () => '<i class="empty"></i>').join(''); };
-    const drawReady = () => { readyEl.innerHTML = ready ? `<div class="rdy">${canSvg(ready)}</div>` : '<i class="empty2">?</i>'; readyEl.classList.toggle('has', !!ready); };
+    const drawTray = () => { tsEl.innerHTML = Array.from({ length: 3 }, (_, i) => tray[i] ? `<button class="tc" data-i="${i}">${canSvg(tray[i])}</button>` : '<i class="empty2"></i>').join(''); };
+    const drawCombo = () => { comboEl.textContent = streak >= 2 ? `Liên tiếp x${streak}` : ''; comboEl.classList.toggle('on', streak >= 2); };
+    const drawWait = () => { waitEl.innerHTML = mixed ? `<i>${canSvg(mixed)}</i>` : ''; };
+    drawBowl(); drawTray(); drawCombo();
+    const dishPts = (d) => (d.length >= 3 ? 14 : 10);
+    const mult = (n) => Math.round(n * (rush ? 1.5 : 1));
+    const dishHtml = (d, small) => `<span class="dish ${small ? 'sm' : ''}">${d.map(k => `<i>${ING[k].svg}</i>`).join('')}<u>✔</u></span>`;
     const spawn = () => {
-      const free = cust.findIndex(c => !c); if (free < 0) return; const n = elapsed > 18000 && Math.random() < .4 ? 3 : 2;
-      const need = ING_IDS.slice().sort(() => Math.random() - .5).slice(0, n), b = cats[Math.floor(Math.random() * cats.length)], cfg = P.defaultConfig(b.id, Math.floor(Math.random() * b.coats.length));
-      const vip = !!toyId && served + cust.filter(Boolean).length === toyAt - 1 && !cust.some(c => c && c.vip) && !spawn.vipDone; if (vip) spawn.vipDone = true;
-      const max = n === 3 ? 27000 : 21000, el = slotsEl[free];
-      el.innerHTML = `<div class="cm ${vip ? 'vip' : ''}">${headSvg(cfg, 'ex-happy')}${vip ? '<i class="gift">' + toyIcon(toyId) + '</i>' : ''}</div><div class="ord">${need.map(k => `<span>${ING[k].svg}</span>`).join('')}</div><div class="pt"><i></i></div>`;
-      el.classList.remove('out', 'bad', 'good'); el.classList.add('in'); cust[free] = { el, need, max, t: max, vip, cfg }; sfx('pop'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'meow');
+      const free = cust.findIndex(c => !c); if (free < 0) return;
+      const nd = elapsed > 18000 && Math.random() < .38 ? 2 : 1, dishes = [];
+      for (let i = 0; i < nd; i++) { const n = elapsed > 10000 && Math.random() < .36 ? 3 : 2; dishes.push({ need: ING_IDS.slice().sort(() => Math.random() - .5).slice(0, n), ok: false }); }
+      if (nd === 2 && key(dishes[0].need) === key(dishes[1].need)) dishes[1].need = dishes[1].need.slice().reverse();
+      const b = cats[Math.floor(Math.random() * cats.length)], cfg = P.defaultConfig(b.id, Math.floor(Math.random() * b.coats.length));
+      spawned++; const vip = !!toyId && !vipDone && spawned >= toyAt; if (vip) vipDone = true;
+      const max = (17000 + dishes.reduce((s, d) => s + (d.need.length === 3 ? 10000 : 7000), 0)) * (rush ? .85 : 1), el = slotsEl[free];
+      el.innerHTML = `<div class="cm ${vip ? 'vip' : ''}">${headSvg(cfg, 'ex-happy')}${vip ? '<i class="gift">' + toyIcon(toyId) + '</i>' : ''}</div><div class="ord">${dishes.map(d => dishHtml(d.need, nd > 1)).join('')}</div><div class="pt"><i></i></div>`;
+      el.classList.remove('out', 'bad', 'good', 'nope'); el.classList.add('in'); cust[free] = { el, dishes, max, t: max, vip, mood: 0 }; sfx('pop'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'meow');
     };
-    const leave = (i, cls) => { const c = cust[i]; if (!c) return; cust[i] = null; c.el.classList.add(cls, 'out'); later(() => { c.el.innerHTML = ''; c.el.classList.remove('in', 'out', 'bad', 'good'); }, 520); };
-    const bump = (txt, cls, el) => { const sr = st.getBoundingClientRect(), r = el.getBoundingClientRect(); pop(st, r.left - sr.left + r.width / 2, r.top - sr.top + 6, txt, cls); };
-    drawBowl(); drawReady();
+    const leave = (i, cls) => { const c = cust[i]; if (!c) return; cust[i] = null; c.el.classList.add(cls, 'out'); later(() => { c.el.innerHTML = ''; c.el.classList.remove('in', 'out', 'bad', 'good', 'nope'); }, 560); };
+    const mood = (c, cls) => { const hs = c.el.querySelector('.pet'); hs && hs.setAttribute('class', 'pet static ' + cls); };
     $('#ckS', st).addEventListener('click', e => {
-      const b = e.target.closest('.ing'); if (!b || over || blending) return; if (bowl.length >= 3) { sfx('wrong'); jarEl.classList.remove('shake'); void jarEl.offsetWidth; jarEl.classList.add('shake'); return; }
+      const b = e.target.closest('.ing'); if (!b || over || blending) return; if (bowl.length >= 3) { sfx('wrong'); shake(jarEl); return; }
       bowl.push(b.dataset.k); drawBowl(); sfx('pop'); b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
     });
     bowlEl.addEventListener('click', e => { const b = e.target.closest('.bi'); if (!b || blending || over) return; bowl.splice(+b.dataset.i, 1); drawBowl(); sfx('flip'); });
-    $('#ckT', st).onclick = () => { if (blending || over) return; if (bowl.length || ready) { bowl = []; ready = null; drawBowl(); drawReady(); sfx('wrong'); } };
+    $('#ckT', st).onclick = () => { if (blending || over) return; if (bowl.length) bowl = []; else if (mixed) mixed = null; else return; drawBowl(); drawWait(); sfx('wrong'); };
     $('#ckGo', st).onclick = () => {
-      if (over || blending) return; if (bowl.length < 2) { sfx('wrong'); jarEl.classList.remove('shake'); void jarEl.offsetWidth; jarEl.classList.add('shake'); return; }
-      if (ready) { sfx('wrong'); readyEl.classList.remove('shake'); void readyEl.offsetWidth; readyEl.classList.add('shake'); return; }
-      blending = true; $('#ckB', st).classList.add('mix'); sfx('rumble'); later(() => sfx('rumble'), 420);
-      later(() => { blending = false; $('#ckB', st).classList.remove('mix'); ready = bowl.slice(); bowl = []; drawBowl(); drawReady(); readyEl.classList.add('pop'); later(() => readyEl.classList.remove('pop'), 500); sfx('boing'); }, 1000);
+      if (over || blending) return; if (bowl.length < 2) { sfx('wrong'); shake(jarEl); return; }
+      if (mixed) { sfx('wrong'); shake(blendEl); return; }
+      blending = true; blendEl.classList.add('mix'); sfx('rumble'); later(() => sfx('rumble'), 420);
+      later(() => { blending = false; blendEl.classList.remove('mix'); mixed = bowl.slice(); bowl = []; drawBowl(); drawWait(); sfx('boing'); }, 900);
     };
+    st.querySelector('.ck-pots').addEventListener('click', e => {
+      const pe = e.target.closest('.pot'); if (!pe || over) return; const p = pots[+pe.dataset.p];
+      if (p.s === 'done') { if (tray.length >= 3) { sfx('wrong'); shake(tsEl); return; } tray.push(p.mix); p.s = 'idle'; p.mix = null; drawTray(); sfx('pop'); }
+      else if (p.s === 'burnt') { p.s = 'idle'; p.mix = null; sfx('wrong'); }
+      else if (p.s === 'idle' && mixed) { p.s = 'cook'; p.t = 0; p.mix = mixed; mixed = null; drawWait(); sfx('pop'); }
+    });
+    tsEl.addEventListener('click', e => { const b = e.target.closest('.tc'); if (!b || over) return; tray.splice(+b.dataset.i, 1); drawTray(); sfx('wrong'); });
     $('#ckC', st).addEventListener('click', e => {
       const sl = e.target.closest('.ck-slot'); if (!sl || over) return; const i = +sl.dataset.i, c = cust[i]; if (!c) return;
-      if (!ready) { sfx('wrong'); c.el.classList.remove('nope'); void c.el.offsetWidth; c.el.classList.add('nope'); return; }
-      if (sameSet(ready, c.need)) {
-        const bonus = Math.round(5 * c.t / c.max) + (streak >= 2 ? 2 : 0), pts = 10 + bonus; streak++; served++; score += pts; setScore(score); sfx('yum', Math.min(streak, 6)); sfx('coin');
-        bump(streak >= 3 ? `+${pts} x${streak}` : `+${pts}`, '', c.el); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'purr');
-        const hs = c.el.querySelector('.pet'); hs && hs.setAttribute('class', 'pet static ex-love');
+      let hit = -1, di = -1;
+      c.dishes.some((d, k) => { if (d.ok) return false; const j = tray.findIndex(t => key(t) === key(d.need)); if (j >= 0) { hit = j; di = k; return true; } return false; });
+      if (hit < 0) { sfx('wrong'); c.el.classList.remove('nope'); void c.el.offsetWidth; c.el.classList.add('nope'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'ouch'); say(tray.length ? 'Sai món!' : 'Chưa có pate', 'bad', c.el); return; }
+      const d = c.dishes[di]; tray.splice(hit, 1); d.ok = true; drawTray(); const pts = mult(dishPts(d.need)); addScore(pts); sfx('yum', 2); say(`+${pts}`, '', c.el);
+      c.el.querySelectorAll('.dish')[di].classList.add('ok');
+      if (c.dishes.every(x => x.ok)) {
+        streak++; done++; const tip = mult(Math.round(6 * c.t / c.max) + Math.min(streak - 1, 5) * 2); if (tip > 0) later(() => { addScore(tip); say(`Boa +${tip}`, 'toy', c.el); sfx('coin'); }, 260);
+        mood(c, 'ex-love'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'purr'); drawCombo(); sfx('win', 1);
         if (c.vip && toyId && !gotToy) { const sr = st.getBoundingClientRect(), r = c.el.getBoundingClientRect(); collect(st, toyId, r.left - sr.left + r.width / 2, r.top - sr.top + r.height); }
-        ready = null; drawReady(); leave(i, 'good');
-      } else {
-        streak = 0; score = Math.max(0, score - 2); setScore(score); sfx('wrong'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'ouch'); bump('-2', 'bad', c.el);
-        const hs = c.el.querySelector('.pet'); hs && hs.setAttribute('class', 'pet static ex-grumpy'); c.el.classList.add('nope'); setTimeout(() => c.el.classList.remove('nope'), 400);
-        ready = null; drawReady();
+        leave(i, 'good');
       }
     });
     countdown(meta.sec, () => finish(meta, score, opt));
     const loop = (now) => {
       if (!ov || over) return; const dt = Math.min(60, now - last); last = now; elapsed += dt; spawnT -= dt;
-      if (spawnT <= 0 && cust.some(c => !c)) { spawn(); spawnT = Math.max(3200, rnd(4500, 7000) - elapsed / 30); }
+      if (!rush && elapsed >= RUSH_AT) { rush = true; rushEl.classList.add('on'); sfx('go'); later(() => rushEl.classList.remove('on'), 2600); st.classList.add('rush'); }
+      if (spawnT <= 0 && cust.some(c => !c)) { spawn(); spawnT = Math.max(2800, rnd(5200, 7600) - elapsed / 28) * (rush ? .72 : 1); }
+      pots.forEach((p, i) => {
+        const el = potEls[i];
+        if (p.s === 'idle' && mixed) { p.s = 'cook'; p.t = 0; p.mix = mixed; mixed = null; drawWait(); sfx('pop'); }
+        if (p.s === 'cook') { p.t += dt; if (p.t >= COOK) { p.s = 'done'; p.t = 0; sfx('go'); el.querySelector('.pc').innerHTML = canSvg(p.mix); } }
+        else if (p.s === 'done') { p.t += dt; if (p.t >= BURN) { p.s = 'burnt'; sfx('wrong'); say('Cháy rồi!', 'bad', el); } }
+        el.className = 'pot ' + p.s; el.style.setProperty('--p', p.s === 'cook' ? (p.t / COOK * 360) + 'deg' : p.s === 'done' ? (360 - p.t / BURN * 360) + 'deg' : '0deg');
+        if (p.s === 'burnt') el.querySelector('.pc').innerHTML = '<b class="char">💨</b>'; else if (p.s !== 'done') el.querySelector('.pc').innerHTML = '';
+      });
       cust.forEach((c, i) => {
         if (!c) return; c.t -= dt; const f = Math.max(0, c.t / c.max), bar = c.el.querySelector('.pt i'); if (bar) { bar.style.width = (f * 100) + '%'; bar.className = f < .25 ? 'low' : f < .55 ? 'mid' : ''; }
-        if (c.t <= 0) { streak = 0; score = Math.max(0, score - 3); setScore(score); sfx('wrong'); bump('-3', 'bad', c.el); const hs = c.el.querySelector('.pet'); hs && hs.setAttribute('class', 'pet static ex-sad'); leave(i, 'bad'); }
+        const m = f < .25 ? 2 : f < .55 ? 1 : 0; if (m !== c.mood) { c.mood = m; mood(c, m === 2 ? 'ex-sad' : m === 1 ? 'ex-normal' : 'ex-happy'); }
+        if (c.t <= 0) { streak = 0; drawCombo(); addScore(-3); sfx('wrong'); say('-3', 'bad', c.el); mood(c, 'ex-sad'); leave(i, 'bad'); }
       });
       raf = requestAnimationFrame(loop);
     };
-    spawn(); later(spawn, 900); spawnT = 4500; raf = requestAnimationFrame(loop);
+    spawn(); later(() => { spawn(); }, 1800); spawnT = 6500; raf = requestAnimationFrame(loop); drawWait();
   }
 
   /* ---- 3. Bắt chuột: chuột chui LÊN TỪ TRONG lỗ (bị mép lỗ phía trước che phần thân dưới) ---- */
