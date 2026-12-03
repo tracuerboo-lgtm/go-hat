@@ -115,12 +115,12 @@
     bowl_green: ['#6cc57a', '#4aa060'], bowl_purple: ['#a58ae8', '#7c5fd0'], bowl_heart: ['#ff9ab8', '#e8789a', 'heart'], bowl_star: ['#ffd24d', '#e0a82a', 'star'], bowl_dots: ['#f6e2c0', '#e0b878', 'dots'],
     water_mint: ['#8fd6b0', '#5bb08a', 'mug'], water_heart: ['#ffc0d4', '#f08aae', 'heart'], water_star: ['#cdb8f0', '#a58ae8', 'star'], water_dots: ['#bfeaf5', '#7fc4e0', 'dots'], water_orange: ['#ffb36b', '#e88a3c'],
   };
-  const DECO = {
-    fish: `<g clip-path="url(#bwlBody)"><g transform="translate(40 25) scale(.78) translate(-41.5 -28)"><path d="M30 28 q8 -6 16 0 q-8 6 -16 0Z M46 28 l7 -5 v10Z" fill="#fff" opacity=".8"/></g></g>`,
-    paw: `<g clip-path="url(#bwlBody)"><g fill="#fff" opacity=".85" transform="translate(40 26) scale(.74) translate(-40 -26)"><ellipse cx="40" cy="30" rx="7" ry="5"/><circle cx="31" cy="24" r="2.6"/><circle cx="37" cy="21" r="2.6"/><circle cx="43" cy="21" r="2.6"/><circle cx="49" cy="24" r="2.6"/></g></g>`,
-    heart: `<g clip-path="url(#bwlBody)" transform="translate(0 5)"><path d="M40 33 C28 26 30 19 35 19 C37.5 19 40 21 40 23 C40 21 42.5 19 45 19 C50 19 52 26 40 33Z" fill="#fff" opacity=".85"/></g>`,
-    star: `<g clip-path="url(#bwlBody)" transform="translate(0 6)"><path d="M40 18 l3.4 7 l7.6 1 l-5.6 5.2 l1.5 7.6 l-6.9 -3.8 l-6.9 3.8 l1.5 -7.6 l-5.6 -5.2 l7.6 -1Z" fill="#fff" opacity=".85" transform="translate(0 -1) scale(.95) translate(2 1)"/></g>`,
-    dots: `<g clip-path="url(#bwlBody)" fill="#fff" opacity=".85"><circle cx="24" cy="24" r="2.6"/><circle cx="36" cy="30" r="2.6"/><circle cx="48" cy="24" r="2.6"/><circle cx="60" cy="30" r="2.6"/><circle cx="30" cy="18" r="2"/><circle cx="54" cy="18" r="2"/></g>`,
+  const DECO = {   // họa tiết nhỏ, nằm gọn trong thân bát (y 24–32), không chạm miệng bát
+    fish: `<g clip-path="url(#bwlBody)"><path d="M31 28.4 q5 -4.4 10.6 0 q-5.4 4.4 -10.6 0Z M41.6 28.4 l4.4 -3.2 v6.4Z" fill="#fff" opacity=".85"/></g>`,
+    paw: `<g clip-path="url(#bwlBody)" fill="#fff" opacity=".85"><ellipse cx="40" cy="30" rx="4.2" ry="2.8"/><circle cx="34" cy="26.8" r="1.5"/><circle cx="37.6" cy="25.2" r="1.5"/><circle cx="42.4" cy="25.2" r="1.5"/><circle cx="46" cy="26.8" r="1.5"/></g>`,
+    heart: `<g clip-path="url(#bwlBody)"><path d="M40 32 C33.5 28.4 34.4 24.4 37.2 24.4 C38.8 24.4 40 25.6 40 26.8 C40 25.6 41.2 24.4 42.8 24.4 C45.6 24.4 46.5 28.4 40 32Z" fill="#fff" opacity=".85"/></g>`,
+    star: `<g clip-path="url(#bwlBody)"><path d="M40.0 23.6 L41.2 26.7 L44.6 26.9 L42.0 29.0 L42.8 32.3 L40.0 30.5 L37.2 32.3 L38.0 29.0 L35.4 26.9 L38.8 26.7Z" fill="#fff" opacity=".85"/></g>`,
+    dots: `<g clip-path="url(#bwlBody)" fill="#fff" opacity=".85"><circle cx="29" cy="26.6" r="1.5"/><circle cx="34.5" cy="30" r="1.5"/><circle cx="40" cy="26.6" r="1.5"/><circle cx="45.5" cy="30" r="1.5"/><circle cx="51" cy="26.6" r="1.5"/></g>`,
   };
   function bowlSvg(id, isWater) {
     const [c1, c2, shape] = BOWL[id] || BOWL.bowl_red;

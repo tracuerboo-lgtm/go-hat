@@ -2653,12 +2653,12 @@ body.modal-open #s-game .scene { visibility: hidden; }
     bowl_green: ['#6cc57a', '#4aa060'], bowl_purple: ['#a58ae8', '#7c5fd0'], bowl_heart: ['#ff9ab8', '#e8789a', 'heart'], bowl_star: ['#ffd24d', '#e0a82a', 'star'], bowl_dots: ['#f6e2c0', '#e0b878', 'dots'],
     water_mint: ['#8fd6b0', '#5bb08a', 'mug'], water_heart: ['#ffc0d4', '#f08aae', 'heart'], water_star: ['#cdb8f0', '#a58ae8', 'star'], water_dots: ['#bfeaf5', '#7fc4e0', 'dots'], water_orange: ['#ffb36b', '#e88a3c'],
   };
-  const DECO = {
-    fish: `<g clip-path="url(#bwlBody)"><g transform="translate(40 25) scale(.78) translate(-41.5 -28)"><path d="M30 28 q8 -6 16 0 q-8 6 -16 0Z M46 28 l7 -5 v10Z" fill="#fff" opacity=".8"/></g></g>`,
-    paw: `<g clip-path="url(#bwlBody)"><g fill="#fff" opacity=".85" transform="translate(40 26) scale(.74) translate(-40 -26)"><ellipse cx="40" cy="30" rx="7" ry="5"/><circle cx="31" cy="24" r="2.6"/><circle cx="37" cy="21" r="2.6"/><circle cx="43" cy="21" r="2.6"/><circle cx="49" cy="24" r="2.6"/></g></g>`,
-    heart: `<g clip-path="url(#bwlBody)" transform="translate(0 5)"><path d="M40 33 C28 26 30 19 35 19 C37.5 19 40 21 40 23 C40 21 42.5 19 45 19 C50 19 52 26 40 33Z" fill="#fff" opacity=".85"/></g>`,
-    star: `<g clip-path="url(#bwlBody)" transform="translate(0 6)"><path d="M40 18 l3.4 7 l7.6 1 l-5.6 5.2 l1.5 7.6 l-6.9 -3.8 l-6.9 3.8 l1.5 -7.6 l-5.6 -5.2 l7.6 -1Z" fill="#fff" opacity=".85" transform="translate(0 -1) scale(.95) translate(2 1)"/></g>`,
-    dots: `<g clip-path="url(#bwlBody)" fill="#fff" opacity=".85"><circle cx="24" cy="24" r="2.6"/><circle cx="36" cy="30" r="2.6"/><circle cx="48" cy="24" r="2.6"/><circle cx="60" cy="30" r="2.6"/><circle cx="30" cy="18" r="2"/><circle cx="54" cy="18" r="2"/></g>`,
+  const DECO = {   // họa tiết nhỏ, nằm gọn trong thân bát (y 24–32), không chạm miệng bát
+    fish: `<g clip-path="url(#bwlBody)"><path d="M31 28.4 q5 -4.4 10.6 0 q-5.4 4.4 -10.6 0Z M41.6 28.4 l4.4 -3.2 v6.4Z" fill="#fff" opacity=".85"/></g>`,
+    paw: `<g clip-path="url(#bwlBody)" fill="#fff" opacity=".85"><ellipse cx="40" cy="30" rx="4.2" ry="2.8"/><circle cx="34" cy="26.8" r="1.5"/><circle cx="37.6" cy="25.2" r="1.5"/><circle cx="42.4" cy="25.2" r="1.5"/><circle cx="46" cy="26.8" r="1.5"/></g>`,
+    heart: `<g clip-path="url(#bwlBody)"><path d="M40 32 C33.5 28.4 34.4 24.4 37.2 24.4 C38.8 24.4 40 25.6 40 26.8 C40 25.6 41.2 24.4 42.8 24.4 C45.6 24.4 46.5 28.4 40 32Z" fill="#fff" opacity=".85"/></g>`,
+    star: `<g clip-path="url(#bwlBody)"><path d="M40.0 23.6 L41.2 26.7 L44.6 26.9 L42.0 29.0 L42.8 32.3 L40.0 30.5 L37.2 32.3 L38.0 29.0 L35.4 26.9 L38.8 26.7Z" fill="#fff" opacity=".85"/></g>`,
+    dots: `<g clip-path="url(#bwlBody)" fill="#fff" opacity=".85"><circle cx="29" cy="26.6" r="1.5"/><circle cx="34.5" cy="30" r="1.5"/><circle cx="40" cy="26.6" r="1.5"/><circle cx="45.5" cy="30" r="1.5"/><circle cx="51" cy="26.6" r="1.5"/></g>`,
   };
   function bowlSvg(id, isWater) {
     const [c1, c2, shape] = BOWL[id] || BOWL.bowl_red;
@@ -3343,7 +3343,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     egg: { name: 'Trứng', col: '#ffe9a0', svg: '<svg viewBox="0 0 40 46"><path d="M20 4 Q34 6 34 28 Q34 42 20 42 Q6 42 6 28 Q6 6 20 4Z" fill="#fff6e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="29" r="9" fill="#ffd24d" stroke="#4a2c2a" stroke-width="2.6"/><path d="M13 14 Q15 9 20 8" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8" stroke-linecap="round"/></svg>' },
   };
   const ING_DOG = {
-    meat: { name: 'Thịt bò', col: '#d9605a', svg: '<svg viewBox="0 0 48 44"><path d="M7 22 Q5 8 20 6 Q38 5 42 20 Q45 36 28 38 Q9 40 7 22Z" fill="#d9605a" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><circle cx="25" cy="22" r="7" fill="#f6c6c0" stroke="#4a2c2a" stroke-width="2.6"/><path d="M13 14 Q16 10 21 9" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8" stroke-linecap="round"/></svg>' },
+    meat: { name: 'Thịt bò', col: '#c8453f', svg: '<svg viewBox="0 0 48 44"><path d="M5 24 Q3 10 18 7 Q34 3 43 13 Q48 23 40 34 Q31 42 17 40 Q6 37 5 24Z" fill="#fff0e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><path d="M9.5 24 Q8 13 19 10.5 Q32 7.5 39.5 14.5 Q43 23 37 31 Q30 37.5 18 36 Q10.5 34 9.5 24Z" fill="#c8453f"/><path d="M13 18 Q16 13 22 12" stroke="#e8766a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M17 20 l8 9 M24 16 l9 10" stroke="#8a2a2a" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M26 31 q3 1 6 -1 M15 29 q2 2 5 2 M30 20 q1 -2 3 -2" stroke="#fff0e0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/></svg>' },
     chicken: ING_CAT.chicken, carrot: ING_CAT.carrot,
     rice: { name: 'Cơm', col: '#fff3d6', svg: '<svg viewBox="0 0 48 44"><path d="M5 30 Q5 10 24 8 Q43 10 43 30 Q43 40 24 40 Q5 40 5 30Z" fill="#fff6e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><g fill="#e8d9b8"><ellipse cx="17" cy="22" rx="3.2" ry="1.8" transform="rotate(-20 17 22)"/><ellipse cx="27" cy="19" rx="3.2" ry="1.8" transform="rotate(15 27 19)"/><ellipse cx="33" cy="28" rx="3.2" ry="1.8" transform="rotate(-10 33 28)"/><ellipse cx="21" cy="31" rx="3.2" ry="1.8" transform="rotate(20 21 31)"/></g></svg>' },
   };
