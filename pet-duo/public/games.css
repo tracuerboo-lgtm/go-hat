@@ -53,7 +53,7 @@
 .mstat { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 10px 16px 0; font-weight: 800; font-size: 14px; color: var(--brown); } .mstat span { background: rgba(255,250,240,.92); border: 3px solid var(--brown); border-radius: 999px; padding: 0 12px; box-shadow: 0 2px 0 var(--brown); }
 /* bắt chuột */
 .g-whack { background: #9bd66e; } .g-whack .bg-sky { background: linear-gradient(180deg, #8fd6f5, #d9f2fb 100%); bottom: 62%; } .g-whack .sunx { right: 5%; top: 2%; width: 60px; height: 60px; } .g-whack .sunx .rays { inset: -28px; }
-.g-whack .fence { position: absolute; left: 0; right: 0; top: 24%; height: 12%; background: repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 20px); border-top: 4px solid var(--brown); border-bottom: 4px solid var(--brown); box-shadow: inset 0 -6px 0 rgba(74,44,42,.12); } .g-whack .fence::before { content: ""; position: absolute; inset: 22% 0 auto 0; height: 5px; background: var(--brown); opacity: .5; }
+.g-whack .fence { position: absolute; left: 0; right: 0; top: 21%; height: 19%; filter: drop-shadow(0 4px 0 rgba(74,44,42,.18)); } .g-whack .fence svg { width: 100%; height: 100%; display: block; }
 .g-whack .t1 { left: 4%; bottom: 68%; width: 54px; } .g-whack .t2 { left: 38%; bottom: 68%; width: 38px; animation-delay: -1.6s; } .g-whack .t3 { right: 14%; bottom: 68%; width: 60px; animation-delay: -3s; }
 .g-whack .field { position: absolute; left: 0; right: 0; top: 36%; bottom: 0; background: repeating-linear-gradient(90deg, #a5de7a 0 36px, #96d46a 36px 72px); border-top: 4px solid var(--brown); } .g-whack .field::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.25), transparent 30%); }
 .g-whack .fl { position: absolute; width: 22px; transform-origin: 50% 100%; animation: sway 3.4s ease-in-out infinite; } .g-whack .fl svg { width: 100%; display: block; } .g-whack .fa { left: 4%; top: 42%; } .g-whack .fb { right: 5%; top: 50%; animation-delay: -1s; } .g-whack .fc { left: 3%; top: 76%; animation-delay: -2s; } .g-whack .fd { right: 4%; top: 80%; animation-delay: -.6s; } .g-whack .fe { left: 47%; top: 38%; width: 18px; animation-delay: -1.4s; }
@@ -81,3 +81,13 @@
 .gx-res .btn { width: auto; padding: 7px 36px; font-size: 22px; }
 .gx-conf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; } .gx-conf i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: conf 2s linear infinite; } @keyframes conf { to { transform: translateY(520px) rotate(540deg); } }
 .g-catch .cface .pet, .hole .who .sleepy .pet { height: auto; width: 100%; } .g-catch .cface { aspect-ratio: 284 / 216; }
+
+/* hố đất: cỏ phẳng -> đào đất nhanh, đất giữ nguyên */
+.hole .turf { position: absolute; left: 20%; right: 20%; bottom: 14%; height: 30%; transition: opacity .2s, transform .25s; } .hole .turf i { position: absolute; bottom: 0; width: 22%; height: 75%; background: #7fd07a; border: 2.5px solid #3f7a4a; border-bottom: 0; border-radius: 80% 0 80% 0; } .hole .turf i:nth-child(1) { left: 6%; height: 55%; } .hole .turf i:nth-child(2) { left: 38%; } .hole .turf i:nth-child(3) { left: 68%; height: 62%; }
+.hole.dug .turf { opacity: 0; transform: scale(.3); }
+.hole .mound, .hole .pit { transform: scale(0); transform-origin: 50% 70%; transition: transform .3s cubic-bezier(.3,1.7,.5,1); } .hole.dug .mound, .hole.dug .pit { transform: scale(1); } .hole.dug .pit { transition-delay: .12s; }
+.hole .rim { display: none; }
+.hole .who { bottom: 25%; height: 80%; }
+.hole.digging .specks i { width: 9px; height: 9px; bottom: 28%; opacity: 0; animation: dirtfly .55s ease-out forwards; } .hole.digging .specks i:nth-child(2n) { animation-delay: .08s; }
+.hole .specks i:nth-child(5) { left: 46%; --dx: -3px; } .hole .specks i:nth-child(6) { right: 44%; --dx: 4px; } .hole .specks i:nth-child(1) { --dx: -14px; } .hole .specks i:nth-child(2) { --dx: -6px; } .hole .specks i:nth-child(3) { --dx: 6px; } .hole .specks i:nth-child(4) { --dx: 14px; }
+@keyframes dirtfly { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(calc(var(--dx) * 3), -46px) scale(.5) rotate(200deg); } }

@@ -66,8 +66,17 @@
     <div class="bird b1">${SVG_BIRD}</div><div class="bird b2">${SVG_BIRD}</div><div class="fly f1">${SVG_FLY}</div>
     <div class="grass"><i class="tuft"></i><i class="tuft"></i><i class="tuft"></i><i class="tuft"></i><i class="tuft"></i><i class="tuft"></i></div>
     <div class="petals">${Array.from({ length: 8 }, (_, i) => `<i style="left:${rnd(0, 96).toFixed(0)}%;animation-delay:${(-rnd(0, 9)).toFixed(1)}s;animation-duration:${rnd(7, 12).toFixed(1)}s"></i>`).join('')}</div>${lights(14)}`;
+const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let s = '<svg viewBox="0 0 405 64" preserveAspectRatio="none">';
+  const post = x => `<path d="M${x} 62 V16 H${x + 16} V62Z" fill="${W}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/><path d="M${x + 11} 62 V16 H${x + 16} V62Z" fill="${S}"/><path d="M${x - 2} 16 V11 L${x + 8} 1 L${x + 18} 11 V16Z" fill="${W}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/><path d="M${x + 8} 1 L${x + 18} 11 V16 H${x + 8}Z" fill="${S}"/><path d="M${x + 4} 62 V20" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  const posts = [4, 195, 385]; const px = [];
+  for (let x = 24; x < 380; x += 17) if (!posts.some(p => x > p - 14 && x < p + 24)) px.push(x);
+  px.forEach(x => { s += `<path d="M${x} 62 V25 L${x + 6.5} 17 L${x + 13} 25 V62Z" fill="${W}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M${x + 6.5} 62 V17 L${x + 13} 25 V62Z" fill="${S}"/><path d="M${x + 2.5} 60 V27" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`; });
+  [27, 46].forEach(y => { s += `<rect x="2" y="${y}" width="401" height="7.5" rx="2" fill="${W}" stroke="${O}" stroke-width="2.4"/><path d="M4 ${y + 5.2} H401" stroke="${S}" stroke-width="2.4"/>`; });
+  posts.forEach(p => { s += post(p); });
+  for (let k = 0; k < 10; k++) { const x = 30 + k * 40 + (k % 2) * 9; s += `<path d="M${x} 64 q-2 -9 4 -12 q2 7 -1 12Z M${x + 6} 64 q0 -11 7 -13 q1 8 -4 13Z" fill="#7fcf7a" stroke="#3f7a4a" stroke-width="1.6" stroke-linejoin="round"/>`; }
+  return s + '</svg>'; };
   const whackBg = () => `<div class="bg-sky"></div><div class="sunx"><i class="rays"></i><i class="disc"></i></div><i class="cl c1"></i><i class="cl c2"></i>
-    <div class="tr t1">${tree('#5cc0a0', '#4bb08f')}</div><div class="tr t2">${tree('#8fd16a', '#6cb84e')}</div><div class="tr t3">${tree('#5cc0a0', '#4bb08f')}</div><div class="fence"></div>
+    <div class="tr t1">${tree('#5cc0a0', '#4bb08f')}</div><div class="tr t2">${tree('#8fd16a', '#6cb84e')}</div><div class="tr t3">${tree('#5cc0a0', '#4bb08f')}</div><div class="fence">${fenceSvg()}</div>
     <div class="field"></div>
     <div class="fl fa">${flower('#f4a6b8')}</div><div class="fl fb">${flower('#ffd24d')}</div><div class="fl fc">${flower('#fff')}</div><div class="fl fd">${flower('#cdb8f0')}</div><div class="fl fe">${flower('#f4a6b8')}</div>
     <div class="fly f1">${SVG_FLY}</div><div class="fly f2">${SVG_FLY}</div><div class="bird b1">${SVG_BIRD}</div>${lights(12)}`;
@@ -129,7 +138,7 @@
   const HAMMER = '<svg viewBox="0 0 60 70"><rect x="26" y="26" width="9" height="40" rx="4" fill="#c97f45" stroke="#4a2c2a" stroke-width="3.4"/><rect x="6" y="6" width="48" height="26" rx="9" fill="#e0524d" stroke="#4a2c2a" stroke-width="3.6"/><rect x="12" y="10" width="14" height="6" rx="3" fill="#fff" opacity=".5"/></svg>';
   async function whackGame(opt) {
     const meta = META.whack, sh = shell(meta, whackBg()), st = sh.st; st.classList.add('g-whack');
-    st.insertAdjacentHTML('beforeend', `<div class="holes">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-i="${i}" aria-label="Lỗ ${i + 1}"><span class="mound"></span><span class="pit"></span><span class="who"><span class="rise"></span></span><span class="rim"></span><span class="specks"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>`);
+    st.insertAdjacentHTML('beforeend', `<div class="holes">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-i="${i}" aria-label="Lỗ ${i + 1}"><span class="turf"><i></i><i></i><i></i></span><span class="mound"></span><span class="pit"></span><span class="who"><span class="rise"></span></span><span class="specks"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>`);
     await sh.start(); if (!ov) return;
     let score = 0, streak = 0; const holes = [...st.querySelectorAll('.hole')], form = opt.pet.form, sz = breedSize(opt.pet);
     countdown(meta.sec, () => finish(meta, score, opt));
@@ -137,8 +146,8 @@
       if (over || !ov) return; const h = holes[Math.floor(Math.random() * 9)];
       if (!h.classList.contains('up') && !h.classList.contains('warn')) {
         const nice = Math.random() < .18; h.dataset.t = nice ? 'cat' : 'mouse'; h.querySelector('.rise').innerHTML = (nice ? `<div class="sleepy">${headSvg(opt.pet, 'ex-sleep fxs-zzz')}</div>` : MOUSE) + STARS;
-        h.classList.add('warn'); sfx('rumble');          // đất rung nhẹ trước khi chuột chui lên
-        later(() => { h.classList.remove('warn'); h.classList.add('up'); sfx('boing'); if (!nice && Math.random() < .5) later(() => sfx('squeak'), 160); later(() => h.classList.remove('up'), rnd(760, 1150)); }, 300);
+        const first = !h.classList.contains('dug'); h.classList.add('warn'); sfx('rumble'); if (first) { h.classList.add('dug', 'digging'); later(() => h.classList.remove('digging'), 650); }          // đất rung nhẹ trước khi chuột chui lên
+        later(() => { h.classList.remove('warn'); h.classList.add('up'); sfx('boing'); if (!nice && Math.random() < .5) later(() => sfx('squeak'), 160); later(() => h.classList.remove('up'), rnd(760, 1150)); }, first ? 560 : 300);
       }
       later(popUp, rnd(380, 680));
     };
