@@ -338,14 +338,16 @@ function grantFrost(){if(!wOwn.includes('frost')){wOwn.push('frost');store.set('
 if(boss2N()>=4)grantFrost();
 const TICKET_CODE='121';   // prize ticket for beating the GUNDAM boss on level 3 (once per profile)
 let ticketNo=store.get('nullTicket',''),ticketPending=false;
+if(store.get('nullTrialDay','')!==''&&store.get('nullTrialLife','')!=='1')store.set('nullTrialLife','1');   // anyone who already used the trial counts as used
 function endTrialRun(){trialActive=false;if(!isOpen('frost')&&cust.frost&&(cust.frost.m!==1||cust.frost.u||cust.frost.s)){cust.frost={m:1,u:0,s:0};try{saveCust()}catch(e){}}if(!isOpen(wsel)){wsel='smg';cur=effStats('smg')}}
 function trialTap(k){
   const now=performance.now();if(now-trialTapT>2500)trialTaps=0;trialTapT=now;trialTaps++;
   if(trialTaps<11){sfx.no();selMsg="CAN'T BE UNLOCKED";selMsgT=100;return}
   trialTaps=0;
-  if(store.get('nullTrialDay','')===dstr()){sfx.no();selMsg='HOM NAY DA DUNG THU ROI';selMsgT=140;return}
-  trialLeft=3;store.set('nullTrial',String(trialLeft));store.set('nullTrialDay',dstr());
-  wsel=k;pend=null;cur=effStats(k);sfx.ok();selFlash=12;selMsg='DUNG THU 3 VAN - LINH KIEN MIEN PHI';selMsgT=220;focusSel();
+  if(store.get('nullTrialLife','')==='1'){sfx.no();selMsg='DA DUNG THU ROI - CHI 1 LAN DUY NHAT';selMsgT=160;return}
+  store.set('nullTrialLife','1');   // one trial for the whole life of the game (kept outside the per-name profiles)
+  trialLeft=2;store.set('nullTrial',String(trialLeft));
+  wsel=k;pend=null;cur=effStats(k);sfx.ok();selFlash=12;selMsg='DUNG THU 2 VAN - LINH KIEN MIEN PHI';selMsgT=220;focusSel();
 }                                               // unlocked by points: can be bought
 
 /* ---------- boss logo skins: a chain of unlocks by how much of the previous skin's logo you destroy ----------
