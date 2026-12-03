@@ -194,3 +194,10 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .stry .pv.wv-body, .stry .pv.wv-back { width: 120px; }
 .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) { height: 96px; } .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) .pet { height: 92px; width: 100%; }
 .stry .pv svg { overflow: hidden; height: auto; border-radius: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff6e6, #ecd9bd); }
+/* ảnh phóng to bị cắt ở mép → mờ dần ở 4 cạnh cho mềm */
+.thumb.wv-head .pet, .thumb.wv-face .pet, .thumb.wv-neck .pet, .stry .pv.wv-head svg, .stry .pv.wv-face svg, .stry .pv.wv-neck svg {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
+}
