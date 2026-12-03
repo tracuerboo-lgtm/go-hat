@@ -2006,6 +2006,8 @@ body.modal-open #s-game .scene { visibility: hidden; }
    - thời gian chạy nhanh x30 để thấy bé đói / mệt / buồn ngủ trong vài phút
    Phải nạp SAU catalog.js + core.js và TRƯỚC app.js. */
 (function () {
+  // mở link kèm #reset để xóa dữ liệu lưu trong trình duyệt và chơi lại từ đầu
+  try { if (location.hash === '#reset') { localStorage.clear(); sessionStorage.clear(); history.replaceState(null, '', location.pathname + location.search); } } catch (e) { /* bỏ qua */ }
   'use strict';
   const Core = window.PetCore, C = window.CATALOG;
   const GROW_BOOST = 1; // tuổi bé chạy theo ngày thật (30 ngày để trưởng thành)
