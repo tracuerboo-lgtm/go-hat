@@ -112,8 +112,10 @@
       root_.innerHTML = `<div class="bk-desk"><button class="cine-btn exit" id="bkExit">‹ Thoát</button><button class="cine-btn snd" id="bkSnd">${soundOn ? '🔊' : '🔇'}</button>
         <div class="bk-book" id="bk"><div class="bk-shadow"></div><div class="bk-stack" id="stack"></div></div><div class="bk-hint" id="hint"></div></div>`;
       const bk = $('#bk'), stack = $('#stack'), hint = $('#hint'); let pages = makePages(st, mode), idx = -1, cur = null, busy = false, cancelled = false;
-      $('#bkExit').onclick = () => { cancelled = true; PD.show('home'); resolve(null); };
-      $('#bkSnd').onclick = (e) => { soundOn = !soundOn; PD.store.set('petduo.sound', soundOn); e.target.textContent = soundOn ? '🔊' : '🔇'; };
+      // nhạc: 'intro' từ bìa đến hết chọn bé (5 trang đầu), 'name' từ lúc đã chọn bé đến khi đặt tên/chọn nhà
+      const tuneFor = (n) => (mode === 'guest' || n >= 5 ? 'name' : 'intro'); root.PDMusic.play(tuneFor(mode === 'guest' ? 0 : 0));
+      $('#bkExit').onclick = () => { cancelled = true; root.PDMusic.stop(); PD.show('home'); resolve(null); };
+      $('#bkSnd').onclick = (e) => { soundOn = !soundOn; PD.store.set('petduo.sound', soundOn); root.PDMusic.setOn(soundOn); e.currentTarget.textContent = soundOn ? '🔊' : '🔇'; };
       const ctl = { next() { go(idx + 1, 1); }, prev() { go(idx - 1, -1); }, setNext(on) { const n = cur && $('.pnext', cur); if (n) n.disabled = !on; }, closeBook };
 
       const leaf = (html, cover) => { const l = document.createElement('div'); l.className = 'leaf' + (cover ? ' cover' : ''); l.innerHTML = `<div class="face front">${html}</div><div class="face back"></div>`; return l; };
@@ -134,7 +136,7 @@
         } else {
           nl.style.zIndex = 3; nl.classList.add('flipped'); stack.appendChild(nl); await frames(3); nl.classList.remove('flipped');
         }
-        await new Promise(r => setTimeout(r, 960)); old && old.remove(); cur = nl; idx = n; busy = false; scrollIntoView();
+        await new Promise(r => setTimeout(r, 960)); old && old.remove(); cur = nl; idx = n; busy = false; root.PDMusic.play(tuneFor(n)); scrollIntoView();
       }
       const scrollIntoView = () => { window.scrollTo(0, 0); };
       async function closeBook() {

@@ -22,7 +22,8 @@
   const items = [];
   const add = (cat, slot, id, name, price, extra) => items.push(Object.assign({ id, cat, slot, name, price, free: price === 0 }, extra || {}));
   // trang trí nhà
-  [['frame_sun', 'wallL', 'Tranh hoàng hôn', 0], ['frame_cat', 'wallL', 'Tranh mèo', 60], ['clock', 'wallL', 'Đồng hồ treo tường', 80], ['pennants', 'wallL', 'Cờ đuôi nheo', 70],
+  [['frame_flower', 'wallL', 'Tranh hoa', 0], ['mirror', 'wallR', 'Gương tròn', 0], ['lantern', 'ceil', 'Đèn lồng giấy', 0], ['basket', 'floorL', 'Giỏ mây', 0], ['cushion', 'floorR', 'Gối tựa', 0], ['rug_stripe', 'rug', 'Thảm sọc', 0],
+    ['frame_sun', 'wallL', 'Tranh hoàng hôn', 0], ['frame_cat', 'wallL', 'Tranh mèo', 60], ['clock', 'wallL', 'Đồng hồ treo tường', 80], ['pennants', 'wallL', 'Cờ đuôi nheo', 70],
     ['shelf_plant', 'wallR', 'Kệ cây nhỏ', 0], ['frame_dog', 'wallR', 'Tranh chó', 60], ['calendar', 'wallR', 'Lịch treo tường', 50], ['neon_heart', 'wallR', 'Đèn neon trái tim', 150],
     ['lamp_pendant', 'ceil', 'Đèn thả', 0], ['bunting', 'ceil', 'Dây cờ hội', 80], ['star_mobile', 'ceil', 'Chuông gió ngôi sao', 120],
     ['plant_pot', 'floorL', 'Chậu cây', 0], ['cat_tree', 'floorL', 'Cây leo cho mèo', 220], ['bookcase', 'floorL', 'Tủ sách', 180], ['toybox', 'floorL', 'Hộp đồ chơi', 100],

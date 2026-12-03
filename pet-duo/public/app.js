@@ -86,8 +86,8 @@
   let lastStage = null, S = null, es = null, me = null, recvAt = 0, petKey = '', homeKey = '', refs = null, tab = 'log', unread = 0;
   const sceneEl = $('#scene');
 
-  function enterGame(m) { me = m; sess.set(m); S = null; lastStage = null; petKey = ''; homeKey = ''; refs = null; unread = 0; show('game'); setTab('mate', true); connect(); }
-  function leaveGame() { if (es) { es.close(); es = null; } if (window.Stage) window.Stage.stop(); me = null; sess.clear(); S = null; refs = null; }
+  function enterGame(m) { window.PDMusic.play('game'); me = m; sess.set(m); S = null; lastStage = null; petKey = ''; homeKey = ''; refs = null; unread = 0; show('game'); setTab('mate', true); connect(); }
+  function leaveGame() { window.PDMusic.stop(); if (es) { es.close(); es = null; } if (window.Stage) window.Stage.stop(); me = null; sess.clear(); S = null; refs = null; }
   $('#btnLeave').onclick = () => { leaveGame(); show('home'); renderHome(); };
   $('#btnCode').onclick = () => {
     const url = location.origin + location.pathname + '#' + (S ? S.code : ''), text = `Vào nuôi ${S ? S.pet.name : 'bé'} cùng mình nhé! Mã phòng: ${S ? S.code : ''}\n${url}`;
@@ -242,6 +242,8 @@
   window.PD = PD; window.Shop.init(PD, null);
 
   /* ----- khởi động ----- */
+  const mb = $('#btnMusic'), paintMusic = () => { mb.innerHTML = window.ICON.svg(window.PDMusic.isOn() ? 'sound' : 'mute'); mb.title = window.PDMusic.isOn() ? 'Tắt nhạc' : 'Bật nhạc'; };
+  mb.onclick = () => { window.PDMusic.setOn(!window.PDMusic.isOn()); paintMusic(); }; paintMusic();
   window.ICON.start();
   renderHome();
   const hash = location.hash.replace('#', '').toUpperCase(), saved = sess.get();

@@ -14,11 +14,11 @@
     whack: { id: 'whack', icon: 'play', name: 'Bắt chuột nghịch ngợm', how: 'Chạm vào chuột thật nhanh. Đừng đánh thức bé mèo đang ngủ nhé!', sec: 30, stars: [10, 18, 26] },
   };
 
-  function stop() { cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; over = true; if (ov) { ov.remove(); ov = null; } }
+  function stop() { if (root.PDMusic) root.PDMusic.duck(false); cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; over = true; if (ov) { ov.remove(); ov = null; } }
 
   /* khung chung: dải tiêu đề, bảng điểm/giờ, sân chơi, màn mở đầu */
   function shell(meta) {
-    stop(); over = false; ov = document.createElement('div'); ov.className = 'gx';
+    stop(); over = false; if (root.PDMusic) root.PDMusic.duck(true); ov = document.createElement('div'); ov.className = 'gx';
     ov.innerHTML = `<div class="gx-card" data-g="${meta.id}">
       <div class="gx-ribbon"><span>${meta.name}</span></div><button class="gx-x" id="gQuit" aria-label="Thoát">✕</button>
       <div class="gx-hud"><span class="gx-pill">${IC.svg('star')}<i id="gScore">0</i></span><span class="gx-pill">${IC.svg('clock')}<i id="gTime">${meta.sec || 0}</i>s</span></div>
