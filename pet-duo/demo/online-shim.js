@@ -122,7 +122,7 @@
   const reply = (o) => ({ ok: true, json: () => Promise.resolve(o) });
   const ROUTES = ['action', 'chat', 'poke', 'rename', 'buy', 'equip', 'home', 'claim', 'game'];
   const cleanName = (n) => (typeof n === 'string' ? n.trim().slice(0, 14) : '') || 'Bạn';
-  async function api(path, opt) {
+  async function apiInner(path, opt) {
     const url = new URL(path, 'http://x'); let b = {}; try { b = opt && opt.body ? JSON.parse(opt.body) : {}; } catch (e) { b = {}; }
     const name = url.pathname.replace('/api/', ''); const ok = await ready; if (!ok) return reply(NODB);
     if (name === 'create') {
@@ -164,6 +164,14 @@
       return reply(res.json);
     }
     return reply({ error: 'Không hỗ trợ.' });
+  }
+  async function api(path, opt) {
+    try { if (!(window.crypto && crypto.subtle)) return reply({ error: 'Trình duyệt này không hỗ trợ mã hóa (crypto). Hãy mở link bằng Safari hoặc Chrome thay vì trình duyệt trong ứng dụng.' }); return await apiInner(path, opt); }
+    catch (e) {
+      const why = (e && (e.code || e.message)) || String(e);
+      const perm = /grant|perm|denied|forbid|write|role|auth|rule|unauth/i.test(why);
+      return reply({ error: 'Lỗi kho dữ liệu chung (' + why + '). ' + (perm ? 'Tài khoản này chưa có quyền: nhờ chủ trang cấp Contributor trong Share, đăng nhập đúng tài khoản được mời, và mở bằng Safari/Chrome.' : 'Thử lại, hoặc mở bằng Safari/Chrome thay vì trình duyệt trong ứng dụng.') });
+    }
   }
   window.fetch = function (input, opt) { const u = typeof input === 'string' ? input : (input && input.url) || ''; if (u.indexOf('/api/') === 0) return api(u, opt); return realFetch ? realFetch(input, opt) : Promise.reject(new Error('no fetch')); };
 })();
