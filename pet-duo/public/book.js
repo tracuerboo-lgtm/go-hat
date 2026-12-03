@@ -184,8 +184,13 @@
         await tween(coverLeaf, from || 0, 1, DUR * (1 - (from || 0)) * .9 + 200); opened = true; s = 0; mount(); busy = false;
       }
       async function closeBook() {
-        busy = true; coverLeaf._z = 1; coverLeaf.style.zIndex = 30; setP(coverLeaf, 1); stack.appendChild(coverLeaf); await frames(2); sfx.flip(); opened = false; place(); await tween(coverLeaf, 1, 0, 1100);
-        await new Promise(r => setTimeout(r, 150)); sfx.shut(); bk.classList.add('closed'); await new Promise(r => setTimeout(r, 800));
+        busy = true; const prev = s > 0 ? leafK(s - 1) : null, wait = (ms) => new Promise(r => setTimeout(r, ms));
+        // đóng sách thật: các trang bên trái được cuốn theo bìa sang phải, rồi gáy và bìa khép lại
+        coverLeaf._z = 1.4; coverLeaf.style.zIndex = 40; setP(coverLeaf, 1); stack.appendChild(coverLeaf);
+        if (prev) { prev._z = 1; prev.style.zIndex = 30; }
+        await frames(2); sfx.flip(); opened = false; bk.classList.remove('opened'); place();
+        await Promise.all([prev ? tween(prev, 1, 0, 1000) : null, wait(220).then(() => tween(coverLeaf, 1, 0, 1100))]);
+        await wait(150); sfx.shut(); bk.classList.add('closed'); await wait(800);
         if (cancelled) return; busy = false;
         if (mode === 'guest') { PD.store.set('petduo.guestTutorialSeen', true); root_.innerHTML = ''; resolve({ done: true }); return; }
         homePick();
