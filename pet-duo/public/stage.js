@@ -166,7 +166,7 @@
     { w: 5, f: async () => { await walkTo(rnd(26, 74)); } },
     { w: 3, f: async () => { await walkTo(rnd(26, 74)); await walkTo(rnd(26, 74)); } },
     { w: 3, f: async () => { setExt('look' + (Math.random() < .5 ? 'l' : 'r'), true); await wait(1800); setExt('lookl', false); setExt('lookr', false); } },
-    { w: 3, f: async () => { setExt('begging', true); const p = petRect(); R.bubble.dataset.say = 'Chơi với bé đi~'; emoji(['💗'], p.cx, p.top, 2); await wait(2600); setExt('begging', false); } },
+    { w: 3, f: async () => { Stage.onVoice && Stage.onVoice('call'); setExt('begging', true); const p = petRect(); R.bubble.dataset.say = 'Chơi với bé đi~'; emoji(['💗'], p.cx, p.top, 2); await wait(2600); setExt('begging', false); } },
     { w: 2, f: async () => { const t = Math.random() < .5 ? POS.food + 7 : POS.water - 7; await walkTo(t); setExt('lookl', true); await wait(1400); setExt('lookl', false); await walkTo(rnd(30, 70)); } },
     { w: 2, f: async () => { await walkTo(POS.toy); await jump(petRect().height * .25, 480); await jump(petRect().height * .25, 480); } },
     { w: 2, f: async () => { setExt('stretch', true); await wait(1600); setExt('stretch', false); } },

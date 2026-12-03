@@ -110,6 +110,7 @@
   function onEvent(evt) {
     const mine = evt.slot === me.slot;
     if (evt.type === 'action') {
+      const vk = { play: 'play', cuddle: 'cuddle', treat: 'treat', walk: 'play', wake: 'call', feed: 'call' }[evt.anim]; if (vk) setTimeout(() => petSound(vk), vk === 'treat' ? 900 : 350);
       if (evt.anim !== 'sleep' && evt.anim !== 'wake') window.Stage.play(evt.anim, evt.variant);
       if (!mine && S.log.length) toast(S.log[S.log.length - 1].text, '');
     } else if (evt.type === 'poke' && !mine) {
@@ -118,6 +119,8 @@
     else if (evt.type === 'buy' || evt.type === 'equip' || evt.type === 'home') { if (!mine && S.log.length) toast(S.log[S.log.length - 1].text, ''); }
     else if (evt.type === 'claim' && !mine) toast('Bạn ấy vừa nhận thưởng nhiệm vụ 🎯', '');
   }
+  // tiếng kêu của bé: mèo "meo", chó "gâu" (nhỏ thì kêu cao hơn)
+  function petSound(kind) { if (!S || !window.PDMusic) return; const br = P.BREED_BY_ID[S.pet.breed] || { size: 1 }; window.PDMusic.voice(S.pet.form, S.pet.growth, br.size, kind); }
   const bumpTitle = () => { unread++; document.title = `(${unread}) Chung Một Bé`; };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { unread = 0; document.title = 'Chung Một Bé'; } });
   const phase = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 6 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : h >= 19 || h < 5 ? 'night' : 'dusk'; };
@@ -130,7 +133,7 @@
     window.Stage.extras().forEach(x => cl.push(x)); svg.setAttribute('class', cl.join(' '));
   }
   function mountScene() {
-    refs = window.HOME.mount(sceneEl, S.home, S.equip); window.Stage.onChange = applyPetClasses; window.Stage.mount(refs, sceneEl, S.equip, S);
+    refs = window.HOME.mount(sceneEl, S.home, S.equip); window.Stage.onChange = applyPetClasses; window.Stage.onVoice = petSound; window.Stage.mount(refs, sceneEl, S.equip, S);
     refs.art.innerHTML = petSvg(S.pet); placeBubble(); petKey = JSON.stringify(S.pet); homeKey = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy]);
   }
   // bong bóng nói nằm ngay trên đầu bé (cao thấp theo tuổi/cỡ của bé)
@@ -236,7 +239,7 @@
   /* hiệu ứng thị sai nhẹ */
   sceneEl.addEventListener('pointermove', e => { const r = sceneEl.getBoundingClientRect(); sceneEl.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * 2); sceneEl.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * 2); });
   sceneEl.addEventListener('pointerleave', () => { sceneEl.style.setProperty('--px', 0); sceneEl.style.setProperty('--py', 0); });
-  sceneEl.addEventListener('click', e => { if (!refs) return; const r = refs.petBox.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { const d = document.createElement('span'); d.className = 'ptc'; d.textContent = '💗'; d.style.cssText = `position:absolute;left:${e.clientX - sceneEl.getBoundingClientRect().left}px;top:${e.clientY - sceneEl.getBoundingClientRect().top}px;--dx:0px;--rot:0deg`; sceneEl.appendChild(d); setTimeout(() => d.remove(), 1900); } });
+  sceneEl.addEventListener('click', e => { if (!refs) return; const r = refs.petBox.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { petSound('touch'); const d = document.createElement('span'); d.className = 'ptc'; d.textContent = '💗'; d.style.cssText = `position:absolute;left:${e.clientX - sceneEl.getBoundingClientRect().left}px;top:${e.clientY - sceneEl.getBoundingClientRect().top}px;--dx:0px;--rot:0deg`; sceneEl.appendChild(d); setTimeout(() => d.remove(), 1900); } });
 
   const PD = { store, show, toast, petSvg, createRoom, call, myName, get state() { return S; } };
   window.PD = PD; window.Shop.init(PD, null);
