@@ -323,7 +323,7 @@
     return { ok: true, coins: m.reward };
   }
   function gameResult(room, slot, b, ctx) {
-    const g = C.GAMES[b.game]; if (!g) return { error: 'Mini game không có.' };
+    const g = C.GAMES[b.game]; if (!g) return { error: 'Mini game không có.' }; if (g.only && room.pet.form !== g.only) return { error: 'Mini game này không dành cho bé nhà mình.' };
     const d = ensureDay(room, ctx.now), score = Math.max(0, Math.min(1000, Math.floor(+b.score || 0)));
     let gain = Math.min(g.max, Math.round(score * g.rate));
     gain = Math.max(0, Math.min(gain, C.GAME_DAILY_CAP - d.gameCoins));

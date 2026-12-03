@@ -20,7 +20,8 @@
   const META = {
     catch: { id: 'catch', icon: 'treat', name: 'Hứng bánh quy', how: 'Kéo ngang để bé hứng bánh quy. Tránh trái ớt cay nhé!', sec: 30, stars: [12, 22, 32] },
     memory: { id: 'memory', icon: 'game', name: 'Lật hình ghép đôi', how: 'Lật hai thẻ để tìm hai bé giống hệt nhau. Cặp nào đúng sẽ đổi màu. Càng nhanh, càng ít lật sai thì điểm càng cao.', sec: 0, stars: [45, 65, 80] },
-    cook: { id: 'cook', icon: 'treat', name: 'Bếp pate cho mèo', how: 'Chọn nguyên liệu như khách gọi → bấm Xay → pate tự lên bếp, đợi chín rồi chạm nồi để lấy ra khay (đừng để cháy!). Chạm vào khách để phục vụ. Phục vụ nhanh và liên tiếp được tiền boa, giờ cao điểm xu nhân 1.5.', sec: 80, stars: [60, 110, 160] },
+    cook: { id: 'cook', icon: 'treat', name: 'Đầu bếp siêu cấp', how: 'Chọn nguyên liệu như khách gọi → bấm Xay → pate tự lên bếp, đợi chín rồi chạm nồi để lấy ra khay (đừng để cháy!). Chạm vào khách để phục vụ. Phục vụ nhanh và liên tiếp được tiền boa, giờ cao điểm xu nhân 1.5.', sec: 80, stars: [60, 110, 160] },
+    squirrel: { id: 'squirrel', icon: 'play', name: 'Bắt sóc nghịch ngợm', how: 'Chạm vào sóc thật nhanh khi nó chui lên. Đừng đánh thức bé cún đang ngủ nhé!', sec: 30, stars: [10, 18, 26] },
     whack: { id: 'whack', icon: 'play', name: 'Bắt chuột nghịch ngợm', how: 'Chạm vào chuột thật nhanh khi nó chui lên. Đừng đánh thức bé mèo đang ngủ nhé!', sec: 30, stars: [10, 18, 26] },
   };
 
@@ -143,19 +144,27 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
 
 
   /* ---- 4. Bếp pate cho mèo (kiểu Cooking Fever): đủ nguyên liệu → xay → phục vụ khách trước khi hết kiên nhẫn ---- */
-  const ING = {
+  const ING_CAT = {
     fish: { name: 'Cá', col: '#6ec3ee', svg: '<svg viewBox="0 0 48 36"><path d="M5 18 Q16 4 31 10 Q40 14 42 18 Q40 22 31 26 Q16 32 5 18Z" fill="#6ec3ee" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><path d="M37 18 L47 8 V28Z" fill="#4aa3d8" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="15" r="2.4" fill="#4a2c2a"/><path d="M22 10 Q26 18 22 26" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7"/></svg>' },
     chicken: { name: 'Gà', col: '#f4b860', svg: '<svg viewBox="0 0 48 44"><path d="M10 14 Q8 4 20 5 Q34 6 36 18 Q38 28 28 32 L22 34 Q10 30 10 14Z" fill="#f4b860" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><path d="M26 32 L34 40" stroke="#4a2c2a" stroke-width="9" stroke-linecap="round"/><path d="M26 32 L34 40" stroke="#fff6e0" stroke-width="4.5" stroke-linecap="round"/><path d="M16 12 Q22 8 28 12" stroke="#fff" stroke-width="2.6" fill="none" opacity=".7" stroke-linecap="round"/></svg>' },
     carrot: { name: 'Cà rốt', col: '#f28c3c', svg: '<svg viewBox="0 0 48 48"><path d="M10 12 L38 20 Q41 24 37 28 L15 42 Q7 40 7 30Z" fill="#f28c3c" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><path d="M8 10 Q3 3 11 3 Q13 8 11 12Z M13 11 Q11 3 19 4 Q19 10 15 13Z" fill="#7fcf7a" stroke="#4a2c2a" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 20 l6 2 M16 30 l8 -2 M26 32 l5 -3" stroke="#c0601c" stroke-width="2.2" stroke-linecap="round"/></svg>' },
     egg: { name: 'Trứng', col: '#ffe9a0', svg: '<svg viewBox="0 0 40 46"><path d="M20 4 Q34 6 34 28 Q34 42 20 42 Q6 42 6 28 Q6 6 20 4Z" fill="#fff6e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="29" r="9" fill="#ffd24d" stroke="#4a2c2a" stroke-width="2.6"/><path d="M13 14 Q15 9 20 8" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8" stroke-linecap="round"/></svg>' },
   };
-  const ING_IDS = Object.keys(ING);
+  const ING_DOG = {
+    meat: { name: 'Thịt bò', col: '#d9605a', svg: '<svg viewBox="0 0 48 44"><path d="M7 22 Q5 8 20 6 Q38 5 42 20 Q45 36 28 38 Q9 40 7 22Z" fill="#d9605a" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><circle cx="25" cy="22" r="7" fill="#f6c6c0" stroke="#4a2c2a" stroke-width="2.6"/><path d="M13 14 Q16 10 21 9" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8" stroke-linecap="round"/></svg>' },
+    chicken: ING_CAT.chicken, carrot: ING_CAT.carrot,
+    rice: { name: 'Cơm', col: '#fff3d6', svg: '<svg viewBox="0 0 48 44"><path d="M5 30 Q5 10 24 8 Q43 10 43 30 Q43 40 24 40 Q5 40 5 30Z" fill="#fff6e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><g fill="#e8d9b8"><ellipse cx="17" cy="22" rx="3.2" ry="1.8" transform="rotate(-20 17 22)"/><ellipse cx="27" cy="19" rx="3.2" ry="1.8" transform="rotate(15 27 19)"/><ellipse cx="33" cy="28" rx="3.2" ry="1.8" transform="rotate(-10 33 28)"/><ellipse cx="21" cy="31" rx="3.2" ry="1.8" transform="rotate(20 21 31)"/></g></svg>' },
+  };
+  let ING = ING_CAT, ING_IDS = Object.keys(ING), DOGM = false;
+
   const mixCol = (arr) => { const c = arr.map(i => ING[i].col.slice(1)).map(h => [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16))); const m = [0, 1, 2].map(k => Math.round(c.reduce((s, x) => s + x[k], 0) / c.length)); return `rgb(${m[0]},${m[1]},${m[2]})`; };
-  const canSvg = (arr) => `<svg viewBox="0 0 64 70" class="can"><ellipse cx="32" cy="62" rx="22" ry="6" fill="rgba(74,44,42,.25)"/><path d="M12 18 V56 Q12 64 32 64 Q52 64 52 56 V18Z" fill="#e8ecf2" stroke="#4a2c2a" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="18" rx="20" ry="7" fill="${mixCol(arr)}" stroke="#4a2c2a" stroke-width="3.5"/><path d="M12 32 H52 V48 H12Z" fill="${mixCol(arr)}" opacity=".85" stroke="#4a2c2a" stroke-width="2.4"/><path d="M18 24 V54" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="32" cy="40" r="5" fill="#fff6e0" stroke="#4a2c2a" stroke-width="2"/><path d="M29 40 q3 -4 6 0 q-3 4 -6 0Z" fill="#4a2c2a"/></svg>`;
+  const bowlDogSvg = (arr) => `<svg viewBox="0 0 64 70" class="can"><ellipse cx="32" cy="62" rx="24" ry="6" fill="rgba(74,44,42,.25)"/><path d="M6 34 H58 Q56 60 32 60 Q8 60 6 34Z" fill="#ef7f4f" stroke="#4a2c2a" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 42 Q16 52 26 55" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/><ellipse cx="32" cy="34" rx="26" ry="8" fill="#f6b08a" stroke="#4a2c2a" stroke-width="3.5"/><path d="M11 33 Q14 12 32 12 Q50 12 53 33 Q32 42 11 33Z" fill="${mixCol(arr)}" stroke="#4a2c2a" stroke-width="3.2" stroke-linejoin="round"/><path d="M20 22 Q24 16 31 15" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/><circle cx="26" cy="28" r="2.2" fill="#8a5a2c"/><circle cx="39" cy="26" r="2.2" fill="#8a5a2c"/></svg>`;
+  const canSvg = (arr) => DOGM ? bowlDogSvg(arr) : `<svg viewBox="0 0 64 70" class="can"><ellipse cx="32" cy="62" rx="22" ry="6" fill="rgba(74,44,42,.25)"/><path d="M12 18 V56 Q12 64 32 64 Q52 64 52 56 V18Z" fill="#e8ecf2" stroke="#4a2c2a" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="18" rx="20" ry="7" fill="${mixCol(arr)}" stroke="#4a2c2a" stroke-width="3.5"/><path d="M12 32 H52 V48 H12Z" fill="${mixCol(arr)}" opacity=".85" stroke="#4a2c2a" stroke-width="2.4"/><path d="M18 24 V54" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="32" cy="40" r="5" fill="#fff6e0" stroke="#4a2c2a" stroke-width="2"/><path d="M29 40 q3 -4 6 0 q-3 4 -6 0Z" fill="#4a2c2a"/></svg>`;
   const cookBg = () => `<div class="bg-kitchen"></div><div class="kt-tiles"></div><div class="kt-win"><i></i></div><div class="kt-counter"></div>${lights(12)}`;
 
   async function cookGame(opt) {
-    const meta = META.cook, sh = shell(meta, cookBg()), st = sh.st; st.classList.add('g-cook');
+    const dog = opt.pet.form === 'dog'; DOGM = dog; ING = dog ? ING_DOG : ING_CAT; ING_IDS = Object.keys(ING); const vf = dog ? 'dog' : 'cat';
+    const meta = Object.assign({}, META.cook, dog ? { how: 'Chọn nguyên liệu như khách gọi → bấm Nấu → món ăn tự lên bếp, đợi chín rồi chạm nồi để lấy ra khay (đừng để cháy!). Chạm vào khách chó để phục vụ. Phục vụ nhanh và liên tiếp được tiền boa, giờ cao điểm xu nhân 1.5.' } : {}), sh = shell(meta, cookBg()), st = sh.st; st.classList.add('g-cook');
     const COOK = 3200, BURN = 5200, RUSH_AT = 45000, kitchen = [];
     st.insertAdjacentHTML('beforeend', `<div class="ck">
       <div class="ck-goal"><i class="gf" id="ckGF"></i>${meta.stars.map((v, i) => `<b style="left:${v / meta.stars[2] * 100}%">★</b>`).join('')}</div>
@@ -163,7 +172,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
       <div class="ck-cust" id="ckC">${[0, 1, 2].map(i => `<div class="ck-slot" data-i="${i}"></div>`).join('')}</div>
       <div class="ck-tray" id="ckTray"><small>Khay</small><div class="tslots" id="ckTS"></div><span class="combo" id="ckCombo"></span></div>
       <div class="ck-work">
-        <div class="ck-blender" id="ckB"><div class="jar" id="ckJar"><div class="bowl" id="ckBowl"></div></div><div class="base"><button class="btn mini" id="ckGo">Xay!</button><span class="wait" id="ckWait"></span></div></div>
+        <div class="ck-blender" id="ckB"><div class="jar" id="ckJar"><div class="bowl" id="ckBowl"></div></div><div class="base"><button class="btn mini" id="ckGo">${dog ? 'Nấu!' : 'Xay!'}</button><span class="wait" id="ckWait"></span></div></div>
         <div class="ck-pots">${[0, 1].map(i => `<button class="pot" data-p="${i}"><span class="ring"></span><svg viewBox="0 0 64 56"><path d="M8 24 H56 V40 Q56 52 32 52 Q8 52 8 40Z" fill="#8f98a6" stroke="#4a2c2a" stroke-width="3.4" stroke-linejoin="round"/><rect x="4" y="19" width="56" height="8" rx="4" fill="#b8c0cc" stroke="#4a2c2a" stroke-width="3.2"/><path d="M14 30 V40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg><i class="flame"></i><span class="pc"></span></button>`).join('')}</div>
         <button class="ck-trash" id="ckT" aria-label="Đổ bỏ"><svg viewBox="0 0 40 44"><path d="M8 12 H32 L30 40 H10Z" fill="#cfd6e0" stroke="#4a2c2a" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="7" width="30" height="6" rx="3" fill="#aab4c4" stroke="#4a2c2a" stroke-width="3"/><path d="M16 16 V36 M24 16 V36" stroke="#4a2c2a" stroke-width="2.4" stroke-linecap="round" opacity=".5"/></svg></button>
       </div>
@@ -171,10 +180,10 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     await sh.start(); if (!ov) return;
     const slotsEl = [...st.querySelectorAll('.ck-slot')], bowlEl = $('#ckBowl', st), jarEl = $('#ckJar', st), tsEl = $('#ckTS', st), goalEl = $('#ckGF', st), rushEl = $('#ckR', st), comboEl = $('#ckCombo', st), waitEl = $('#ckWait', st), blendEl = $('#ckB', st);
     const potEls = [...st.querySelectorAll('.pot')];
-    const cats = (P.BREEDS.filter(b => b.form === 'cat').length ? P.BREEDS.filter(b => b.form === 'cat') : P.BREEDS);
+    const cats = (P.BREEDS.filter(b => b.form === vf).length ? P.BREEDS.filter(b => b.form === vf) : P.BREEDS);
     const toyId = rollToy(opt, .2), toyAt = 2 + Math.floor(Math.random() * 4);
     let bowl = [], blending = false, mixed = null, score = 0, streak = 0, done = 0, spawned = 0, vipDone = false, spawnT = 0, last = performance.now(), elapsed = 0, rush = false;
-    const pots = [{ s: 'idle', t: 0, mix: null }, { s: 'idle', t: 0, mix: null }], tray = [], cust = [null, null, null];
+    const pots = [{ s: 'idle', t: 0, mix: null }, { s: 'idle', t: 0, mix: null }], tray = [], cust = [null, null, null]; const lockS = [false, false, false];
     const key = (a) => a.slice().sort().join('+');
     const shake = (el) => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
     const addScore = (n) => { score = Math.max(0, score + n); setScore(score); goalEl.style.width = Math.min(100, score / meta.stars[2] * 100) + '%'; };
@@ -188,7 +197,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     const mult = (n) => Math.round(n * (rush ? 1.5 : 1));
     const dishHtml = (d, small) => `<span class="dish ${small ? 'sm' : ''}">${d.map(k => `<i>${ING[k].svg}</i>`).join('')}<u>✔</u></span>`;
     const spawn = () => {
-      const free = cust.findIndex(c => !c); if (free < 0) return;
+      const free = cust.findIndex((c, i) => !c && !lockS[i]); if (free < 0) return;
       const nd = elapsed > 18000 && Math.random() < .38 ? 2 : 1, dishes = [];
       for (let i = 0; i < nd; i++) { const n = elapsed > 10000 && Math.random() < .36 ? 3 : 2; dishes.push({ need: ING_IDS.slice().sort(() => Math.random() - .5).slice(0, n), ok: false }); }
       if (nd === 2 && key(dishes[0].need) === key(dishes[1].need)) dishes[1].need = dishes[1].need.slice().reverse();
@@ -196,9 +205,9 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
       spawned++; const vip = !!toyId && !vipDone && spawned >= toyAt; if (vip) vipDone = true;
       const max = (17000 + dishes.reduce((s, d) => s + (d.need.length === 3 ? 10000 : 7000), 0)) * (rush ? .85 : 1), el = slotsEl[free];
       el.innerHTML = `<div class="cm ${vip ? 'vip' : ''}">${headSvg(cfg, 'ex-happy')}${vip ? '<i class="gift">' + toyIcon(toyId) + '</i>' : ''}</div><div class="ord">${dishes.map(d => dishHtml(d.need, nd > 1)).join('')}</div><div class="pt"><i></i></div>`;
-      el.classList.remove('out', 'bad', 'good', 'nope'); el.classList.add('in'); cust[free] = { el, dishes, max, t: max, vip, mood: 0 }; sfx('pop'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'meow');
+      el.classList.remove('out', 'bad', 'good', 'nope'); el.classList.add('in'); cust[free] = { el, dishes, max, t: max, vip, mood: 0 }; sfx('pop'); if (root.PDMusic) root.PDMusic.voice(vf, 1, 1, 'call');
     };
-    const leave = (i, cls) => { const c = cust[i]; if (!c) return; cust[i] = null; c.el.classList.add(cls, 'out'); later(() => { c.el.innerHTML = ''; c.el.classList.remove('in', 'out', 'bad', 'good', 'nope'); }, 560); };
+    const leave = (i, cls) => { const c = cust[i]; if (!c) return; cust[i] = null; lockS[i] = true; c.el.classList.add(cls, 'out'); later(() => { lockS[i] = false; if (cust[i]) return; c.el.innerHTML = ''; c.el.classList.remove('in', 'out', 'bad', 'good', 'nope'); }, 560); };   // ô khách chỉ được dùng lại sau khi dọn xong (trước đây khách mới bị xóa hình nhưng vẫn bấm được)
     const mood = (c, cls) => { const hs = c.el.querySelector('.pet'); hs && hs.setAttribute('class', 'pet static ' + cls); };
     $('#ckS', st).addEventListener('click', e => {
       const b = e.target.closest('.ing'); if (!b || over || blending) return; if (bowl.length >= 3) { sfx('wrong'); shake(jarEl); return; }
@@ -223,12 +232,12 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
       const sl = e.target.closest('.ck-slot'); if (!sl || over) return; const i = +sl.dataset.i, c = cust[i]; if (!c) return;
       let hit = -1, di = -1;
       c.dishes.some((d, k) => { if (d.ok) return false; const j = tray.findIndex(t => key(t) === key(d.need)); if (j >= 0) { hit = j; di = k; return true; } return false; });
-      if (hit < 0) { sfx('wrong'); c.el.classList.remove('nope'); void c.el.offsetWidth; c.el.classList.add('nope'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'ouch'); say(tray.length ? 'Sai món!' : 'Chưa có pate', 'bad', c.el); return; }
+      if (hit < 0) { sfx('wrong'); c.el.classList.remove('nope'); void c.el.offsetWidth; c.el.classList.add('nope'); if (root.PDMusic) root.PDMusic.voice(vf, 1, 1, 'ouch'); say(tray.length ? 'Sai món!' : (dog ? 'Chưa có món' : 'Chưa có pate'), 'bad', c.el); return; }
       const d = c.dishes[di]; tray.splice(hit, 1); d.ok = true; drawTray(); const pts = mult(dishPts(d.need)); addScore(pts); sfx('yum', 2); say(`+${pts}`, '', c.el);
       c.el.querySelectorAll('.dish')[di].classList.add('ok');
       if (c.dishes.every(x => x.ok)) {
         streak++; done++; const tip = mult(Math.round(6 * c.t / c.max) + Math.min(streak - 1, 5) * 2); if (tip > 0) later(() => { addScore(tip); say(`Boa +${tip}`, 'toy', c.el); sfx('coin'); }, 260);
-        mood(c, 'ex-love'); if (root.PDMusic) root.PDMusic.voice('cat', 1, 1, 'touch'); drawCombo(); sfx('win', 1);
+        mood(c, 'ex-love'); if (root.PDMusic) root.PDMusic.voice(vf, 1, 1, 'touch'); drawCombo(); sfx('win', 1);
         if (c.vip && toyId && !gotToy) { const sr = st.getBoundingClientRect(), r = c.el.getBoundingClientRect(); collect(st, toyId, r.left - sr.left + r.width / 2, r.top - sr.top + r.height); }
         leave(i, 'good');
       }
@@ -257,11 +266,12 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
   }
 
   /* ---- 3. Bắt chuột: chuột chui LÊN TỪ TRONG lỗ (bị mép lỗ phía trước che phần thân dưới) ---- */
+  const SQUIRREL = `<svg class="mouse-s" viewBox="0 0 80 78"><g class="tail"><path d="M58 64 C84 62 82 30 66 28 C74 40 62 48 56 52Z" fill="#d9822b" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/><path d="M68 36 C72 42 66 48 62 52" stroke="#f4b860" stroke-width="3" fill="none" stroke-linecap="round"/></g><ellipse cx="38" cy="54" rx="26" ry="22" fill="#d9822b" stroke="#4a2c2a" stroke-width="4"/><g class="ear"><path d="M17 30 L13 12 L28 22Z" fill="#d9822b" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/><path d="M50 22 L65 12 L60 30Z" fill="#d9822b" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/></g><ellipse cx="38" cy="52" rx="20" ry="15" fill="#fbe3b8"/><g class="eyes"><circle cx="29" cy="46" r="3.8" fill="#2b1a1a"/><circle cx="47" cy="46" r="3.8" fill="#2b1a1a"/><circle cx="28" cy="44.6" r="1.3" fill="#fff"/><circle cx="46" cy="44.6" r="1.3" fill="#fff"/></g><ellipse cx="38" cy="53" rx="4" ry="3" fill="#4a2c2a"/><path d="M33 59 q5 5 10 0" stroke="#2b1a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="34" y="60" width="4" height="6" rx="1.5" fill="#fff" stroke="#4a2c2a" stroke-width="1.8"/><rect x="38.5" y="60" width="4" height="6" rx="1.5" fill="#fff" stroke="#4a2c2a" stroke-width="1.8"/></svg>`;
   const MOUSE = `<svg class="mouse-s" viewBox="0 0 80 78"><g class="tail"><path d="M60 62 q18 4 14 -14" stroke="#4a2c2a" stroke-width="4" fill="none" stroke-linecap="round"/></g><ellipse cx="40" cy="52" rx="28" ry="24" fill="#c9c1cc" stroke="#4a2c2a" stroke-width="4"/><g class="ear"><circle cx="20" cy="26" r="11" fill="#f4a6b8" stroke="#4a2c2a" stroke-width="4"/><circle cx="58" cy="26" r="11" fill="#f4a6b8" stroke="#4a2c2a" stroke-width="4"/></g><ellipse cx="40" cy="46" rx="22" ry="17" fill="#d8d1db"/><g class="eyes"><circle cx="31" cy="44" r="3.6" fill="#2b1a1a"/><circle cx="49" cy="44" r="3.6" fill="#2b1a1a"/><circle cx="30" cy="42.6" r="1.2" fill="#fff"/><circle cx="48" cy="42.6" r="1.2" fill="#fff"/></g><ellipse cx="40" cy="52" rx="4.6" ry="3.4" fill="#e8607a" stroke="#4a2c2a" stroke-width="2"/><path d="M34 58 q6 5 12 0" stroke="#2b1a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M22 52 l-12 -3 M22 57 l-12 3 M58 52 l12 -3 M58 57 l12 3" stroke="#4a2c2a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
   const STARS = '<span class="dz"><i></i><i></i><i></i></span>';
   const HAMMER = '<svg viewBox="0 0 60 70"><rect x="26" y="26" width="9" height="40" rx="4" fill="#c97f45" stroke="#4a2c2a" stroke-width="3.4"/><rect x="6" y="6" width="48" height="26" rx="9" fill="#e0524d" stroke="#4a2c2a" stroke-width="3.6"/><rect x="12" y="10" width="14" height="6" rx="3" fill="#fff" opacity=".5"/></svg>';
   async function whackGame(opt) {
-    const meta = META.whack, sh = shell(meta, whackBg()), st = sh.st; st.classList.add('g-whack');
+    const dog = opt.pet.form === 'dog', meta = dog ? META.squirrel : META.whack, sh = shell(meta, whackBg()), st = sh.st; st.classList.add('g-whack');
     st.insertAdjacentHTML('beforeend', `<div class="holes">${Array.from({ length: 9 }, (_, i) => `<button class="hole" data-i="${i}" aria-label="Lỗ ${i + 1}"><span class="turf"><i></i><i></i><i></i></span><span class="mound"></span><span class="pit"></span><span class="who"><span class="rise"></span></span><span class="specks"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>`);
     await sh.start(); if (!ov) return;
     const toyId = rollToy(opt, .2), toyAt = Date.now() + rnd(5000, 21000); let toyOut = false; let score = 0, streak = 0; const holes = [...st.querySelectorAll('.hole')], form = opt.pet.form, sz = breedSize(opt.pet);
@@ -269,7 +279,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     const popUp = () => {
       if (over || !ov) return; const h = holes[Math.floor(Math.random() * 9)];
       if (!h.classList.contains('up') && !h.classList.contains('warn')) {
-        const isToy = toyId && !toyOut && Date.now() >= toyAt; if (isToy) toyOut = true; const nice = !isToy && Math.random() < .18; h.dataset.t = isToy ? 'toy' : nice ? 'cat' : 'mouse'; h.querySelector('.rise').innerHTML = (isToy ? `<div class="toypop">${toyIcon(toyId)}</div>` : nice ? `<div class="sleepy">${headSvg(opt.pet, 'ex-sleep fxs-zzz')}</div>` : MOUSE) + STARS; h.classList.toggle('istoy', !!isToy);
+        const isToy = toyId && !toyOut && Date.now() >= toyAt; if (isToy) toyOut = true; const nice = !isToy && Math.random() < .18; h.dataset.t = isToy ? 'toy' : nice ? 'cat' : 'mouse'; h.querySelector('.rise').innerHTML = (isToy ? `<div class="toypop">${toyIcon(toyId)}</div>` : nice ? `<div class="sleepy">${headSvg(opt.pet, 'ex-sleep fxs-zzz')}</div>` : (dog ? SQUIRREL : MOUSE)) + STARS; h.classList.toggle('istoy', !!isToy);
         const first = !h.classList.contains('dug'); h.classList.add('warn'); sfx('rumble'); if (first) { h.classList.add('dug', 'digging'); later(() => h.classList.remove('digging'), 650); }          // đất rung nhẹ trước khi chuột chui lên
         later(() => { h.classList.remove('warn'); h.classList.add('up'); sfx('boing'); if (!nice && Math.random() < .5) later(() => sfx('squeak'), 160); later(() => h.classList.remove('up'), isToy ? 1500 : rnd(760, 1150)); }, first ? 560 : 300);
       }
@@ -287,5 +297,5 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
     });
   }
 
-  root.Games = { start(id, opt) { ({ catch: catchGame, memory: memoryGame, whack: whackGame, cook: cookGame })[id](opt); }, stop };
+  root.Games = { start(id, opt) { ({ catch: catchGame, memory: memoryGame, whack: whackGame, squirrel: whackGame, cook: cookGame })[id](opt); }, stop };
 })(typeof window !== 'undefined' ? window : globalThis);
