@@ -106,7 +106,7 @@
   async function mutate(code, fn) {
     for (let i = 0; i < 12; i++) {
       const ref = db.doc('rooms/' + code);
-      let lk; try { lk = await ref.acquire({ holder: uid + ':' + rid(), ttlMs: 1000 }); } catch (e) { return { json: { error: 'Không ghi được dữ liệu chung. Thử lại nhé.' } }; }
+      let lk; try { lk = await ref.acquire({ holder: uid + ':' + rid(), ttlMs: 1000 }); } catch (e) { const why = (e && (e.code || e.message)) || '?'; return { json: { error: 'Không ghi được dữ liệu chung (' + why + '). ' + (/grant|perm|denied|forbid|write|role|auth/i.test(String(why)) ? 'Tài khoản này chưa có quyền ghi: nhờ chủ trang cấp quyền Contributor trong Share, rồi đăng nhập đúng tài khoản được mời.' : 'Thử lại nhé.') } }; }
       if (!lk.acquired) { await sleep(160 + Math.random() * 200); continue; }
       const snap = await ref.get(); if (!snap.exists) return { json: { error: 'Phòng này không còn nữa.' } };
       const d = snap.data(); let room; try { await keyFor(code); room = await open(code, d); } catch (e) { return { json: { error: BADPW } }; }
