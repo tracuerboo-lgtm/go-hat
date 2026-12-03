@@ -571,6 +571,9 @@
           ${showBib ? `<ellipse cx="200" cy="338" rx="64" ry="44" fill="${light}"/>` : ''}
           ${hairless ? `<path d="M110 322q18 6 34-4M246 318q16 10 36 4M130 366q14 6 30 0M240 366q14 6 30 0" stroke="${accent}" stroke-width="3" fill="none" opacity=".5"/>` : ''}
           <path d="${BODY_D}" fill="url(#ov_${uid})"/>
+          <ellipse cx="322" cy="356" rx="96" ry="120" fill="url(#sh_${uid})"/>
+          <ellipse cx="200" cy="296" rx="130" ry="30" fill="url(#ao_${uid})"/>
+          <ellipse cx="156" cy="336" rx="56" ry="36" fill="url(#hl_${uid})" opacity=".8"/>
           </g>
         <g transform="translate(200 330) scale(1.15) translate(-200 -330)">${wearBody}</g>
         <ellipse class="foot f1" cx="${200 - fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="${limbCol}" ${TL(limbCol)}/><ellipse class="foot f2" cx="${200 + fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="${limbCol}" ${TL(limbCol)}/>
@@ -628,6 +631,10 @@
         <path d="${HEAD_D}" fill="${base}"/>
         <g clip-path="url(#chd_${uid})">
           ${pat}${furHead}
+          <path d="${HEAD_D}" fill="url(#ov_${uid})"/>
+          <ellipse cx="344" cy="256" rx="96" ry="126" fill="url(#sh_${uid})"/>
+          <ellipse cx="200" cy="322" rx="160" ry="50" fill="url(#sh_${uid})" opacity=".7"/>
+          <ellipse cx="146" cy="150" rx="86" ry="52" fill="url(#hl_${uid})"/>
         </g>
         <g clip-path="url(#cbd_${uid})"><path d="${HEAD_D}" fill="none" stroke="${shade(base, -.24)}" stroke-width="3.6" stroke-linecap="round"/></g>
         ${earFront}
@@ -653,9 +660,10 @@
     const defs = `<defs>
       <clipPath id="cbd_${uid}"><path d="${BODY_D}"/></clipPath><clipPath id="nb_${uid}"><path clip-rule="evenodd" d="M-300 -300H700V800H-300Z ${BODY_D}"/></clipPath><clipPath id="chd_${uid}"><path d="${HEAD_D}"/></clipPath>
       <clipPath id="ce_${uid}"><rect x="40" y="40" width="160" height="130"/></clipPath>
-      <linearGradient id="ov_${uid}" x1=".15" y1=".05" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <radialGradient id="hl_${uid}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ov_${uid}" x1=".15" y1=".05" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#5a3050" stop-opacity="0"/><stop offset="1" stop-color="#5a3050" stop-opacity=".24"/></linearGradient>
+      <radialGradient id="hl_${uid}"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <radialGradient id="ao_${uid}"><stop offset="0" stop-color="#3a1f3a" stop-opacity=".42"/><stop offset="1" stop-color="#3a1f3a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sh_${uid}"><stop offset="0" stop-color="#5a3050" stop-opacity=".2"/><stop offset=".55" stop-color="#5a3050" stop-opacity=".09"/><stop offset="1" stop-color="#5a3050" stop-opacity="0"/></radialGradient>
       <radialGradient id="gs_${uid}"><stop offset="0" stop-color="#3a1f3a" stop-opacity=".55"/><stop offset=".6" stop-color="#3a1f3a" stop-opacity=".25"/><stop offset="1" stop-color="#3a1f3a" stop-opacity="0"/></radialGradient>
       <linearGradient id="rim_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".38"/><stop offset=".3" stop-color="#fff6dc" stop-opacity="0"/><stop offset=".72" stop-color="#8fe0ff" stop-opacity="0"/><stop offset="1" stop-color="#8fe0ff" stop-opacity=".3"/></linearGradient>
       ${['head', 'face', 'neck', 'body', 'back'].map(sl => { const col = wearCol(cfg, sl); return `<linearGradient id="wg_${sl}_${uid}" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${shade(col, .32)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -.3)}"/></linearGradient>`; }).join('')}
