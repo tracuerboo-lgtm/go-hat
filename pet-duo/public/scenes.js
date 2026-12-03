@@ -77,11 +77,10 @@
     ${palm(442, 400, 1.2, true)}${bush(10, 470, 1.1, c.tree)}${flowers(60, 570)}${flowers(330, 600, 'sway2')}
     ${o(`<g transform="translate(246 346)">${Pa('M0 0 q20 -14 40 0 v18 h-40Z', c.gold)}${E(20, 22, 5, 5, c.gold)}</g>`, 'bob')}${sign(300, 40, 150, 40, 'Leng keng!', 20)}${butterfly(330, 520, deep('#f6a0b8'))}`);
   S.hall = () => wrap(`${R(0, 0, 470, 700, c.mint)}${R(0, 470, 470, 30, c.wood)}${R(0, 500, 470, 200, '#f2d9a0')}<path d="M0 560 H470 M0 620 H470 M0 680 H470" stroke="#d9b574" stroke-width="2" opacity=".6"/>
-    ${o(R(120, 36, 230, 52, c.sign, 10) + `<text x="235" y="71" text-anchor="middle" ${FONT} font-size="22" fill="#fff3c4">Tiệm Thú Cưng Bé Nhỏ</text>`)}
-    ${o(Pa('M30 560 V360 Q30 250 115 250 Q200 250 200 360 V560Z', deep('#ffe3b0')))}${o(Pa('M270 560 V360 Q270 250 355 250 Q440 250 440 360 V560Z', deep('#d9e6ff')))}
-    ${o(dog(70, 380, .9, 1))}${o(cat(310, 392, .86, 1))}
-    ${o(R(170, 470, 130, 90, deep('#c98f6a'), 10) + E(235, 468, 22, 6, '#fff2c8') + Pa('M222 466 q13 -24 26 0Z', c.gold) + E(235, 446, 4, 4, c.gold))}${bush(190, 440, .8, c.tree)}
-    ${sign(40, 590, 130, 42, 'Khu Chó', 22)}${sign(300, 590, 130, 42, 'Khu Mèo', 22)}${heart(235, 400, .8, deep('#f29bb0'))}`);
+    ${o(R(110, 36, 250, 52, c.sign, 10) + `<text x="235" y="71" text-anchor="middle" ${FONT} font-size="22" fill="#fff3c4">Tiệm Thú Cưng Bé Nhỏ</text>`)}
+    ${o(Pa('M62 560 V360 Q62 250 142 250 Q222 250 222 360 V560Z', deep('#ffe3b0')))}${o(Pa('M248 560 V360 Q248 250 328 250 Q408 250 408 360 V560Z', deep('#d9e6ff')))}
+    ${o(dog(142, 392, .86, 1))}${o(cat(328, 402, .8, 1))}${bush(190, 500, .8, c.tree)}
+    ${sign(72, 590, 140, 42, 'Khu Chó', 22)}${sign(258, 590, 140, 42, 'Khu Mèo', 22)}${heart(235, 330, .8, deep('#f29bb0'))}`);
   S.cages = (zone) => wrap(`${R(0, 0, 470, 700, zone === 'cat' ? c.lav : c.lime)}${R(0, 640, 470, 60, c.wood)}${sign(110, 20, 250, 48, zone === 'cat' ? 'Khu Mèo' : 'Khu Chó', 26, 0)}${palm(26, 90, .7)}${palm(448, 90, .7, true)}`);
   S.how1 = (cfg) => wrap(`${R(0, 0, 470, 700, c.sky)}${cloud(40, 70, 1)}${cloud(320, 120, .8, 'drift2')}${o(Pa('M0 360 Q100 300 220 350 T470 330 V460 H0Z', c.hill))}${o(R(0, 430, 470, 270, c.grass))}${tree(60, 330, 1.3)}${tree(420, 340, 1.1, 'sway2')}
     ${heart(80, 360, 1.5, deep('#e8a95e'), 'bob')}${heart(390, 360, 1.5, deep('#6fc2d6'), 'bob2')}${o(Pa('M80 400 Q130 470 200 500', 'none') + `<path d="M80 400 Q130 470 200 500 M390 400 Q340 470 270 500" stroke="#7a5a6a" stroke-width="2" fill="none" opacity=".5"/>`)}
@@ -97,6 +96,20 @@
     ${[[60, 410], [100, 390], [140, 410]].map(([x, y], i) => o(E(x, y, 20, 20, c.gold) + E(x, y, 8, 8, deep('#e0a020')), i === 1 ? 'bob2' : 'bob')).join('')}
     ${petC(cfg, 250, 440, 190)}${sign(70, 560, 300, 48, 'Kiếm xu, mua sắm', 22, 0)}`);
   S.role = (cfg) => wrap(`${R(0, 0, 470, 700, c.sky)}${cloud(34, 56, 1)}${cloud(300, 90, .8, 'drift2')}${o(R(0, 420, 470, 280, c.grass))}${tree(40, 300, 1.2)}${tree(436, 310, 1.1, 'sway2')}${petC(cfg, 130, 410, 210)}${flowers(40, 650)}${flowers(380, 654, 'sway2')}${butterfly(120, 330, deep('#f6a0b8'))}`);
+  S.counter = () => wrap(`${R(0, 0, 470, 700, '#f6e6cf')}${R(0, 520, 470, 180, c.wood)}<path d="M0 580 H470 M0 640 H470" stroke="#a56f4f" stroke-width="2" opacity=".3"/>
+    ${o(R(60, 120, 350, 14, c.trunk, 4) + R(60, 260, 350, 14, c.trunk, 4))}
+    ${o(`<g transform="translate(80 60)">${R(0, 20, 60, 50, c.blue, 8)}${E(30, 16, 12, 12, c.blue)}</g><g transform="translate(180 70)">${E(30, 36, 28, 28, c.red)}</g><g transform="translate(290 56)">${R(0, 14, 70, 56, deep('#f4c542'), 8)}</g>`, 'bob')}
+    ${o(`<g transform="translate(90 200)">${Pa('M0 30 H70 L62 66 H8Z', '#8fd6f5')}</g><g transform="translate(220 196)">${E(32, 34, 28, 28, deep('#8a6fd6'))}</g><g transform="translate(320 204)">${R(0, 12, 60, 54, '#fff6e0', 8)}${E(30, 40, 10, 10, deep('#f29bb0'))}</g>`, 'bob2')}
+    ${o(R(40, 420, 390, 150, deep('#c98f6a'), 16) + R(30, 410, 410, 26, deep('#e0b07a'), 10))}${o(E(235, 404, 26, 7, '#fff2c8') + Pa('M220 400 q15 -28 30 0Z', c.gold) + E(235, 374, 4, 4, c.gold), 'bob')}
+    ${o(cat(130, 520, .52, 1))}${o(dog(340, 524, .5, 1))}${bush(30, 560, 1, c.tree)}${flowers(360, 640, 'sway2')}${butterfly(250, 330, deep('#f6a0b8'))}`);
+  S.play = (zone) => wrap(`${R(0, 0, 470, 700, c.sky)}${o(E(110, 92, 30, 30, c.sun), 'pulse')}${cloud(220, 60, 1)}${cloud(330, 150, .7, 'drift2')}${o(Pa('M0 330 Q100 270 220 320 T470 300 V440 H0Z', c.hill))}${tree(60, 300, 1.2)}${tree(420, 310, 1.1, 'sway2')}
+    ${o(R(0, 430, 470, 270, c.grass))}
+    ${o(dog(150, 470, .8, 1))}${o(cat(330, 480, .7, 1))}${o(zone === 'cat' ? cat(120, 580, .5, 1) : dog(120, 576, .46, 1))}${o(zone === 'cat' ? cat(380, 590, .5, 1) : dog(380, 586, .46, 1))}
+    ${o(E(235, 560, 22, 22, c.red) + `<path d="M213 560 Q235 548 257 560" stroke="#fff" stroke-width="4" fill="none"/>`, 'bob')}${flowers(40, 650)}${flowers(380, 660, 'sway2')}${butterfly(250, 420, deep('#f6a0b8'))}${butterfly(80, 500, deep('#ffd45e'))}`);
+  S.write = () => wrap(`${R(0, 0, 470, 700, c.wood)}<g>${Array.from({ length: 8 }, (_, i) => `<path d="M0 ${i * 90} H470" stroke="#c9a05a" stroke-width="3" opacity=".45"/>`).join('')}</g>
+    ${o(Pa('M60 300 L235 270 L410 300 L410 560 L235 590 L60 560Z', '#fffdf5') + Pa('M235 270 L235 590', 'none') + `<path d="M235 272 V588" stroke="#d9b98a" stroke-width="3"/>` + `<path d="M100 340 H215 M100 380 H215 M100 420 H215 M255 340 H370 M255 380 H370 M255 420 H370" stroke="#b9c8e0" stroke-width="3"/>`)}
+    ${o(`<g transform="translate(300 450)">${Pa('M0 0 l20 -80 l12 4 l-14 80Z', '#4a7fd0')}${Pa('M0 0 l-4 14 l12 -8Z', '#35303f')}</g>`, 'bob')}
+    ${o(R(70, 90, 60, 70, '#35303f', 12) + R(80, 70, 40, 24, '#4a3a58', 6) + `<path d="M120 80 q60 -70 90 -50 q-30 10 -60 60Z" fill="#f4a6b8"/>`, 'bob2')}${bush(360, 80, .9, c.tree)}${flowers(30, 660)}`);
   S.desk = () => wrap(`${R(0, 0, 470, 700, c.wood)}<g>${Array.from({ length: 8 }, (_, i) => `<path d="M0 ${i * 90} H470" stroke="#c9a05a" stroke-width="3" opacity=".45"/>`).join('')}</g>${bush(380, 40, .8, c.tree)}${flowers(30, 660)}`);
 
   root.SCN = { S, sign, wrap, c };

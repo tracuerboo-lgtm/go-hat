@@ -18,7 +18,7 @@
   root.PDsfx = sfx;
 
   const SCN = root.SCN;
-  const hit = (x, y, w, h) => `left:${(x / 4.7).toFixed(2)}%;top:${(y / 7).toFixed(2)}%;width:${(w / 4.7).toFixed(2)}%;height:${(h / 7).toFixed(2)}%`;
+  const hit = (x, y, w, h) => `left:calc((${x} - var(--cl, 0)) / var(--vw, 470) * 100%);top:${(y / 7).toFixed(2)}%;width:calc(${w} / var(--vw, 470) * 100%);height:${(h / 7).toFixed(2)}%`;
 
   /* ---------- sổ sách: dữ liệu + trang ---------- */
   const NAMES = { cat: ['Bông', 'Mướp', 'Kem', 'Su Su', 'Mochi', 'Bơ', 'Xíu', 'Mít', 'Cốm', 'Nhím', 'Pudding', 'Tắc'], dog: ['Đậu', 'Gạo', 'Bánh Bao', 'Lu', 'Vàng', 'Cà Phê', 'Nâu', 'Bo', 'Heo', 'Sữa', 'Khoai', 'Mực'] };
@@ -35,8 +35,10 @@
       pg({ html: () => scn(SCN.S.street(), 'Chiều nay, thành phố yên ắng hơn thường lệ…'), next: true }),
       pg({ html: () => scn(SCN.S.think(), 'Bạn đã nghĩ về điều này suốt cả tháng nay: một người bạn nhỏ để cùng về nhà mỗi tối.'), next: true }),
       pg({ html: () => scn(SCN.S.shopfront(), 'Và rồi bạn dừng lại trước một tiệm thú cưng nhỏ xíu, ánh đèn vàng ấm áp. Leng keng! Bạn đẩy cửa bước vào.'), next: true }),
-      pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(28, 250, 176, 380)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(266, 250, 176, 380)}" aria-label="Khu Mèo"></button>`),
-        mount(el, b) { $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.next(); }; } }),
+      pg({ html: () => scn(SCN.S.counter(), 'Trong tiệm thơm mùi bánh quy và nắng sớm. Chuông cửa vẫn còn khe khẽ rung…') }),
+      pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(62, 250, 160, 380)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(248, 250, 160, 380)}" aria-label="Khu Mèo"></button>`),
+        mount(el, b) { $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.refresh(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.refresh(); b.next(); }; } }),
+      pg({ html: () => scn(SCN.S.play(st.zone || 'cat'), 'Phía sau cánh cửa là khu vui chơi nhộn nhịp. Bạn nhỏ nào cũng muốn làm quen với bạn.') }),
       pg({ html: () => cagesHtml(st), mount: (el, b) => cagesMount(el, b, st) }),
     ];
     const how = [
@@ -44,11 +46,12 @@
       pg({ html: () => scn(SCN.S.how2(cfg()), '<b>Quản gia bụng</b> lo ăn, uống, tắm. <b>Bạn đồng hành</b> lo chơi, ôm, ru ngủ. Mỗi người chỉ thấy số liệu của vai mình, hãy nhìn bé và nhắn tin cho nhau nhé.'), next: true }),
       pg({ html: () => scn(SCN.S.how3(cfg()), 'Chăm bé, làm nhiệm vụ và chơi mini game để <b>kiếm xu</b>. Dùng xu mua đồ trang trí nhà, quần áo, bát ăn, đồ chơi và quà cho bé!'), next: true }),
     ];
-    const role = pg({ html: () => scn(SCN.S.role(cfg()), 'Bạn muốn giữ vai nào? Bạn của bạn sẽ nhận vai còn lại.', `<button class="rolebtn l" data-r="tummy" style="${hit(34, 120, 190, 150)}"><b>Quản gia bụng</b><small>ăn · uống · tắm rửa</small></button><button class="rolebtn r" data-r="heart" style="${hit(246, 120, 190, 150)}"><b>Bạn đồng hành</b><small>chơi · ôm · ru ngủ</small></button>`),
+    const role = pg({ html: () => scn(SCN.S.role(cfg()), 'Bạn muốn giữ vai nào? Bạn của bạn sẽ nhận vai còn lại.', `<button class="rolebtn l" data-r="tummy" style="${hit(62, 110, 165, 150)}"><b>Quản gia bụng</b><small>ăn · uống · tắm rửa</small></button><button class="rolebtn r" data-r="heart" style="${hit(243, 110, 165, 150)}"><b>Bạn đồng hành</b><small>chơi · ôm · ru ngủ</small></button>`),
       mount(el, b) { const draw = () => $$('.rolebtn', el).forEach(x => x.classList.toggle('on', x.dataset.r === st.role)); $$('.rolebtn', el).forEach(x => x.onclick = () => { st.role = x.dataset.r; sfx.pop(); draw(); b.setNext(true); }); draw(); b.setNext(!!st.role); }, needs: () => !!st.role });
     const namePg = pg({ html: () => nameHtml(st), mount: (el, b) => nameMount(el, b, st) });
     const guestEnd = pg({ html: () => scn(SCN.S.how1(cfg()), 'Sẵn sàng rồi! Cùng chăm bé nào.', '<button class="btn big" id="gGo" style="position:absolute;left:10%;right:10%;bottom:24%;z-index:5">📕 Gập sách, vào nhà bé</button>'), mount: (el, b) => { $('#gGo', el).onclick = () => b.closeBook(); } });
-    return mode === 'guest' ? how.concat([guestEnd]) : story.concat(how, [role, namePg]);
+    const writeIntro = pg({ html: () => scn(SCN.S.write(), 'Chọn xong bé rồi, bạn mở quyển sổ nhận nuôi và cầm bút lên…') });
+    return mode === 'guest' ? how.concat([guestEnd]) : story.concat(how, [role, writeIntro, namePg]);
   }
 
   /* ----- trang chọn bé (6 lồng) ----- */
@@ -57,7 +60,7 @@
     return `<div class="scn">${SCN.S.cages(zone)}<div class="cages" id="cages"></div><div class="rowb cagebtns"><button class="btn mini alt" id="cBack">‹ Về sảnh</button><button class="btn mini alt" id="cShuf">🔄 Lô khác</button></div><div class="cap">Các bạn nhỏ ở đây còn bé xíu. Bé sẽ <b>lớn dần theo thời gian thật</b>.</div></div><div class="pick-sheet" id="pickSheet" hidden></div>`;
   }
   function cagesMount(el, b, st) {
-    const zone = st.zone, items = lineups[zone]; let chosen = -1;
+    const zone = st.zone || 'cat'; if (!lineups[zone]) lineups[zone] = newLineup(zone); const items = lineups[zone]; let chosen = -1;
     const grid = $('#cages', el), sheet = $('#pickSheet', el);
     const paint = () => {
       grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = Object.assign(P.defaultConfig(br.id, it.coatIdx), { growth: .08 }); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${headSvg(cfg, i === chosen ? 'ex-happy' : 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
@@ -66,7 +69,7 @@
     const show = () => {
       if (chosen < 0) { sheet.hidden = true; return; } const it = items[chosen], br = P.BREED_BY_ID[it.breed], coat = br.coats[it.coatIdx];
       sheet.hidden = false; sheet.innerHTML = `<b>${esc(br.name)}</b><small>${esc(br.origin)} · lông ${esc(coat.name)}</small><p>${esc(br.blurb)}</p><div class="rowb"><button class="btn mini alt" id="pNo">Xem tiếp</button><button class="btn mini" id="pYes">💞 Chọn bé này</button></div>`;
-      $('#pNo', sheet).onclick = () => { chosen = -1; paint(); show(); }; $('#pYes', sheet).onclick = () => { st.pick = { breed: it.breed, coatIdx: it.coatIdx }; st.cfg = P.defaultConfig(it.breed, it.coatIdx); st.cfg.growth = .08; st.cfg.wear = { neck: { id: 'collar', c: '#e0524d' } }; sfx.yay(); b.next(); };
+      $('#pNo', sheet).onclick = () => { chosen = -1; paint(); show(); }; $('#pYes', sheet).onclick = () => { st.pick = { breed: it.breed, coatIdx: it.coatIdx }; st.cfg = P.defaultConfig(it.breed, it.coatIdx); st.cfg.growth = .08; st.cfg.wear = { neck: { id: 'collar', c: '#e0524d' } }; sfx.yay(); b.refresh(); b.next(); };
     };
     $('#cBack', el).onclick = () => b.prev(); $('#cShuf', el).onclick = () => { sfx.pop(); lineups[zone] = newLineup(zone); items.length = 0; lineups[zone].forEach(x => items.push(x)); chosen = -1; paint(); show(); };
     paint();
@@ -110,72 +113,118 @@
       const st = { zone: null, pick: null, cfg: startPet || null, name: '', role: null };
       const root_ = $('#s-intro'); PD.show('intro');
       root_.innerHTML = `<div class="bk-desk"><button class="cine-btn exit" id="bkExit">‹ Thoát</button><button class="cine-btn snd" id="bkSnd">${soundOn ? '🔊' : '🔇'}</button>
-        <div class="bk-book" id="bk"><div class="bk-shadow"></div><div class="bk-stack" id="stack"></div></div><div class="bk-hint" id="hint"></div></div>`;
-      const bk = $('#bk'), stack = $('#stack'), hint = $('#hint'); let pages = makePages(st, mode), idx = -1, cur = null, busy = false, cancelled = false;
-      // nhạc: 'intro' từ bìa đến hết chọn bé (5 trang đầu), 'name' từ lúc đã chọn bé đến khi đặt tên/chọn nhà
-      const tuneFor = (n) => (mode === 'guest' || n >= 5 ? 'name' : 'intro'); root.PDMusic.play(tuneFor(mode === 'guest' ? 0 : 0));
+        <div class="bk-shift" id="shift"><div class="bk-book" id="bk"><div class="bk-shadow"></div><i class="bk-lc"></i><i class="bk-lb"></i><div class="bk-cb"></div><div class="bk-blk"><div class="bk-stack" id="stack"></div></div></div></div><div class="bk-hint" id="hint"></div></div>`;
+      const bk = $('#bk'), shift = $('#shift'), stack = $('#stack'), hint = $('#hint'), pages = makePages(st, mode);
+      let s = 0, busy = false, cancelled = false, opened = false, mounting = null; const cache = new Map();
+      // nhạc: 'intro' từ bìa đến hết chọn bé, 'name' từ lúc đã chọn bé đến khi đặt tên/chọn nhà
+      const tuneFor = (n) => (mode === 'guest' || n >= 7 ? 'name' : 'intro'); root.PDMusic.play('intro');
       $('#bkExit').onclick = () => { cancelled = true; root.PDMusic.stop(); PD.show('home'); resolve(null); };
       $('#bkSnd').onclick = (e) => { soundOn = !soundOn; PD.store.set('petduo.sound', soundOn); root.PDMusic.setOn(soundOn); e.currentTarget.textContent = soundOn ? '🔊' : '🔇'; };
-      const ctl = { next() { go(idx + 1, 1); }, prev() { go(idx - 1, -1); }, setNext(on) { const n = cur && $('.pnext', cur); if (n) n.disabled = !on; }, closeBook };
 
-      const leaf = (html, cover) => { const l = document.createElement('div'); l.className = 'leaf' + (cover ? ' cover' : ''); l.innerHTML = `<div class="face front">${html}<i class="shade"></i></div><div class="face back"><i class="shade"></i></div>`; return l; };
-      function pageEl(i) {
-        const p = pages[i], l = leaf(`<div class="pgin">${p.html()}</div><footer class="pgnav">${i > 0 ? '<button class="pprev" aria-label="Trang trước">‹</button>' : '<span></span>'}<span class="pno">${i + 1}/${pages.length}</span>${i < pages.length - 1 ? `<button class="pnext" aria-label="Lật trang">›</button>` : '<span></span>'}</footer>`);
-        const pn = $('.pnext', l), pv = $('.pprev', l); if (pn) pn.onclick = () => ctl.next(); if (pv) pv.onclick = () => ctl.prev();
-        if (p.mount) { const was = cur; cur = l; try { p.mount($('.pgin', l), ctl); } catch (e) { console.error(e); } cur = was; }
-        if (pn && !p.next && !p.needs) pn.disabled = true; if (pn && p.needs) pn.disabled = !p.needs();
-        return l;
-      }
+      /* kích thước: hai trang cạnh nhau, trang giữ tỉ lệ 0.52–0.67 (cảnh vẽ 470x700 được cắt hai bên nếu trang hẹp) */
+      const place = () => {
+        const vw = root_.clientWidth || innerWidth, vh = root_.clientHeight || innerHeight;
+        const pw = Math.max(120, Math.min(330, (vw - 34) / 2)); let a = Math.min(.67, Math.max(.52, pw / Math.max(200, vh - 150))); const ph = pw / a;
+        const visW = Math.min(470, 700 * a);
+        bk.style.setProperty('--pw', pw + 'px'); bk.style.setProperty('--ph', ph + 'px'); bk.style.setProperty('--vw', visW.toFixed(1)); bk.style.setProperty('--cl', ((470 - visW) / 2).toFixed(1));
+        bk.style.fontSize = Math.max(10.5, pw / 330 * 13) + 'px';
+        shift.style.transform = `translateX(${opened ? (pw / 2).toFixed(1) : 0}px)`;
+      };
+      addEventListener('resize', place);
 
-      /* lật trang mượt: Web Animations (nhấc nhẹ ở giữa, nghiêng chút, bóng đổ chạy theo), chạm thẳng GPU, không phụ thuộc timeout */
-      async function flip(l, dir) {
-        const a = dir > 0 ? 0 : -180, b = dir > 0 ? -180 : 0, sk = dir > 0 ? -2.2 : 2.2;
-        if (!l.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { l.classList.toggle('flipped', dir > 0); await new Promise(r => setTimeout(r, 400)); return; }
-        l.style.transition = 'none';
-        const an = l.animate([
-          { transform: `rotateY(${a}deg)`, easing: 'cubic-bezier(.45,0,.75,.55)' },
-          { transform: `translateZ(46px) rotateY(-90deg) skewY(${sk}deg)`, offset: .5, easing: 'cubic-bezier(.25,.45,.55,1)' },
-          { transform: `rotateY(${b}deg)` }], { duration: 1100, fill: 'forwards' });
-        l.querySelectorAll('.shade').forEach(x => x.animate([{ opacity: 0 }, { opacity: .45, offset: .5 }, { opacity: 0 }], { duration: 1100, easing: 'ease-in-out' }));
-        try { await an.finished; } catch (e) { }
-        l.classList.toggle('flipped', dir > 0); an.cancel(); l.style.transition = '';
-      }
+      /* ---- tờ giấy: mặt trước = trang phải, mặt sau = trang trái ---- */
+      const DUR = 1400, LIFT = 70, SKEW = 4.5, SQ = .07, ease = (t) => t * t * (3 - 2 * t);
+      const setP = (l, p) => { const sn = Math.sin(Math.PI * p); l._p = p; l.style.transform = `translateZ(${((l._z || 0) + LIFT * sn).toFixed(2)}px) rotateY(${-180 * p}deg) skewY(${(SKEW * sn * (p < .5 ? -1 : 1)).toFixed(2)}deg) scaleX(${(1 - SQ * sn).toFixed(3)})`; const o = (.5 * sn).toFixed(3); l.querySelectorAll('.shade').forEach(x => x.style.opacity = o); };
+      const tween = (l, from, to, dur) => new Promise(res => { const t0 = performance.now(); const step = (n) => { const k = Math.min(1, (n - t0) / dur); setP(l, from + (to - from) * ease(k)); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
       const frames = (k) => new Promise(r => { const f = (i) => (i <= 0 ? r() : requestAnimationFrame(() => f(i - 1))); f(k); });
-      async function go(n, dir) {
-        if (busy || n < 0 || n >= pages.length || cancelled) return; busy = true; sfx.flip(); hint.textContent = '';
-        const nl = pageEl(n); const old = cur;
-        if (dir > 0) {
-          // trang mới nằm sẵn bên dưới và được vẽ xong TRƯỚC khi trang cũ bắt đầu lật (tránh nháy hình/chữ)
-          nl.style.zIndex = 1; stack.appendChild(nl); old.style.zIndex = 2; await frames(3); await flip(old, 1);
-        } else {
-          nl.style.zIndex = 3; nl.classList.add('flipped'); stack.appendChild(nl); await frames(3); await flip(nl, -1);
-        }
-        old && old.remove(); cur = nl; idx = n; busy = false; root.PDMusic.play(tuneFor(n)); scrollIntoView();
+      const ctl = { next() { go(1, true); }, prev() { go(-1); }, setNext(on) { const f = mounting || (leafK(s) && $('.front', leafK(s))); const n = f && $('.pnext', f); if (n) n.disabled = !on; }, refresh() { [...cache.keys()].forEach(k => { if (k > s) cache.delete(k); }); if (opened) mount(); }, closeBook };
+
+      function face(i, back) {
+        const p = pages[i], f = document.createElement('div'); f.className = 'face ' + (back ? 'back' : 'front');
+        if (!p) { f.innerHTML = '<i class="shade"></i>'; return f; }
+        f.innerHTML = `<div class="pgin">${p.html()}</div><footer class="pgnav">${i > 0 ? '<button class="pprev" aria-label="Trang trước">‹</button>' : '<span></span>'}<span class="pno">${i + 1}/${pages.length}</span>${!back && i < pages.length - 1 ? '<button class="pnext" aria-label="Lật trang">›</button>' : '<span></span>'}</footer><i class="shade"></i>`;
+        const pn = $('.pnext', f), pv = $('.pprev', f); if (pn) pn.onclick = () => ctl.next(); if (pv) pv.onclick = () => ctl.prev();
+        if (p.mount) { mounting = f; try { p.mount($('.pgin', f), ctl); } catch (e) { console.error(e); } mounting = null; }
+        if (pn && !p.next && !p.needs) pn.disabled = true; if (pn && p.needs) pn.disabled = !p.needs();
+        return f;
       }
-      const scrollIntoView = () => { window.scrollTo(0, 0); };
+      const newLeaf = () => { const l = document.createElement('div'); l.className = 'leaf'; l._p = 0; l._z = 0; return l; };
+      function leafK(k) { if (cache.has(k)) return cache.get(k); const l = newLeaf(); l._k = k; if (pages[2 * k]) l.appendChild(face(2 * k, false)); cache.set(k, l); return l; }
+      const ensureBack = (l) => { if (l._back || l._cover) return; l._back = true; l.appendChild(face(2 * l._k + 1, true)); };
+      const coverLeaf = newLeaf(); coverLeaf._cover = true; coverLeaf.classList.add('cover'); coverLeaf.innerHTML = `<div class="face front"><div class="pgin">${coverHtml()}</div><i class="shade"></i></div><div class="face back"><div class="endp"></div><i class="shade"></i></div>`;
+
+      function mount() {
+        stack.innerHTML = '';
+        const add = (l, z, p, under) => { l._z = z; l.classList.toggle('under', !!under); l.style.zIndex = Math.round(z * 10) + 3; setP(l, p); stack.appendChild(l); };
+        if (!opened) { add(leafK(0), .3, 0); add(coverLeaf, 1, 0); }
+        else {
+          add(coverLeaf, -.3, 1);
+          if (s > 0) { const f = leafK(s - 1); ensureBack(f); add(f, .2, 1); }
+          if (2 * (s + 1) < pages.length) add(leafK(s + 1), .1, 0, true);
+          if (2 * s < pages.length) add(leafK(s), .3, 0);
+        }
+        [...cache.keys()].forEach(k => { if (opened && (k < s - 1 || k > s + 1)) cache.delete(k); });
+        bk.classList.toggle('opened', opened); place();
+      }
+      const canNext = () => { if (!opened || busy) return false; const t = cache.get(s), n = t && $('.pnext', t); return !!n && !n.disabled; };
+
+      async function go(d, force) {
+        if (busy || !opened || cancelled) return;
+        if (d > 0) {
+          if (!force && !canNext()) return; if (!leafK(s).firstChild) return; busy = true; sfx.flip(); const top = leafK(s); ensureBack(top); await frames(2);
+          top._z = 1; s++; place(); root.PDMusic.play(tuneFor(2 * s)); await tween(top, 0, 1, DUR); mount();
+        } else {
+          if (s <= 0) return; busy = true; sfx.flip(); const back = leafK(s - 1); ensureBack(back); back._z = 1; back.classList.remove('under'); back.style.zIndex = 20;
+          if (s >= 2) { const ex = leafK(s - 2); ensureBack(ex); ex._z = 0; ex.style.zIndex = 4; setP(ex, 1); stack.insertBefore(ex, stack.firstChild); }
+          s--; place(); root.PDMusic.play(tuneFor(2 * s)); await frames(1); await tween(back, 1, 0, DUR); mount();
+        }
+        window.scrollTo(0, 0); busy = false;
+      }
+      async function openNow(from) {
+        if (opened || busy) return; busy = true; hint.innerHTML = ''; sfx.flip(); bk.classList.add('opened'); opened = true; place(); opened = false;
+        await tween(coverLeaf, from || 0, 1, DUR * (1 - (from || 0)) * .9 + 200); opened = true; s = 0; mount(); busy = false;
+      }
       async function closeBook() {
-        busy = true; const cv = leaf(coverHtml(), true); cv.classList.add('flipped'); cv.style.zIndex = 5; stack.appendChild(cv); await frames(2); sfx.flip(); await flip(cv, -1);
+        busy = true; coverLeaf._z = 1; coverLeaf.style.zIndex = 30; setP(coverLeaf, 1); stack.appendChild(coverLeaf); await frames(2); sfx.flip(); opened = false; place(); await tween(coverLeaf, 1, 0, 1100);
         await new Promise(r => setTimeout(r, 150)); sfx.shut(); bk.classList.add('closed'); await new Promise(r => setTimeout(r, 800));
         if (cancelled) return; busy = false;
         if (mode === 'guest') { PD.store.set('petduo.guestTutorialSeen', true); root_.innerHTML = ''; resolve({ done: true }); return; }
         homePick();
       }
-      function coverHtml() { return `<div class="cov"><div class="cov-in"><div class="cov-pets"><div>${headSvg(P.defaultConfig('meo-ta', 2))}</div><div>${headSvg(P.defaultConfig('shiba', 0))}</div></div><h1>Chung Một Bé</h1><p>Câu chuyện nuôi thú cưng của hai người</p></div><i class="clasp"></i></div>`; }
+      function coverHtml() { return `<div class="cov"><div class="cov-in"><div class="cov-pets"><div>${headSvg(P.defaultConfig('meo-ta', 2))}</div><div>${headSvg(P.defaultConfig('shiba', 0))}</div></div><h1>Chung Một Bé</h1><p>Câu chuyện nuôi thú cưng của hai người</p></div></div>`; }
 
-      /* bìa sách + vuốt để mở */
-      if (mode === 'guest') { idx = 0; cur = pageEl(0); stack.appendChild(cur); hint.innerHTML = ''; return; }
-      const first = pageEl(0); first.style.zIndex = 1; stack.appendChild(first); idx = 0;
-      const cover = leaf(coverHtml(), true); cover.style.zIndex = 4; stack.appendChild(cover); cur = first;
-      hint.innerHTML = `<div class="swipe"><svg viewBox="0 0 90 40"><path d="M80 20 H14 M30 8 L14 20 L30 32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i></div><b>Vuốt sang trái để mở sách</b><small>(hoặc chạm vào bìa)</small>`;
-      let opened = false, drag = null;
-      const openNow = () => { if (opened) return; opened = true; hint.innerHTML = ''; sfx.flip(); cover.style.transition = ''; flip(cover, 1).then(() => { cover.remove(); bk.classList.add('opened'); }); };
-      cover.addEventListener('pointerdown', e => { if (opened) return; drag = { x: e.clientX, moved: false }; cover.setPointerCapture(e.pointerId); cover.style.transition = 'none'; });
-      cover.addEventListener('pointermove', e => { if (!drag || opened) return; const dx = e.clientX - drag.x; if (dx < -4) drag.moved = true; const p = Math.max(0, Math.min(1, -dx / (bk.clientWidth * .7))); cover.style.transform = `rotateY(${-180 * p}deg)`; drag.p = p; });
-      cover.addEventListener('pointerup', e => { if (!drag || opened) return; const p = drag.p || 0, moved = drag.moved; drag = null; cover.style.transition = ''; if (p > .3 || !moved) openNow(); else cover.style.transform = ''; });
-      document.addEventListener('keydown', function kd(e) { if (!document.body.contains(bk)) { document.removeEventListener('keydown', kd); return; } if (e.key === 'ArrowRight') { if (!opened) openNow(); else if (!busy && cur && !$('.pnext', cur)?.disabled) ctl.next(); } if (e.key === 'ArrowLeft' && opened) ctl.prev(); });
-      // vuốt trái/phải để lật trang (sau khi sách đã mở)
-      let sx = null; bk.addEventListener('pointerdown', e => { if (opened && !e.target.closest('button,input,select')) sx = e.clientX; });
-      bk.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) < 60 || busy) return; if (dx < 0) { const n = cur && $('.pnext', cur); if (n && !n.disabled) ctl.next(); } else if (idx > 0) ctl.prev(); });
+      /* kéo trang theo ngón tay: kéo trái = lật tới, kéo phải = lật lại; bấm bìa để mở */
+      let drag = null;
+      bk.addEventListener('pointerdown', e => { if (busy || e.target.closest('button,input,select,textarea,.cage,.hit,.rolebtn,.chips')) return; drag = { x: e.clientX, w: bk.clientWidth - 20, dir: 0, p: 0, id: e.pointerId }; });
+      bk.addEventListener('pointermove', e => {
+        if (!drag) return; const dx = e.clientX - drag.x;
+        if (!drag.dir) {
+          if (Math.abs(dx) < 8) return; drag.dir = dx < 0 ? 1 : -1;
+          if (!opened) { if (drag.dir < 0) { drag = null; return; } drag.leaf = coverLeaf; coverLeaf.style.zIndex = 30; }
+          else if (drag.dir > 0) { if (!canNext()) { drag = null; return; } const t = leafK(s); ensureBack(t); t._z = 1; drag.leaf = t; }
+          else { if (s <= 0) { drag = null; return; } const f = leafK(s - 1); ensureBack(f); f._z = 1; f.style.zIndex = 20; if (s >= 2) { const ex = leafK(s - 2); ensureBack(ex); ex._z = 0; ex.style.zIndex = 4; setP(ex, 1); stack.insertBefore(ex, stack.firstChild); } drag.leaf = f; }
+          try { bk.setPointerCapture(drag.id); } catch (er) { }
+        }
+        const p = drag.dir > 0 ? Math.min(1, Math.max(0, -dx / (drag.w * .85))) : Math.min(1, Math.max(0, 1 + dx / (drag.w * .85))); drag.p = p; setP(drag.leaf, p);
+      });
+      const endDrag = async (e) => {
+        const d = drag; drag = null; if (!d) return;
+        if (!d.leaf) { if (!opened && e.type === 'pointerup' && !busy) openNow(); return; }
+        const fwd = d.dir > 0, commit = fwd ? d.p > .3 : d.p < .7, to = commit ? (fwd ? 1 : 0) : (fwd ? 0 : 1); busy = true; sfx.flip();
+        if (d.leaf === coverLeaf) { bk.classList.toggle('opened', commit); if (commit) { opened = true; place(); opened = false; } }
+        else if (commit) { if (fwd) { s++; } else { s--; } place(); root.PDMusic.play(tuneFor(2 * s)); }
+        await tween(d.leaf, d.p, to, DUR * Math.abs(to - d.p) * .9 + 160);
+        if (d.leaf === coverLeaf) { opened = commit; if (commit) { hint.innerHTML = ''; s = 0; } }
+        mount(); busy = false;
+      };
+      bk.addEventListener('pointerup', endDrag); bk.addEventListener('pointercancel', endDrag);
+      document.addEventListener('keydown', function kd(e) { if (!document.body.contains(bk)) { document.removeEventListener('keydown', kd); return; } if (e.key === 'ArrowRight') { if (!opened) openNow(); else go(1); } if (e.key === 'ArrowLeft' && opened) go(-1); });
+
+      /* mở đầu: sách đóng, vuốt/bấm bìa để mở (chế độ khách: mở sẵn) */
+      if (mode === 'guest') { opened = true; mount(); } else {
+        mount();
+        hint.innerHTML = `<div class="swipe"><svg viewBox="0 0 90 40"><path d="M80 20 H14 M30 8 L14 20 L30 32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i></div><b>Vuốt sang trái để mở sách</b>`;
+      }
 
       /* sau khi gập sách: chọn nhà rồi đón bé về */
       function homePick() {
