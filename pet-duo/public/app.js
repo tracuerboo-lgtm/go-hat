@@ -25,6 +25,7 @@
   }
   function show(id) {
     if (id === 'home') loadStats();
+    if ((id === 'home' || id === 'join') && window.PDMusic) window.PDMusic.play('intro');   // nhạc nền ngay từ màn hình đầu
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + id));
     window.scrollTo(0, 0); document.body.classList.toggle('in-game', id === 'game'); if (id !== 'game') document.title = 'Chung Một Bé';
   }
@@ -261,8 +262,13 @@
   window.PD = PD; window.Shop.init(PD, null);
 
   /* ----- khởi động ----- */
-  const mb = $('#btnMusic'), paintMusic = () => { mb.innerHTML = window.ICON.svg(window.PDMusic.isOn() ? 'sound' : 'mute'); mb.title = window.PDMusic.isOn() ? 'Tắt nhạc' : 'Bật nhạc'; };
-  mb.onclick = () => { window.PDMusic.setOn(!window.PDMusic.isOn()); paintMusic(); }; paintMusic();
+  const mb = $('#btnMusic'), hb = $('#homeSnd'), paintMusic = () => { const on = window.PDMusic.isOn(); [mb, hb].forEach(b => { if (!b) return; b.innerHTML = window.ICON.svg(on ? 'sound' : 'mute'); b.title = on ? 'Tắt nhạc' : 'Bật nhạc'; }); };
+  const toggleMusic = () => { window.PDMusic.setOn(!window.PDMusic.isOn()); paintMusic(); };
+  mb.onclick = toggleMusic; if (hb) hb.onclick = toggleMusic; paintMusic();
+  /* nhạc từ màn hình đầu: trình duyệt chỉ cho phát sau lần chạm đầu tiên, nên xếp hàng sẵn và mở ngay khi người chơi chạm/bấm */
+  window.PDMusic.play('intro');
+  const wake = () => { window.PDMusic.unlock(); if (window.PDMusic.state && window.PDMusic.state() === 'running') { ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, wake, true)); } };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wake, true));
   window.ICON.start();
   renderHome();
   const hash = location.hash.replace('#', '').toUpperCase(), saved = sess.get();

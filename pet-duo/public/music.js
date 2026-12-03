@@ -214,5 +214,5 @@
   };
   function sfx(name, a, b) { if (!ready()) return; try { if (name === 'meow') meow(a, b, 'touch'); else if (name === 'bark') bark(a, b); else if (name === 'purr') purr(a); else if (SFX[name]) SFX[name](a, b); } catch (e) { /* bỏ qua lỗi âm thanh */ } }
 
-  root.PDMusic = { sfx, voice: petVoice, play, stop, setOn, duck, isOn: () => on, unlock: init, now: () => (cur ? cur.name : null), time: () => (ctx ? ctx.currentTime : 0) };
+  root.PDMusic = { sfx, voice: petVoice, play, stop, setOn, duck, isOn: () => on, unlock: init, state: () => (ctx ? ctx.state : 'none'), now: () => (cur ? cur.name : null), time: () => (ctx ? ctx.currentTime : 0) };
 })(typeof window !== 'undefined' ? window : globalThis);
