@@ -253,3 +253,9 @@ body[data-layout="combo"].in-game .playframe .tools button .ico { width: 1em; he
 /* ảnh chủ đề trong shop: các svg bên trong cảnh không bị giới hạn kích thước như ảnh món đồ thường (từng làm thanh/đồ bị nén một nửa) */
 .thumb .tscene svg, .thumb .tscene .tpsvg { max-width: none; max-height: none; }
 .thumb .tscene .win-wrap svg { width: 100%; height: auto; }
+
+/* cửa hàng + mini game nằm trong dải nút chăm bé */
+body[data-layout="combo"].in-game .actbar .xt { position: relative; left: auto; top: auto; flex: none; width: 34px; height: 34px; border-radius: 11px; font-size: 21px; opacity: 1; transform: none; pointer-events: auto; transition: none; display: grid; place-items: center; margin: 0; }
+body[data-layout="combo"].in-game .actbar .xt:active { transform: translateY(2px); }
+body[data-layout="combo"].in-game .actbar .xt .ico, body[data-layout="combo"].in-game .actbar .xt svg { width: 1em; height: 1em; display: block; }
+body[data-layout="combo"].in-game .actbar .xt { border: 2px solid var(--brown); background: linear-gradient(180deg, #fff, #fbeedc); box-shadow: 0 3px 0 var(--brown), inset 0 2px 0 #fff; opacity: 1 !important; filter: none; color: var(--brown); }
