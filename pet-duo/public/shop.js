@@ -34,6 +34,19 @@
   const WEAR_VIEW = { head: '82 66 236 166', face: '120 186 160 110', neck: '95 266 210 144', body: 'full', back: 'full' };
   function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${wearArt(w, slot)}</div>`; }
   // ảnh phóng to: một lớp nhòe nhẹ nằm dưới + một lớp nét mờ dần ở mép → mép chuyển mềm, không cắt cứng
+  // canh phụ kiện vào chính giữa khung xem trước (đo hộp bao của món rồi đặt viewBox quanh nó)
+  function fitWear(root) {
+    (root || document).querySelectorAll('.thumb[class*="wv-"] .zs svg, .stry .pv .zs svg').forEach(svg => {
+      const wv = svg.closest('[class*="wv-"]'), slot = (wv.className.match(/wv-(\w+)/) || [])[1], g = svg.querySelector('.wacc-' + slot); if (!g) return;
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; if (!r.width || !r.height) return;
+      let gr; try { gr = g.getBoundingClientRect(); } catch (e) { return; } if (!gr.width || !gr.height) return;
+      const m = svg.getScreenCTM(); if (!m) return; const inv = m.inverse(), pt = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(inv); };
+      const a = pt(gr.left, gr.top), b = pt(gr.right, gr.bottom), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, bw = Math.abs(b.x - a.x), bh = Math.abs(b.y - a.y);
+      const asp = r.width / r.height, W = Math.max(bw / .5, bh * asp / .5, 70), H = W / asp;
+      const val = `${cx - W / 2} ${cy - H / 2} ${W} ${H}`; svg.setAttribute('viewBox', val);
+      const mate = wv.querySelectorAll('svg'); mate.forEach(x => x.setAttribute('viewBox', val));
+    });
+  }
   function wearArt(w, slot) { const v = WEAR_VIEW[slot] || WEAR_VIEW.body, mk = () => P.renderPet(petCfg(w), { view: v, anim: false }); return (slot === 'body' || slot === 'back' || !WEAR_VIEW[slot]) ? mk() : `<div class="zf"><div class="zb">${mk()}</div><div class="zs">${mk()}</div></div>`; }
   function itemArt(it) {
     if (it.cat === 'decor') return `<div class="thumb decor">${H.decorSvg(it.id)}</div>`;
@@ -82,15 +95,15 @@
           return `<div class="item ${on ? 'try' : ''}" ${cat === 'wear' ? `data-try="${it.id}" data-slot="${it.slot}"` : ''}>${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${it.fx ? `<small class="fxl">${foodLine(it)}</small>` : ''}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
         }).join('') : '<p class="hint">Chưa có món nào ở mục này.</p>';
       };
-      const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); };
+      const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); requestAnimationFrame(() => fitWear(body)); };
       body.addEventListener('click', async (e) => {
         const c = e.target.closest('[data-c]'); if (c) { cat = c.dataset.c; all(); body.scrollTop = 0; return; }
-        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawTry(); drawGrid(); return; }
-        if (e.target.closest('#tryClear')) { Object.keys(tryOn).forEach(k => delete tryOn[k]); drawTry(); drawGrid(); return; }
+        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawTry(); drawGrid(); requestAnimationFrame(() => fitWear(body)); return; }
+        if (e.target.closest('#tryClear')) { Object.keys(tryOn).forEach(k => delete tryOn[k]); drawTry(); drawGrid(); requestAnimationFrame(() => fitWear(body)); return; }
         const buy = e.target.closest('[data-buy]'); if (buy) { if (buy.disabled) return; buy.disabled = true; const r = await act('buy', { item: buy.dataset.buy }, 'Đã mua! 🛍️'); if (!r.error) { PD.sfx && PD.sfx('buy'); } else buy.disabled = false; return; }
-        const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); }
+        const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); requestAnimationFrame(() => fitWear(body)); }
       });
-      all(); api.redraw = () => { $('#mCoins', panel).textContent = S.coins; drawTry(); drawGrid(); };
+      all(); api.redraw = () => { $('#mCoins', panel).textContent = S.coins; drawTry(); drawGrid(); requestAnimationFrame(() => fitWear(body)); };
     }, 'shop');
   }
 

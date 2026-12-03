@@ -603,7 +603,7 @@
         <ellipse class="foot f1" cx="${200 - fe}" cy="392" rx="${shortLegs ? 30 : 28}" ry="12" fill="${limbCol}"/><ellipse class="foot f2" cx="${200 + fe}" cy="392" rx="${shortLegs ? 30 : 28}" ry="12" fill="${limbCol}"/>
         <g class="arm a1"><path d="M${200 - armX} 338 Q${200 - armX - 5} 368 ${200 - armX} 394" fill="none" stroke="${shade(limbCol === base ? base : limbCol, -.32)}" stroke-width="3.6" stroke-linecap="round"/></g>
         <g class="arm a2"><path d="M${200 + armX} 338 Q${200 + armX + 5} 368 ${200 + armX} 394" fill="none" stroke="${shade(limbCol === base ? base : limbCol, -.32)}" stroke-width="3.6" stroke-linecap="round"/></g>
-        <g transform="translate(200 296) scale(1.15 1) translate(-200 -296)">${accNeck(cfg).replace(/%UID%/g, uid)}</g>
+        <g class="wacc-neck" transform="translate(200 296) scale(1.15 1) translate(-200 -296)">${accNeck(cfg).replace(/%UID%/g, uid)}</g>
       </g>`;
 
     /* ----- mặt ----- */
@@ -667,9 +667,9 @@
           ${brow(eyeX[0], 'l')}${brow(eyeX[1], 'r')}
           ${noseSvg}${mouthSvg}${smileLine}${whiskers}
           <g class="blush">${blush}</g>
-          ${worn.face}
+          <g class="wacc-face">${worn.face}</g>
         </g>
-        <g transform="translate(200 120) scale(1.32) translate(-200 -120)">${worn.hat}</g>
+        <g class="wacc-head" transform="translate(200 120) scale(1.32) translate(-200 -120)">${worn.hat}</g>
       </g>`;
 
     const fx = `
