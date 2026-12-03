@@ -20,7 +20,8 @@
   const petRect = () => rel(R.petBox);
   const mouth = () => { const p = petRect(); return { x: p.left + p.width * .535, y: p.top + p.height * .5 }; };
   function fxAdd(inner, w, x, y, cls) { const d = document.createElement('div'); d.className = 'fxe ' + (cls || ''); d.style.cssText = `width:${w}px;left:${x}px;top:${y}px`; d.innerHTML = inner; R.fx.appendChild(d); return d; }
-  const holder = (itemSvg) => `<div class="hnd">${H.FX.hand()}</div>${itemSvg ? `<div class="itm">${itemSvg}</div>` : ''}`;
+  const holder = (itemSvg) => (itemSvg ? `<div class="hnd gb">${H.FX.gripBack()}</div><div class="itm ${/fxcomb/.test(itemSvg) ? 'comb' : /fxcookie|toy-bone|class="dc toy/.test(itemSvg) ? 'small' : ''}">${itemSvg}</div><div class="hnd gf">${H.FX.gripFront()}</div><div class="hnd ho">${H.FX.handOpen()}</div>` : `<div class="hnd ho solo">${H.FX.handOpen()}</div>`);
+  const release = (hand) => { hand.classList.add('open'); };
   function crumbs(x, y, n, col) { for (let i = 0; i < n; i++) { const d = fxAdd(H.FX.crumb(), 7, x, y); anim(d, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${rnd(-26, 26)}px, ${rnd(8, 26)}px)`, opacity: 0 }], { duration: 520 }).then(() => d.remove()); } }
   function emoji(list, x, y, n) { for (let i = 0; i < (n || 3); i++) { const d = document.createElement('span'); d.className = 'ptc'; d.textContent = list[i % list.length]; d.style.cssText = `left:${x + rnd(-30, 30)}px;top:${y}px;--dx:${rnd(-40, 40)}px;--rot:${rnd(-30, 30)}deg;animation-delay:${i * .12}s`; d.style.position = 'absolute'; R.fx.appendChild(d); setTimeout(() => d.remove(), 2300); } }
 
@@ -43,12 +44,12 @@
     const it = kind === 'food' ? H.FX.bag() : H.FX.jug();
     const f = fxAdd(holder(it), w, x, b.top - w * 1.9, 'arm');
     await anim(f, [{ transform: 'translateY(-260px)' }, { transform: 'translateY(0)' }], { duration: 480 });
-    const itm = f.querySelector('.itm');
-    await anim(itm, [{ transform: 'translateX(-50%) rotate(0)' }, { transform: 'translateX(-50%) rotate(-70deg)' }], { duration: 320 });
+    f.style.transformOrigin = '50% 88%';
+    await anim(f, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(0) rotate(-68deg)' }], { duration: 320 });
     const col = kind === 'food' ? '#8a5a2c' : '#8fd6f5';
     for (let i = 0; i < 7; i++) { const d = fxAdd(`<svg class="dc" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.2" fill="${col}" stroke="#4a2c2a" stroke-width="1.2"/></svg>`, 9, b.cx - 4 + rnd(-6, 6), b.top - w * .55); anim(d, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${w * .5}px)`, opacity: .9 }], { duration: 330, delay: i * 70 }).then(() => d.remove()); }
     await wait(300); setBowl(kind, true); await wait(300);
-    await anim(itm, [{ transform: 'translateX(-50%) rotate(-70deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 260 });
+    await anim(f, [{ transform: 'translateY(0) rotate(-68deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 260 });
     await anim(f, [{ transform: 'translateY(0)' }, { transform: 'translateY(-260px)' }], { duration: 420 });
     f.remove();
   }
@@ -72,7 +73,7 @@
     await anim(hand, [{ transform: 'translateY(0)' }, { transform: `translateY(${w * 1.6}px)` }], { duration: 420 });
     const hx = W * .8 + w * .5, hy = w * 1.6 + w * .6, jumpH = p.height * .62, tx = m.x, ty = m.y - jumpH;
     await anim(hand, [{ transform: `translateY(${w * 1.6}px) rotate(0)` }, { transform: `translateY(${w * 1.6}px) rotate(-22deg)` }], { duration: 160 });
-    hand.querySelector('.itm') && (hand.querySelector('.itm').style.visibility = 'hidden');
+    release(hand);
     const ck = fxAdd(v === 'treat_bone' ? H.toySvg('toy_bone') : H.FX.cookie(), w * .42, hx, hy, 'cookie');
     const N = 10, kf = []; for (let i = 0; i <= N; i++) { const t = i / N; kf.push({ transform: `translate(${(tx - hx) * t}px, ${(ty - hy) * t - 4 * w * .9 * t * (1 - t)}px) rotate(${t * 540}deg)` }); }
     const flight = anim(ck, kf, { duration: 650, easing: 'linear' });
@@ -121,7 +122,7 @@
     }
     const hand = fxAdd(holder(H.toySvg(toy)), W * .15, W * .8, -W * .32, 'arm');
     await anim(hand, [{ transform: 'translateY(0)' }, { transform: `translateY(${W * .3}px)` }], { duration: 420 });
-    hand.querySelector('.itm') && (hand.querySelector('.itm').style.visibility = 'hidden');
+    release(hand);
     anim(hand, [{ transform: `translateY(${W * .3}px)` }, { transform: `translateY(-${W * .4}px)` }], { duration: 500, delay: 160 }).then(() => hand.remove());
     setEx('happy'); const floorY = petRect().bottom - w * .9;
     for (let round = 0; round < 2; round++) {

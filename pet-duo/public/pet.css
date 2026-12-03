@@ -99,3 +99,13 @@
 .fxe .itm { position: absolute; left: 50%; bottom: 4%; width: 78%; transform: translateX(-50%); } .fxe .itm .dc { width: 100%; }
 .prop.bowl-food .food { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; } .prop.bowl-food.full .food { opacity: 1; }
 .prop.bowl-water .water { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; } .prop.bowl-water.full .water { opacity: 1; }
+
+/* bàn tay: xòe (không cầm gì / sau khi thả) hoặc nắm quanh đồ vật (ngón tay che phía trước đồ) */
+.fxe .hnd.gf, .fxe .hnd.ho { position: absolute; left: 0; top: 0; }
+.fxe .hnd.ho:not(.solo) { display: none; } .fxe.open .hnd.ho { display: block; } .fxe.open .gb, .fxe.open .gf, .fxe.open .itm { display: none; }
+.fxe .itm { bottom: 7%; width: 66%; z-index: 1; } .fxe .hnd.gb { z-index: 0; } .fxe .hnd.gf, .fxe .hnd.ho { z-index: 2; }
+.fxe .hnd .dc { filter: none; }
+.fxe .hnd.ho.solo { position: static; display: block; }
+.fxe .itm { bottom: 7%; width: 96%; left: 50%; }
+.fxe .itm .dc { width: 100%; height: auto; }
+.fxe .itm.comb { bottom: -20%; width: 120%; } .fxe .itm.small { bottom: 24%; width: 70%; }
