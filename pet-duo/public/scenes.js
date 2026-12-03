@@ -81,7 +81,7 @@
     ${o(cat(172, 112, .66, 1))}${o(dog(296, 108, .66, 1))}${bush(370, 560, 1.2, c.tree)}`);
   S.shopfront = () => wrap(`${R(0, 0, 470, 700, c.sky)}${cloud(40, 40, 1)}${cloud(300, 80, .8, 'drift2')}${o(Pa('M0 330 Q100 260 200 320 T400 300 L470 300 V430 H0Z', c.hill))}
     ${R(0, 470, 470, 230, c.gr)}${o(Pa('M60 700 C110 640 170 600 200 560 L330 560 C320 620 290 660 300 700Z', c.path))}
-    ${shopBody(20, 120, 430)}${o(R(48, 304, 172, 130, '#fff2c8', 10))}${o(cat(78, 330, .4, 1))}${o(dog(150, 336, .38, 1))}
+    ${shopBody(20, 120, 430)}${o(R(48, 304, 172, 130, '#fff2c8', 10))}<clipPath id="wclip"><rect x="48" y="304" width="172" height="96"/></clipPath><g clip-path="url(#wclip)">${o(cat(100, 384, .6, 1))}${o(dog(176, 374, .56, 1))}</g>${o(R(36, 398, 196, 38, deep('#c98f6a'), 8) + R(30, 391, 208, 14, deep('#e0b07a'), 6))}
     ${palm(442, 400, 1.2, true)}${bush(10, 470, 1.1, c.tree)}${flowers(60, 570)}${flowers(330, 600, 'sway2')}
     ${o(`<g transform="translate(246 346)">${Pa('M0 0 q20 -14 40 0 v18 h-40Z', c.gold)}${E(20, 22, 5, 5, c.gold)}</g>`, 'bob')}${sign(300, 40, 150, 40, 'Leng keng!', 20)}${butterfly(330, 520, deep('#f6a0b8'))}`);
   S.hall = () => wrap(`${R(0, 0, 470, 700, c.mint)}${R(0, 470, 470, 30, c.wood)}${R(0, 500, 470, 200, '#f2d9a0')}<path d="M0 560 H470 M0 620 H470 M0 680 H470" stroke="#d9b574" stroke-width="2" opacity=".6"/>
