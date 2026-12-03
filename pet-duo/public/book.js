@@ -35,7 +35,7 @@
       pg({ html: () => scn(SCN.S.street(), 'Chiều nay, thành phố yên ắng hơn thường lệ…'), next: true }),
       pg({ html: () => scn(SCN.S.think(), 'Bạn đã nghĩ về điều này suốt cả tháng nay: một người bạn nhỏ để cùng về nhà mỗi tối.'), next: true }),
       pg({ html: () => scn(SCN.S.shopfront(), 'Và rồi bạn dừng lại trước một tiệm thú cưng nhỏ xíu, ánh đèn vàng ấm áp. Leng keng! Bạn đẩy cửa bước vào.'), next: true }),
-      pg({ html: () => scn(SCN.S.hall(), '<b>Cô chủ tiệm:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(28, 250, 176, 380)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(266, 250, 176, 380)}" aria-label="Khu Mèo"></button>`),
+      pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(28, 250, 176, 380)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(266, 250, 176, 380)}" aria-label="Khu Mèo"></button>`),
         mount(el, b) { $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.next(); }; } }),
       pg({ html: () => cagesHtml(st), mount: (el, b) => cagesMount(el, b, st) }),
     ];
@@ -118,7 +118,7 @@
       $('#bkSnd').onclick = (e) => { soundOn = !soundOn; PD.store.set('petduo.sound', soundOn); root.PDMusic.setOn(soundOn); e.currentTarget.textContent = soundOn ? '🔊' : '🔇'; };
       const ctl = { next() { go(idx + 1, 1); }, prev() { go(idx - 1, -1); }, setNext(on) { const n = cur && $('.pnext', cur); if (n) n.disabled = !on; }, closeBook };
 
-      const leaf = (html, cover) => { const l = document.createElement('div'); l.className = 'leaf' + (cover ? ' cover' : ''); l.innerHTML = `<div class="face front">${html}</div><div class="face back"></div>`; return l; };
+      const leaf = (html, cover) => { const l = document.createElement('div'); l.className = 'leaf' + (cover ? ' cover' : ''); l.innerHTML = `<div class="face front">${html}<i class="shade"></i></div><div class="face back"><i class="shade"></i></div>`; return l; };
       function pageEl(i) {
         const p = pages[i], l = leaf(`<div class="pgin">${p.html()}</div><footer class="pgnav">${i > 0 ? '<button class="pprev" aria-label="Trang trước">‹</button>' : '<span></span>'}<span class="pno">${i + 1}/${pages.length}</span>${i < pages.length - 1 ? `<button class="pnext" aria-label="Lật trang">›</button>` : '<span></span>'}</footer>`);
         const pn = $('.pnext', l), pv = $('.pprev', l); if (pn) pn.onclick = () => ctl.next(); if (pv) pv.onclick = () => ctl.prev();
@@ -126,22 +126,36 @@
         if (pn && !p.next && !p.needs) pn.disabled = true; if (pn && p.needs) pn.disabled = !p.needs();
         return l;
       }
+
+      /* lật trang mượt: Web Animations (nhấc nhẹ ở giữa, nghiêng chút, bóng đổ chạy theo), chạm thẳng GPU, không phụ thuộc timeout */
+      async function flip(l, dir) {
+        const a = dir > 0 ? 0 : -180, b = dir > 0 ? -180 : 0, sk = dir > 0 ? -2.2 : 2.2;
+        if (!l.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { l.classList.toggle('flipped', dir > 0); await new Promise(r => setTimeout(r, 400)); return; }
+        l.style.transition = 'none';
+        const an = l.animate([
+          { transform: `rotateY(${a}deg)`, easing: 'cubic-bezier(.45,0,.75,.55)' },
+          { transform: `translateZ(46px) rotateY(-90deg) skewY(${sk}deg)`, offset: .5, easing: 'cubic-bezier(.25,.45,.55,1)' },
+          { transform: `rotateY(${b}deg)` }], { duration: 1100, fill: 'forwards' });
+        l.querySelectorAll('.shade').forEach(x => x.animate([{ opacity: 0 }, { opacity: .45, offset: .5 }, { opacity: 0 }], { duration: 1100, easing: 'ease-in-out' }));
+        try { await an.finished; } catch (e) { }
+        l.classList.toggle('flipped', dir > 0); an.cancel(); l.style.transition = '';
+      }
       const frames = (k) => new Promise(r => { const f = (i) => (i <= 0 ? r() : requestAnimationFrame(() => f(i - 1))); f(k); });
       async function go(n, dir) {
         if (busy || n < 0 || n >= pages.length || cancelled) return; busy = true; sfx.flip(); hint.textContent = '';
         const nl = pageEl(n); const old = cur;
         if (dir > 0) {
           // trang mới nằm sẵn bên dưới và được vẽ xong TRƯỚC khi trang cũ bắt đầu lật (tránh nháy hình/chữ)
-          nl.style.zIndex = 1; stack.appendChild(nl); old.style.zIndex = 2; await frames(3); old.classList.add('flipped');
+          nl.style.zIndex = 1; stack.appendChild(nl); old.style.zIndex = 2; await frames(3); await flip(old, 1);
         } else {
-          nl.style.zIndex = 3; nl.classList.add('flipped'); stack.appendChild(nl); await frames(3); nl.classList.remove('flipped');
+          nl.style.zIndex = 3; nl.classList.add('flipped'); stack.appendChild(nl); await frames(3); await flip(nl, -1);
         }
-        await new Promise(r => setTimeout(r, 960)); old && old.remove(); cur = nl; idx = n; busy = false; root.PDMusic.play(tuneFor(n)); scrollIntoView();
+        old && old.remove(); cur = nl; idx = n; busy = false; root.PDMusic.play(tuneFor(n)); scrollIntoView();
       }
       const scrollIntoView = () => { window.scrollTo(0, 0); };
       async function closeBook() {
-        busy = true; const cv = leaf(coverHtml(), true); cv.classList.add('flipped'); cv.style.zIndex = 5; stack.appendChild(cv); void cv.offsetWidth; sfx.flip(); cv.classList.remove('flipped');
-        await new Promise(r => setTimeout(r, 1000)); sfx.shut(); bk.classList.add('closed'); await new Promise(r => setTimeout(r, 800));
+        busy = true; const cv = leaf(coverHtml(), true); cv.classList.add('flipped'); cv.style.zIndex = 5; stack.appendChild(cv); await frames(2); sfx.flip(); await flip(cv, -1);
+        await new Promise(r => setTimeout(r, 150)); sfx.shut(); bk.classList.add('closed'); await new Promise(r => setTimeout(r, 800));
         if (cancelled) return; busy = false;
         if (mode === 'guest') { PD.store.set('petduo.guestTutorialSeen', true); root_.innerHTML = ''; resolve({ done: true }); return; }
         homePick();
@@ -154,7 +168,7 @@
       const cover = leaf(coverHtml(), true); cover.style.zIndex = 4; stack.appendChild(cover); cur = first;
       hint.innerHTML = `<div class="swipe"><svg viewBox="0 0 90 40"><path d="M80 20 H14 M30 8 L14 20 L30 32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i></div><b>Vuốt sang trái để mở sách</b><small>(hoặc chạm vào bìa)</small>`;
       let opened = false, drag = null;
-      const openNow = () => { if (opened) return; opened = true; hint.innerHTML = ''; sfx.flip(); cover.style.transition = ''; cover.style.transform = ''; cover.classList.add('flipped'); setTimeout(() => { cover.remove(); bk.classList.add('opened'); }, 950); };
+      const openNow = () => { if (opened) return; opened = true; hint.innerHTML = ''; sfx.flip(); cover.style.transition = ''; flip(cover, 1).then(() => { cover.remove(); bk.classList.add('opened'); }); };
       cover.addEventListener('pointerdown', e => { if (opened) return; drag = { x: e.clientX, moved: false }; cover.setPointerCapture(e.pointerId); cover.style.transition = 'none'; });
       cover.addEventListener('pointermove', e => { if (!drag || opened) return; const dx = e.clientX - drag.x; if (dx < -4) drag.moved = true; const p = Math.max(0, Math.min(1, -dx / (bk.clientWidth * .7))); cover.style.transform = `rotateY(${-180 * p}deg)`; drag.p = p; });
       cover.addEventListener('pointerup', e => { if (!drag || opened) return; const p = drag.p || 0, moved = drag.moved; drag = null; cover.style.transition = ''; if (p > .3 || !moved) openNow(); else cover.style.transform = ''; });

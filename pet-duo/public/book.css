@@ -117,3 +117,27 @@
 .leaf.flipped { transform: rotateY(-180deg); }
 .scn-svg { shape-rendering: geometricPrecision; transform: translateZ(0); }
 .pgin, .scn, .cap { -webkit-font-smoothing: antialiased; }
+
+/* ===== Tranh màu nước: chuyển động nhẹ ~5 khung/giây (mỗi khung giữ 200ms) ===== */
+.scn-svg .sway, .scn-svg .sway2, .scn-svg .drift, .scn-svg .drift2, .scn-svg .bob, .scn-svg .bob2, .scn-svg .pulse, .scn-svg .flap, .scn-svg .tailw { transform-box: fill-box; }
+.scn-svg .sway { transform-origin: 50% 100%; animation: wbSway .8s steps(1) infinite; }
+.scn-svg .sway2 { transform-origin: 50% 100%; animation: wbSway .8s steps(1) -.4s infinite; }
+.scn-svg .drift { animation: wbDrift 1.6s steps(1) infinite; } .scn-svg .drift2 { animation: wbDrift 1.6s steps(1) -.8s infinite; }
+.scn-svg .bob { animation: wbBob .8s steps(1) infinite; } .scn-svg .bob2 { animation: wbBob .8s steps(1) -.4s infinite; }
+.scn-svg .pulse { transform-origin: 50% 50%; animation: wbPulse .8s steps(1) infinite; }
+.scn-svg .flap { transform-origin: 50% 50%; animation: wbFlap .4s steps(1) infinite; }
+.scn-svg .tailw { transform-origin: 70% 90%; animation: wbTail .8s steps(1) infinite; }
+@keyframes wbSway { 0% { transform: rotate(0) } 25% { transform: rotate(1.6deg) } 50% { transform: rotate(0) } 75% { transform: rotate(-1.6deg) } }
+@keyframes wbDrift { 0% { transform: translateX(0) } 25% { transform: translateX(2px) } 50% { transform: translateX(4px) } 75% { transform: translateX(6px) } }
+@keyframes wbBob { 0% { transform: translateY(0) } 25% { transform: translateY(-2.5px) } 50% { transform: translateY(-4px) } 75% { transform: translateY(-2px) } }
+@keyframes wbPulse { 0% { transform: scale(1) } 50% { transform: scale(1.04) } }
+@keyframes wbFlap { 0% { transform: scaleX(1) } 50% { transform: scaleX(.55) } }
+@keyframes wbTail { 0% { transform: rotate(0) } 25% { transform: rotate(6deg) } 50% { transform: rotate(0) } 75% { transform: rotate(-6deg) } }
+@media (prefers-reduced-motion: reduce) { .scn-svg * { animation: none !important; } }
+/* thú của người chơi: nét viền mờ đi để hợp màu nước */
+.scn-svg .wpet svg [stroke]:not([stroke="none"]) { stroke-opacity: .28; }
+/* khung tranh và chú thích mềm hơn */
+.scn { border-color: rgba(74,44,42,.55); }
+/* lật trang: lớp bóng đổ chạy theo cú lật */
+.leaf .shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(40,25,10,.55), rgba(40,25,10,0) 75%); z-index: 6; }
+.leaf .back .shade { background: linear-gradient(270deg, rgba(40,25,10,.5), rgba(40,25,10,0) 75%); }
