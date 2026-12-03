@@ -151,7 +151,7 @@
   }
   function mountScene() {
     refs = window.HOME.mount(sceneEl, S.home, S.equip); window.Stage.onChange = applyPetClasses; window.Stage.onVoice = petSound; window.Stage.mount(refs, sceneEl, S.equip, S);
-    refs.art.innerHTML = petSvg(S.pet); placeBubble(); petKey = JSON.stringify(S.pet); homeKey = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy]);
+    refs.art.innerHTML = petSvg(S.pet); placeBubble(); petKey = JSON.stringify(S.pet); homeKey = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy, S.equip.bed]);
   }
   // bong bóng nói nằm ngay trên đầu bé (cao thấp theo tuổi/cỡ của bé)
   function placeBubble() {
@@ -173,7 +173,7 @@
     if (!S) return;
     if (!refs || !sceneEl.querySelector('.statics')) mountScene();
     else {
-      const hk = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy]);
+      const hk = JSON.stringify([S.home, S.equip.food, S.equip.water, S.equip.toy, S.equip.bed]);
       if (hk !== homeKey) { homeKey = hk; window.HOME.refresh(sceneEl, S.home, S.equip); window.Stage.setEquip(S.equip); }
       const pk = JSON.stringify(S.pet); if (pk !== petKey) { petKey = pk; refs.art.innerHTML = petSvg(S.pet); }
     }
@@ -273,7 +273,7 @@
   {
     const pf = $('.playframe'), fab = $('#menuFab'), bar = $('#actbar'), tools = $('.tools');
     const q = new URLSearchParams(location.search).get('layout');
-    const L = ['side', 'combo'].includes(q) ? q : store.get('petduo.layout', 'side');
+    const L = ['side', 'combo'].includes(q) ? q : store.get('petduo.layout', 'combo');
     if (['side', 'combo'].includes(q)) store.set('petduo.layout', q);
     document.body.dataset.layout = L;
     if (L === 'combo') pf.after(bar);
