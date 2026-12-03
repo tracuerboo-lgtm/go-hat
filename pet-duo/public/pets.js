@@ -529,7 +529,7 @@
     else if (c.pattern === 'bicolor') tail += TP('0 78 22', light, T.w);
     tail += `<path d="${T.d}" fill="none" stroke="url(#ov_${uid})" stroke-width="${T.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (T.pom) tail += `<path d="${furEdge(T.pom[0], T.pom[1], T.pom[2], T.pom[2], 9, 6, 'bump')}" fill="${base}" ${S(5)}/>`;
-    const tailG = `<g class="tail-g">${tail}</g>`;
+    const tailG = `<g transform="translate(0 -30)"><g class="tail-g">${tail}</g></g>`;   // đuôi nâng lên, mọc từ lưng-mông chứ không nằm dưới chân
 
     /* ----- tai ----- */
     const EK = isCat ? .74 : 1, EPx = isCat ? 140 : 150, EPy = isCat ? 134 : 150, es = [b.earScale[0] * gk.ear * EK, b.earScale[1] * gk.ear * EK], spec = earSpec(b.ears);
