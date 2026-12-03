@@ -175,8 +175,14 @@ input[type=color] { width: 46px; height: 36px; padding: 2px; border: 3.5px solid
 
 /* ----- trang chủ ----- */
 .home-card { text-align: center; margin-top: 18px; padding: 22px 18px; }
-.logo-pets { display: flex; justify-content: center; gap: 0; height: 150px; margin: -4px 0 6px; }
-.logo-pets .pet-box { width: 140px; height: 150px; }
+/* hai bé nằm sát nhau như ảnh biểu tượng: hơi nghiêng, trái tim ở giữa phía trên, tên game đè lên phần thân dưới */
+.logo-pets { position: relative; height: 244px; margin: -4px 0 0; }
+.logo-pets .pet-box { position: absolute; top: 36px; width: 196px; height: auto; }
+.logo-pets .pet-box:nth-child(1) { left: calc(50% - 178px); transform: rotate(-6deg); } .logo-pets .pet-box:nth-child(2) { left: calc(50% - 22px); transform: rotate(6deg); }
+.logo-pets .pet { height: auto; }
+.logo-pets .lp-heart { position: absolute; left: calc(50% - 18px); top: -6px; width: 36px; height: 34px; animation: lpbeat 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 0 rgba(74,44,42,.5)); z-index: 3; }
+@keyframes lpbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
+.home-card h1 { position: relative; z-index: 2; margin-top: -58px; white-space: nowrap; font-size: clamp(32px, 10.6vw, 46px); }
 .or { margin: 18px 0 8px; color: var(--muted); font-weight: 800; font-size: 14px; }
 .code-in { text-align: center; letter-spacing: 4px; font-family: var(--font-h); font-weight: 800; font-size: 21px; text-transform: uppercase; }
 .recent { margin-top: 14px; display: grid; gap: 8px; text-align: left; }
@@ -240,8 +246,8 @@ input[type=color] { width: 46px; height: 36px; padding: 2px; border: 3.5px solid
 .toast { background: #fff; color: var(--brown); padding: 9px 14px; border-radius: 18px; font-weight: 800; font-size: 15px; box-shadow: 0 5px 0 var(--brown); border: 3.5px solid var(--brown); animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
 .toast.bad { background: #ffd6dd; } .toast.good { background: #cdf2d6; }
 @keyframes pop { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
-.breed-grid .pet-box .pet, .recent .pet-box .pet, .logo-pets .pet { overflow: hidden; }
-.logo-pets { margin-bottom: 0; } h1 { margin-top: -4px; }
+.breed-grid .pet-box .pet, .recent .pet-box .pet { overflow: hidden; }
+h1 { margin-top: -4px; }
 
 /* iOS Safari tự phóng to trang khi ô nhập có chữ < 16px -> luôn để >= 16px */
 input, select, textarea { font-size: 16px; }
@@ -3707,7 +3713,7 @@ const fenceSvg = () => { const O = '#5a6479', W = '#f7f9ff', S = '#d3dcf0'; let 
   function myName() { const n = nameIn.value.trim() || store.get('petduo.name', '') || 'Bạn'; if (nameIn.value.trim()) store.set('petduo.name', n); return n; }
   function renderHome() {
     loadStats();
-    $('#homePets').innerHTML = '<div class="pet-box">' + petSvg(P.defaultConfig('meo-ta', 2), { view: 'head', anim: true }) + '</div><div class="pet-box">' + petSvg(P.defaultConfig('shiba', 0), { view: 'head', anim: true }) + '</div>';
+    $('#homePets').innerHTML = '<div class="pet-box">' + petSvg(P.defaultConfig('meo-ta', 2), { view: 'head', anim: true }) + '</div><div class="pet-box">' + petSvg(P.defaultConfig('shiba', 0), { view: 'head', anim: true }) + '</d</div><svg class="lp-heart" viewBox="0 0 48 48"><path d="M24 42 C6 30 6 12 17 10 C21 9.5 24 12 24 15 C24 12 27 9.5 31 10 C42 12 42 30 24 42Z" fill="#ff5d7e" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/><path d="M14 16 q2 -4 6 -4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
     const box = $('#recent'); box.innerHTML = '';
     store.get('petduo.recent', []).slice(0, 4).forEach(r => {
       const btn = document.createElement('button');

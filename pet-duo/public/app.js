@@ -39,7 +39,7 @@
   function myName() { const n = nameIn.value.trim() || store.get('petduo.name', '') || 'Bạn'; if (nameIn.value.trim()) store.set('petduo.name', n); return n; }
   function renderHome() {
     loadStats();
-    $('#homePets').innerHTML = '<div class="pet-box">' + petSvg(P.defaultConfig('meo-ta', 2), { view: 'head', anim: true }) + '</div><div class="pet-box">' + petSvg(P.defaultConfig('shiba', 0), { view: 'head', anim: true }) + '</div>';
+    $('#homePets').innerHTML = '<div class="pet-box">' + petSvg(P.defaultConfig('meo-ta', 2), { view: 'head', anim: true }) + '</div><div class="pet-box">' + petSvg(P.defaultConfig('shiba', 0), { view: 'head', anim: true }) + '</d</div><svg class="lp-heart" viewBox="0 0 48 48"><path d="M24 42 C6 30 6 12 17 10 C21 9.5 24 12 24 15 C24 12 27 9.5 31 10 C42 12 42 30 24 42Z" fill="#ff5d7e" stroke="#4a2c2a" stroke-width="4" stroke-linejoin="round"/><path d="M14 16 q2 -4 6 -4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
     const box = $('#recent'); box.innerHTML = '';
     store.get('petduo.recent', []).slice(0, 4).forEach(r => {
       const btn = document.createElement('button');
