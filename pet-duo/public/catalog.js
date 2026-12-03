@@ -129,6 +129,8 @@
     { id: 'g_mem5', m: 'g_memory', target: 5, label: 'Chơi Lật hình 5 ván', reward: 50 },
     { id: 'g_mem20', m: 'g_memory', target: 20, label: 'Chơi Lật hình 20 ván', reward: 130 },
     { id: 'g_whack5', m: 'g_whack', target: 5, label: 'Chơi Bắt chuột 5 ván', reward: 50 },
+    { id: 'g_cook5', m: 'g_cook', target: 5, label: 'Chơi Bếp pate 5 ván', reward: 50 },
+    { id: 'g_cook20', m: 'g_cook', target: 20, label: 'Chơi Bếp pate 20 ván', reward: 130 },
     { id: 'g_whack20', m: 'g_whack', target: 20, label: 'Chơi Bắt chuột 20 ván', reward: 130 },
     { id: 'g_gcoin200', m: 'gcoins', target: 200, label: 'Kiếm 200 xu từ mini game', reward: 70 },
     { id: 'g_gcoin1000', m: 'gcoins', target: 1000, label: 'Kiếm 1000 xu từ mini game', reward: 250 },
@@ -150,7 +152,7 @@
   // xu nhận được mỗi lần chăm
   const REWARD = { feed: 4, feed_pate: 4, treat: 3, treat_bone: 3, water: 2, water_milk: 2, bath: 6, brush: 4, play: 4, cuddle: 2, walk: 10, sleep: 0 };
   // mini game: xu tối đa mỗi ván, hệ số điểm → xu, trần mỗi ngày
-  const GAMES = { catch: { name: 'Hứng bánh quy', rate: 1, max: 35 }, memory: { name: 'Lật hình ghép đôi', rate: 0.4, max: 40 }, whack: { name: 'Bắt chuột nghịch ngợm', rate: 1, max: 35 } };
+  const GAMES = { catch: { name: 'Hứng bánh quy', rate: 1, max: 35 }, memory: { name: 'Lật hình ghép đôi', rate: 0.4, max: 40 }, whack: { name: 'Bắt chuột nghịch ngợm', rate: 1, max: 35 }, cook: { name: 'Bếp pate cho mèo', rate: 0.35, max: 40 } };
   const GAME_DAILY_CAP = 150;
   const START_COINS = 120;
   // lớn lên theo thời gian thật: g = tuổi / days; mỗi mốc [id, tên, icon, g bắt đầu]

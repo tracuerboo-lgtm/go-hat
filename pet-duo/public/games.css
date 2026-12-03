@@ -15,7 +15,7 @@
 @keyframes gpop { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -46px) scale(1.2); } }
 
 /* ---------- ánh sáng + phông nền động dùng chung ---------- */
-.gx-stage > * { pointer-events: none; } .gx-stage > .catcher, .gx-stage > .mgrid, .gx-stage > .holes, .gx-stage > .mstat { pointer-events: auto; }
+.gx-stage > * { pointer-events: none; } .gx-stage > .catcher, .gx-stage > .mgrid, .gx-stage > .holes, .gx-stage > .mstat, .gx-stage > .ck { pointer-events: auto; }
 .gx-stage .bg-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #8fd6f5, #d6f1fb 58%, #f9efc9); animation: skyshift 18s ease-in-out infinite alternate; } @keyframes skyshift { to { filter: hue-rotate(-12deg) brightness(1.06); } }
 .sunx { position: absolute; right: 7%; top: 5%; width: 74px; height: 74px; } .sunx .disc { position: absolute; inset: 16px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fff6c0, #ffd24d 55%, #f6b52c); border: 4px solid var(--brown); box-shadow: 0 0 26px 10px rgba(255,226,120,.75); animation: sunpulse 3.6s ease-in-out infinite; } @keyframes sunpulse { 50% { box-shadow: 0 0 36px 16px rgba(255,226,120,.9); transform: scale(1.05); } }
 .sunx .rays { position: absolute; inset: -34px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,240,170,.55) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(circle, transparent 30%, #000 36%, transparent 70%); mask: radial-gradient(circle, transparent 30%, #000 36%, transparent 70%); animation: spin 38s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
@@ -100,3 +100,44 @@
 @keyframes toyget { 0% { transform: translate(-50%, -30%) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
 .gx-toy { display: flex; align-items: center; gap: 10px; margin: 8px auto 2px; padding: 6px 14px 6px 8px; border: 4px solid var(--brown); border-radius: 18px; background: linear-gradient(180deg, #fff6d8, #ffe9a8); box-shadow: 0 4px 0 rgba(74,44,42,.25); text-align: left; animation: toyget2 .6s .5s both cubic-bezier(.3,1.6,.5,1); } .gx-toy small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; } .gx-toy b { font-size: 16px; color: var(--brown); } .gx-toyi { width: 46px; height: 46px; display: grid; place-items: center; } .gx-toyi svg { width: 100%; height: 100%; }
 @keyframes toyget2 { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- 4. Bếp pate cho mèo ---------- */
+.g-cook { background: #f6dcb8; }
+.g-cook .bg-kitchen { position: absolute; inset: 0; background: linear-gradient(180deg, #ffe9c8 0 58%, #c98e5a 58%); }
+.g-cook .kt-tiles { position: absolute; left: 0; right: 0; top: 0; height: 58%; background: repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 2px, transparent 2px 36px), repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 2px, transparent 2px 36px); }
+.g-cook .kt-win { position: absolute; right: 6%; top: 4%; width: 64px; height: 50px; border: 4px solid var(--brown); border-radius: 10px; background: linear-gradient(180deg, #a8dcf5, #dff3fb); } .g-cook .kt-win i { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: var(--brown); }
+.g-cook .kt-counter { position: absolute; left: 0; right: 0; top: 52%; height: 10px; background: #e0a46a; border-top: 4px solid var(--brown); border-bottom: 4px solid var(--brown); }
+.ck { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 6px 8px 8px; gap: 4px; }
+.ck-cust { display: flex; gap: 6px; height: 40%; }
+.ck-slot { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer; }
+.ck-slot .cm { position: relative; width: 62%; max-width: 78px; aspect-ratio: 1; opacity: 0; transform: translateY(20px) scale(.7); }
+.ck-slot .cm svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ck-slot.in .cm { opacity: 1; transform: none; transition: opacity .3s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+.ck-slot.out .cm { opacity: 0; transform: translateY(-14px) scale(.8); transition: opacity .4s, transform .4s; }
+.ck-slot.good .cm { transform: translateY(-10px) scale(1.15); }
+.ck-slot.bad .cm { filter: grayscale(.8); transform: translateX(-16px); }
+.ck-slot.nope { animation: ckshake .35s; } @keyframes ckshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ck-slot .cm.vip::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,120,.8), transparent 70%); z-index: -1; animation: bob 1.2s ease-in-out infinite; }
+.ck-slot .gift { position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; } .ck-slot .gift svg { width: 100%; height: 100%; }
+.ck-slot .ord { display: flex; gap: 2px; justify-content: center; background: #fffdf5; border: 3px solid var(--brown); border-radius: 12px; padding: 2px 4px; margin-top: 2px; min-height: 28px; }
+.ck-slot .ord span { width: 22px; height: 22px; } .ck-slot .ord svg { width: 100%; height: 100%; }
+.ck-slot .pt { width: 80%; height: 8px; margin-top: 3px; border: 2.5px solid var(--brown); border-radius: 99px; background: #fff; overflow: hidden; }
+.ck-slot .pt i { display: block; height: 100%; width: 100%; background: #6fcf6a; } .ck-slot .pt i.mid { background: #f6c445; } .ck-slot .pt i.low { background: #ef6b5a; }
+.ck-slot:not(.in) .ord, .ck-slot:not(.in) .pt { visibility: hidden; }
+.ck-work { display: flex; align-items: flex-end; justify-content: center; gap: 12px; flex: 1; min-height: 0; padding-top: 6px; }
+.ck-trash { width: 44px; height: 48px; border: 0; background: none; padding: 0; cursor: pointer; } .ck-trash svg { width: 100%; height: 100%; }
+.ck-blender { display: flex; flex-direction: column; align-items: center; }
+.ck-blender .jar { width: 96px; height: 62px; border: 4px solid var(--brown); border-radius: 8px 8px 20px 20px; background: rgba(220,240,250,.75); display: flex; align-items: flex-end; justify-content: center; padding: 3px; }
+.ck-blender .bowl { display: flex; gap: 1px; width: 100%; justify-content: center; }
+.ck-blender .bowl .bi, .ck-blender .bowl .empty { width: 28px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; } .ck-blender .bowl .empty { cursor: default; border: 2px dashed rgba(74,44,42,.25); border-radius: 8px; } .ck-blender .bowl svg { width: 100%; height: 100%; }
+.ck-blender .base { width: 108px; background: #e86a5a; border: 4px solid var(--brown); border-radius: 10px; padding: 3px; display: flex; justify-content: center; margin-top: -2px; }
+.ck-blender .base .btn { margin: 0; padding: 2px 14px; font-size: 14px; }
+.ck-blender.mix .jar { animation: ckmix .12s linear infinite; } @keyframes ckmix { 25% { transform: translate(2px, 1px) rotate(1.5deg); } 75% { transform: translate(-2px, -1px) rotate(-1.5deg); } }
+.ck-blender .jar.shake { animation: ckshake .35s; }
+.ck-tray { display: flex; flex-direction: column; align-items: center; } .ck-tray small { font-weight: 800; font-size: 11px; color: var(--brown); }
+.ck-tray .slot { width: 64px; height: 70px; border: 3px dashed rgba(74,44,42,.4); border-radius: 14px; background: rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; }
+.ck-tray .slot.has { border-style: solid; background: rgba(255,255,255,.7); } .ck-tray .slot.pop { animation: ckpop .45s; } .ck-tray .slot.shake { animation: ckshake .35s; } @keyframes ckpop { 40% { transform: scale(1.18); } }
+.ck-tray .empty2 { font-weight: 800; color: rgba(74,44,42,.35); font-style: normal; font-size: 24px; } .ck-tray .can { width: 54px; }
+.ck-shelf { display: flex; gap: 6px; justify-content: center; }
+.ck-shelf .ing { flex: 1; max-width: 80px; border: 3px solid var(--brown); border-radius: 14px; background: #fffaf0; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; font: 800 11px var(--font-b, inherit); color: var(--brown); box-shadow: 0 3px 0 rgba(74,44,42,.3); cursor: pointer; }
+.ck-shelf .ing svg { width: 30px; height: 28px; } .ck-shelf .ing.tap { animation: ckpop .3s; }
