@@ -214,3 +214,12 @@
 .pick-sheet { border: 3px solid #d9c6d2; box-shadow: 0 -2px 14px rgba(120,80,110,.25); }
 .cagebtns .btn, .pick-sheet .btn { border-color: #5a9fb5; box-shadow: 0 3px 0 #4a8397; }
 .pick-sheet .btn.alt, .pick-sheet .rowb .btn:last-child { }
+
+/* gáy sách: tròn như gáy bìa cứng, có đường chỉ vàng và vệt sáng */
+.bk-spine { position: absolute; left: -10px; top: -3px; bottom: -3px; width: 22px; border-radius: 16px 6px 6px 16px / 22px 6px 6px 22px; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, #3a9783 0%, #66c4ad 22%, #a4ecd8 42%, #6cc9b2 62%, #4aa690 82%, #3a8f7b 100%);
+  box-shadow: -3px 0 5px rgba(30,70,60,.25), inset 0 3px 2px rgba(255,255,255,.35), inset 0 -4px 3px rgba(0,0,0,.18); }
+.bk-spine::before { content: ""; position: absolute; left: 3px; right: 3px; top: 12px; bottom: 12px;
+  background: linear-gradient(180deg, #f2cf74 0 3px, transparent 3px 14px, #f2cf74 14px 16px, transparent 16px calc(100% - 16px), #f2cf74 calc(100% - 16px) calc(100% - 14px), transparent calc(100% - 14px) calc(100% - 3px), #f2cf74 calc(100% - 3px)); opacity: .9; border-radius: 2px; }
+.bk-spine::after { content: ""; position: absolute; left: 7px; top: 22%; bottom: 22%; width: 5px; border-radius: 3px; background: rgba(255,255,255,.35); }
+.bk-cb { left: 4px; }

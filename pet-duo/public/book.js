@@ -113,7 +113,7 @@
       const st = { zone: null, pick: null, cfg: startPet || null, name: '', role: null };
       const root_ = $('#s-intro'); PD.show('intro');
       root_.innerHTML = `<div class="bk-desk"><button class="cine-btn exit" id="bkExit">‹ Thoát</button><button class="cine-btn snd" id="bkSnd">${soundOn ? '🔊' : '🔇'}</button>
-        <div class="bk-shift" id="shift"><div class="bk-book" id="bk"><div class="bk-shadow"></div><i class="bk-lc"></i><i class="bk-lb"></i><div class="bk-cb"></div><div class="bk-blk"><div class="bk-stack" id="stack"></div></div></div></div><div class="bk-hint" id="hint"></div></div>`;
+        <div class="bk-shift" id="shift"><div class="bk-book" id="bk"><div class="bk-shadow"></div><i class="bk-lc"></i><i class="bk-lb"></i><div class="bk-cb"></div><i class="bk-spine"></i><div class="bk-blk"><div class="bk-stack" id="stack"></div></div></div></div><div class="bk-hint" id="hint"></div></div>`;
       const bk = $('#bk'), shift = $('#shift'), stack = $('#stack'), hint = $('#hint'), pages = makePages(st, mode);
       let s = 0, busy = false, cancelled = false, opened = false, mounting = null; const cache = new Map();
       // nhạc: 'intro' từ bìa đến hết chọn bé, 'name' từ lúc đã chọn bé đến khi đặt tên/chọn nhà

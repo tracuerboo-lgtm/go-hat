@@ -17,7 +17,7 @@
     const x = s === 0 ? [l, l, l] : [k(hh + 1 / 3), k(hh), k(hh - 1 / 3)];
     return '#' + x.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
   };
-  const raw = { sky: '#cfe6f2', sun: '#fbe08a', cl: '#ffffff', hill: '#b9dcc4', b1: '#f0b9c4', b2: '#f7dc9a', b3: '#cdbfe8', shop: '#fbeccd', awn1: '#e98f86', awn2: '#fff6e4', roof: '#c9917a', door: '#8fb7c9', gr: '#f2e6cc', path: '#fff8ea', tree: '#7cc0a0', tree2: '#5faa8d', trunk: '#b58564', bush: '#6fb896', cat: '#f0b36a', cat2: '#fff3df', dog: '#d9a066', dog2: '#fff0d8', ear: '#a9703f', wall: '#f7e0d0', wood: '#e8c58a', sign: '#7a5a9a', pink: '#f4a6b8', red: '#e0524d', blue: '#3b9bb5', gold: '#ffd24d', mint: '#cfe9e4', lav: '#e2d6f5', lime: '#d8efd0', grass: '#bfe6a8', peach: '#fbe9c8' };
+  const raw = { sky: '#cfe6f2', sun: '#fbe08a', cl: '#ffffff', hill: '#b9dcc4', b1: '#f0b9c4', b2: '#f7dc9a', b3: '#cdbfe8', shop: '#fbeccd', awn1: '#e98f86', awn2: '#fff6e4', roof: '#c9917a', door: '#8fb7c9', gr: '#f2e6cc', path: '#fff8ea', tree: '#7cc0a0', tree2: '#5faa8d', trunk: '#b58564', bush: '#6fb896', cat: '#f0b36a', cat2: '#fff3df', dog: '#d9a066', dog2: '#fff0d8', ear: '#a9703f', wall: '#f7e0d0', bun: '#eadccb', bun2: '#fff6ec', ham: '#e8b878', ham2: '#fff0d8', wood: '#e8c58a', sign: '#7a5a9a', pink: '#f4a6b8', red: '#e0524d', blue: '#3b9bb5', gold: '#ffd24d', mint: '#cfe9e4', lav: '#e2d6f5', lime: '#d8efd0', grass: '#bfe6a8', peach: '#fbe9c8' };
   const c = {}; Object.keys(raw).forEach(k => { c[k] = (k === 'cl' || k === 'awn2' || k === 'cat2' || k === 'dog2' || k === 'path') ? raw[k] : deep(raw[k]); });
   const FL = [deep('#f29bb0'), deep('#ffd45e'), '#ffffff'];
 
@@ -44,6 +44,14 @@
     ${E(0, -10, 45, 38, c.cat)}${E(0, 2, 22, 15, c.cat2)}${E(-17, -12, 5.5, 7, '#2e2230')}${E(17, -12, 5.5, 7, '#2e2230')}${Pa('M-4 -2 L4 -2 L0 3Z', '#e0788a')}${E(-30, 0, 8, 5, '#f2a0a8')}${E(30, 0, 8, 5, '#f2a0a8')}
     ${Pa('M-12 -22 Q0 -30 12 -22 Q0 -26 -12 -22Z', c.ear)}${Pa('M-5 -34 Q0 -44 5 -34 Q0 -38 -5 -34Z', c.ear)}</g>`;
 
+  const rabbit = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+    ${E(0, 70, 46, 54, c.bun)}${E(0, 88, 28, 34, c.bun2)}${E(-20, 122, 15, 8, c.bun)}${E(20, 122, 15, 8, c.bun)}${E(42, 104, 12, 12, c.bun2)}
+    ${E(-20, -58, 12, 34, c.bun, -8)}${E(20, -58, 12, 34, c.bun, 8)}${E(-20, -56, 6, 24, '#f2a0a8', -8)}${E(20, -56, 6, 24, '#f2a0a8', 8)}
+    ${E(0, -6, 42, 38, c.bun)}${E(0, 8, 22, 16, c.bun2)}${E(-15, -10, 5, 6.5, '#2e2230')}${E(15, -10, 5, 6.5, '#2e2230')}${Pa('M-4 0 L4 0 L0 5Z', '#e0788a')}${E(-28, 4, 7, 4.5, '#f2a0a8')}${E(28, 4, 7, 4.5, '#f2a0a8')}</g>`;
+  const hamster = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+    ${E(0, 76, 50, 48, c.ham)}${E(0, 90, 32, 32, c.ham2)}${E(-20, 122, 14, 8, c.ham2)}${E(20, 122, 14, 8, c.ham2)}
+    ${E(-32, -24, 13, 13, c.ham)}${E(32, -24, 13, 13, c.ham)}${E(-32, -24, 7, 7, '#f2a0a8')}${E(32, -24, 7, 7, '#f2a0a8')}
+    ${E(0, -2, 46, 36, c.ham)}${E(-24, 10, 18, 14, c.ham2)}${E(24, 10, 18, 14, c.ham2)}${E(0, 4, 14, 10, c.ham2)}${E(-16, -10, 5, 6.5, '#2e2230')}${E(16, -10, 5, 6.5, '#2e2230')}${E(0, 0, 4.5, 3.5, '#e0788a')}</g>`;
   /* thú của người chơi (bản vẽ thật của game): làm mờ nét viền để hợp tranh màu nước */
   const petC = (cfg, x, y, w, ex) => `<g class="wpet">${P.renderPet(cfg, { anim: false }).replace(/^<svg class="pet[^"]*"/, `<svg class="pet static ${ex || 'ex-happy'}" x="${x}" y="${y}" width="${w}" height="${f1(w * .8)}"`)}</g>`;
 
@@ -63,14 +71,14 @@
   S.street = () => wrap(`${R(0, 0, 470, 700, c.sky)}${o(E(388, 96, 34, 34, c.sun), 'pulse')}${cloud(34, 66, 1)}${cloud(196, 138, .8, 'drift2')}${cloud(318, 34, .7)}
     ${o(Pa('M0 330 Q90 262 180 316 T360 306 T470 290 V430 H0Z', c.hill))}${building(8, 196, 112, 172, c.b1)}${building(126, 164, 100, 204, c.b2)}${building(232, 222, 100, 146, c.b3)}${tree(430, 296, 1)}${tree(358, 312, .8, 'sway2')}
     ${o(R(0, 366, 470, 334, c.gr))}${o(Pa('M-20 700 C60 600 190 650 220 548 S320 470 350 452 L420 462 C360 530 310 570 300 630 C284 690 130 728 0 724Z', c.path))}
-    ${shopBody(250, 214, 210)}${o(cat(280, 330, .5, 1))}${o(dog(346, 336, .46, 1))}${palm(60, 424, 1.1)}${bush(200, 392, .9)}${bush(30, 560, 1.1, c.tree)}${flowers(380, 520)}${flowers(80, 660, 'sway2')}
+    ${shopBody(250, 214, 210)}${o(rabbit(284, 326, .5))}${o(hamster(352, 336, .46))}${palm(60, 424, 1.1)}${bush(200, 392, .9)}${bush(30, 560, 1.1, c.tree)}${flowers(380, 520)}${flowers(80, 660, 'sway2')}
     ${o(dog(130, 470, .74, 1))}${o(cat(290, 486, .66, 1))}${butterfly(240, 300, deep('#f6a0b8'))}`);
   S.think = () => wrap(`${R(0, 0, 470, 700, c.wall)}${R(0, 500, 470, 200, c.wood)}<path d="M0 560 H470 M0 620 H470 M0 680 H470" stroke="#a56f4f" stroke-width="2" opacity=".3"/>
     ${o(R(290, 90, 150, 190, '#e8a95e', 10) + R(300, 100, 130, 170, '#bfe3f0') + R(360, 100, 10, 170, '#e8a95e') + R(300, 175, 130, 10, '#e8a95e') + E(400, 140, 12, 12, c.sun))}
     ${o(Pa('M270 80 H300 Q292 180 304 290 H270Z M470 80 H440 Q448 180 436 290 H470Z', c.pink))}
     ${o(R(50, 470, 190, 90, c.red, 30) + R(34, 400, 60, 140, deep('#d4453f'), 26) + R(196, 400, 60, 140, deep('#d4453f'), 26) + R(70, 396, 150, 110, deep('#e0605a'), 28))}${o(E(170, 640, 130, 30, '#f2a64d') + E(170, 640, 100, 20, '#ffe9a8'))}
-    ${o(`${E(150, 360, 9, 9, '#fff')}${E(130, 336, 14, 14, '#fff')}${Pa('M18 150 Q10 70 80 60 Q100 20 170 32 Q250 10 280 60 Q344 80 330 150 Q340 230 270 250 Q240 290 180 280 Q110 300 70 250 Q8 240 18 150Z', '#fff')}`, 'bob')}
-    ${o(cat(40, 98, .6, 1), 'bob2')}${o(dog(160, 92, .6, 1), 'bob')}${bush(370, 560, 1.2, c.tree)}`);
+    ${o(`<g transform="translate(52 0)">${E(150, 360, 9, 9, '#fff')}${E(130, 336, 14, 14, '#fff')}${Pa('M18 150 Q10 70 80 60 Q100 20 170 32 Q250 10 280 60 Q344 80 330 150 Q340 230 270 250 Q240 290 180 280 Q110 300 70 250 Q8 240 18 150Z', '#fff')}</g>`, 'bob')}
+    ${o(cat(172, 112, .66, 1))}${o(dog(296, 108, .66, 1))}${bush(370, 560, 1.2, c.tree)}`);
   S.shopfront = () => wrap(`${R(0, 0, 470, 700, c.sky)}${cloud(40, 40, 1)}${cloud(300, 80, .8, 'drift2')}${o(Pa('M0 330 Q100 260 200 320 T400 300 L470 300 V430 H0Z', c.hill))}
     ${R(0, 470, 470, 230, c.gr)}${o(Pa('M60 700 C110 640 170 600 200 560 L330 560 C320 620 290 660 300 700Z', c.path))}
     ${shopBody(20, 120, 430)}${o(R(48, 304, 172, 130, '#fff2c8', 10))}${o(cat(78, 330, .4, 1))}${o(dog(150, 336, .38, 1))}
