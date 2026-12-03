@@ -243,3 +243,18 @@
 .scn-svg .dg { opacity: 0; transition: opacity .2s ease; }
 .scn-svg.d0 .g0, .scn-svg.d1 .g1 { opacity: 1; }
 .hit:hover, .hit:focus-visible, .hit:active { background: transparent; box-shadow: none; outline: none; }
+
+/* Chọn một bé: vẫy đuôi nhanh, nhún nhẹ, chớp mắt rồi cười mắt cong */
+.scn-svg .hap { opacity: 0; }
+.scn-svg.d0 .pd .tailw, .scn-svg.d1 .pc .tailw { animation: wbWag .42s ease-in-out infinite !important; transform-box: fill-box; transform-origin: 15% 85%; }
+.scn-svg.d0 .pd, .scn-svg.d1 .pc { animation: wbHop .7s ease-in-out infinite; }
+.scn-svg.d0 .pd .blk, .scn-svg.d1 .pc .blk { animation: wbEyeA 1.8s infinite; }
+.scn-svg.d0 .pd .hap, .scn-svg.d1 .pc .hap { animation: wbEyeB 1.8s infinite; }
+@keyframes wbWag { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(16deg); } }
+@keyframes wbHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes wbEyeA { 0%,36%,100% { opacity: 1; } 40%,44% { opacity: 0; } 48%,62% { opacity: 0; } 66% { opacity: 1; } }
+@keyframes wbEyeB { 0%,40%,66%,100% { opacity: 0; } 48%,62% { opacity: 1; } }
+/* trong lồng: bé được chọn hiện cả người, vẫy đuôi nhanh, chớp mắt */
+.cage.pick .cpet { width: 74%; bottom: 3%; }
+.cage.pick .pet:not(.static) .tail-g { animation: wag .42s ease-in-out infinite !important; }
+.cage.pick .pet:not(.static) .eye-open { animation: blink 1.5s infinite !important; }

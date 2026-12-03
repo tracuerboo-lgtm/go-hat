@@ -36,12 +36,12 @@
     <g class="${cls ? 'tailw' : ''}">${Pa('M44 98 Q82 90 78 52 Q70 70 46 70Z', c.dog)}</g>
     ${E(0, 70, 52, 58, c.dog)}${E(0, 90, 32, 38, c.dog2)}${E(-22, 128, 16, 9, c.dog)}${E(22, 128, 16, 9, c.dog)}
     ${E(0, -6, 46, 42, c.dog)}${E(-40, -14, 17, 30, c.ear, 12)}${E(40, -14, 17, 30, c.ear, -12)}
-    ${E(0, 10, 26, 19, c.dog2)}${E(-17, -10, 5.5, 6.5, '#2e2230')}${E(17, -10, 5.5, 6.5, '#2e2230')}${E(0, 2, 8, 6, '#2e2230')}${Pa('M-8 14 Q0 24 8 14 Q0 18 -8 14Z', '#8a4a4a')}${E(-28, 6, 8, 5, '#f2a0a8')}${E(28, 6, 8, 5, '#f2a0a8')}</g>`;
+    ${E(0, 10, 26, 19, c.dog2)}<g class="blk">${E(-17, -10, 5.5, 6.5, '#2e2230')}${E(17, -10, 5.5, 6.5, '#2e2230')}</g><g class="hap"><path d="M-24 -8 Q-17 -18 -10 -8 M10 -8 Q17 -18 24 -8" fill="none" stroke="#2e2230" stroke-width="3.4" stroke-linecap="round"/></g>${E(0, 2, 8, 6, '#2e2230')}${Pa('M-8 14 Q0 24 8 14 Q0 18 -8 14Z', '#8a4a4a')}${E(-28, 6, 8, 5, '#f2a0a8')}${E(28, 6, 8, 5, '#f2a0a8')}</g>`;
   const cat = (x, y, s, cls) => `<g transform="translate(${x} ${y}) scale(${s})">
     <g class="${cls ? 'tailw' : ''}">${Pa('M30 120 Q92 120 92 66 Q92 40 76 44 Q84 70 60 96 Q44 108 30 104Z', c.cat)}</g>
     ${E(0, 70, 44, 52, c.cat)}${E(0, 88, 26, 32, c.cat2)}${E(-20, 120, 14, 8, c.cat2)}${E(20, 120, 14, 8, c.cat2)}
     ${Pa('M-44 -22 L-38 -62 L-12 -40Z', c.cat)}${Pa('M44 -22 L38 -62 L12 -40Z', c.cat)}${Pa('M-37 -30 L-34 -52 L-20 -41Z', '#f2a0a8')}${Pa('M37 -30 L34 -52 L20 -41Z', '#f2a0a8')}
-    ${E(0, -10, 45, 38, c.cat)}${E(0, 2, 22, 15, c.cat2)}${E(-17, -12, 5.5, 7, '#2e2230')}${E(17, -12, 5.5, 7, '#2e2230')}${Pa('M-4 -2 L4 -2 L0 3Z', '#e0788a')}${E(-30, 0, 8, 5, '#f2a0a8')}${E(30, 0, 8, 5, '#f2a0a8')}
+    ${E(0, -10, 45, 38, c.cat)}${E(0, 2, 22, 15, c.cat2)}<g class="blk">${E(-17, -12, 5.5, 7, '#2e2230')}${E(17, -12, 5.5, 7, '#2e2230')}</g><g class="hap"><path d="M-24 -10 Q-17 -20 -10 -10 M10 -10 Q17 -20 24 -10" fill="none" stroke="#2e2230" stroke-width="3.4" stroke-linecap="round"/></g>${Pa('M-4 -2 L4 -2 L0 3Z', '#e0788a')}${E(-30, 0, 8, 5, '#f2a0a8')}${E(30, 0, 8, 5, '#f2a0a8')}
     ${Pa('M-12 -22 Q0 -30 12 -22 Q0 -26 -12 -22Z', c.ear)}${Pa('M-5 -34 Q0 -44 5 -34 Q0 -38 -5 -34Z', c.ear)}</g>`;
 
   const rabbit = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
@@ -87,7 +87,7 @@
   S.hall = () => wrap(`${R(0, 0, 470, 700, c.mint)}${R(0, 470, 470, 30, c.wood)}${R(0, 500, 470, 200, '#f2d9a0')}<path d="M0 560 H470 M0 620 H470 M0 680 H470" stroke="#d9b574" stroke-width="2" opacity=".6"/>
     ${o(R(110, 36, 250, 52, c.sign, 10) + `<text x="235" y="71" text-anchor="middle" ${FONT} font-size="22" fill="#fff3c4">Tiệm Thú Cưng Bé Nhỏ</text>`)}
     ${o(Pa('M62 560 V360 Q62 250 142 250 Q222 250 222 360 V560Z', deep('#ffe3b0')))}${o(Pa('M248 560 V360 Q248 250 328 250 Q408 250 408 360 V560Z', deep('#d9e6ff')))}${o(`<path d="M62 560 V360 Q62 250 142 250 Q222 250 222 360 V560Z" fill="#ffffff" fill-opacity=".42" stroke="#fff4c2" stroke-opacity=".75" stroke-width="10"/><path d="M71 560 V360 Q71 259 142 259 Q213 259 213 360 V560Z" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-dasharray="9 7" stroke-linecap="round"/>`, 'dg g0')}${o(`<path d="M248 560 V360 Q248 250 328 250 Q408 250 408 360 V560Z" fill="#ffffff" fill-opacity=".42" stroke="#fff4c2" stroke-opacity=".75" stroke-width="10"/><path d="M257 560 V360 Q257 259 328 259 Q399 259 399 360 V560Z" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-dasharray="9 7" stroke-linecap="round"/>`, 'dg g1')}
-    ${o(dog(142, 392, .86, 1))}${o(cat(328, 402, .8, 1))}${bush(190, 500, .8, c.tree)}
+    ${o(dog(142, 392, .86, 1), 'pd')}${o(cat(328, 402, .8, 1), 'pc')}${bush(190, 500, .8, c.tree)}
     ${sign(72, 590, 140, 42, 'Khu Chó', 22)}${sign(258, 590, 140, 42, 'Khu Mèo', 22)}${heart(235, 330, .8, deep('#f29bb0'))}`);
   S.cages = (zone) => wrap(`${R(0, 0, 470, 700, zone === 'cat' ? c.lav : c.lime)}${R(0, 640, 470, 60, c.wood)}${sign(110, 20, 250, 48, zone === 'cat' ? 'Khu Mèo' : 'Khu Chó', 26, 0)}${palm(26, 90, .7)}${palm(448, 90, .7, true)}`);
   S.how1 = (cfg) => wrap(`${R(0, 0, 470, 700, c.sky)}${cloud(40, 70, 1)}${cloud(320, 120, .8, 'drift2')}${o(Pa('M0 360 Q100 300 220 350 T470 330 V460 H0Z', c.hill))}${o(R(0, 430, 470, 270, c.grass))}${tree(60, 330, 1.3)}${tree(420, 340, 1.1, 'sway2')}

@@ -25,6 +25,7 @@
   const lineups = {};
   const newLineup = (zone) => P.BREEDS.filter(b => b.form === zone).sort(() => Math.random() - .5).slice(0, 6).map(b => ({ breed: b.id, coatIdx: Math.floor(Math.random() * b.coats.length) }));
   const headSvg = (cfg, cls) => P.renderPet(cfg, { view: 'head', anim: false }).replace(/^<svg class="pet[^"]*"/, `<svg class="pet static ${cls || 'ex-happy'}"`);
+  const liveSvg = (cfg, cls) => P.renderPet(cfg, { anim: false }).replace(/^<svg class="pet[^"]*"/, `<svg class="pet ${cls || 'ex-normal'}"`);
   const fullSvg = (cfg, cls) => P.renderPet(cfg, { anim: false }).replace(/^<svg class="pet[^"]*"/, `<svg class="pet static ${cls || 'ex-happy'}"`);
 
   function makePages(st, mode) {
@@ -60,10 +61,11 @@
     return `<div class="scn">${SCN.S.cages(zone)}<div class="cages" id="cages"></div><div class="rowb cagebtns"><button class="btn mini alt" id="cBack">‹ Về sảnh</button><button class="btn mini alt" id="cShuf">🔄 Lô khác</button></div><div class="cap">Các bạn nhỏ ở đây còn bé xíu. Bé sẽ <b>lớn dần theo thời gian thật</b>.</div></div><div class="pick-sheet" id="pickSheet" hidden></div>`;
   }
   function cagesMount(el, b, st) {
-    const zone = st.zone || 'cat'; if (!lineups[zone]) lineups[zone] = newLineup(zone); const items = lineups[zone]; let chosen = -1;
+    const zone = st.zone || 'cat'; if (!lineups[zone]) lineups[zone] = newLineup(zone); const items = lineups[zone]; let chosen = -1, smile = 0;
     const grid = $('#cages', el), sheet = $('#pickSheet', el);
     const paint = () => {
-      grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = Object.assign(P.defaultConfig(br.id, it.coatIdx), { growth: .08 }); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${headSvg(cfg, i === chosen ? 'ex-happy' : 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
+      grid.innerHTML = items.map((it, i) => { const br = P.BREED_BY_ID[it.breed], cfg = Object.assign(P.defaultConfig(br.id, it.coatIdx), { growth: .08 }); return `<button class="cage ${i === chosen ? 'pick' : ''}" data-i="${i}"><div class="cin"><div class="cpet">${i === chosen ? liveSvg(cfg, 'ex-normal') : headSvg(cfg, 'ex-normal')}</div></div><div class="cbars"></div><span class="tag">${esc(br.name.replace(/\s*\(.*\)/, ''))}</span></button>`; }).join('');
+      clearInterval(smile); if (chosen >= 0) { const pe = $('.cage.pick .pet', grid); let h = false; smile = setInterval(() => { if (!pe || !pe.isConnected) return clearInterval(smile); h = !h; pe.classList.toggle('ex-happy', h); pe.classList.toggle('ex-normal', !h); }, 900); }
       $$('.cage', grid).forEach(c => c.onclick = () => { chosen = +c.dataset.i; sfx.pop(); paint(); show(); });
     };
     const show = () => {
