@@ -103,6 +103,22 @@
   setInterval(() => subs.forEach(s => s.emit()), 15000);
 
   /* ---------- ghi trạng thái phòng có khóa ---------- */
+  // chạy fn với bộ số ngẫu nhiên cố định theo seed → bản chạy "tạm" ở máy mình và bản chạy chính thức ra cùng kết quả (cùng món đồ chơi rơi ra…)
+  function seeded(seed, f) { const old = Math.random; let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = old; } }
+  const q = {};
+  // Ghi nhanh: áp dụng ngay lên bản trong máy (màn hình đổi tức thì), rồi mới ghi lên kho chung ở nền; nếu kết quả chính thức khác thì sửa lại.
+  async function mutateFast(code, fn) {
+    const c = cache[code], seed = (Math.random() * 4294967296) >>> 0;
+    if (!c || !c.room) return mutate(code, (r, d) => seeded(seed, () => fn(r, d)));
+    const local = clone(c.room); const res = seeded(seed, () => fn(local, null));
+    if (!res || !res.save || (res.json && res.json.error)) return res || { json: { error: 'Không thực hiện được.' } };
+    c.room = local; emitAll(code);
+    q[code] = (q[code] || Promise.resolve()).then(async () => {
+      let fin; try { fin = await mutate(code, (r, d) => seeded(seed, () => fn(r, d))); } catch (e) { fin = { json: { error: 'Không lưu được lên kho chung. Thử lại nhé.' } }; }
+      if (!fin || (fin.json && fin.json.error)) { try { const snap = await db.doc('rooms/' + code).get(); if (snap.exists) { await keyFor(code); c.room = await open(code, snap.data()); } } catch (e) { /* bỏ qua */ } emitAll(code); if (window.PD && window.PD.toast) window.PD.toast((fin && fin.json && fin.json.error) || 'Thao tác chưa được lưu.', 'bad'); }
+    });
+    return res;
+  }
   async function mutate(code, fn) {
     for (let i = 0; i < 12; i++) {
       const ref = db.doc('rooms/' + code);
@@ -156,7 +172,7 @@
     }
     if (ROUTES.includes(name)) {
       const code = String(b.room || '').toUpperCase();
-      const res = await mutate(code, (room) => {
+      const res = await mutateFast(code, (room) => {
         const slot = room.players.findIndex(p => p && p.token === b.token); if (slot < 0) return { json: { error: 'Phiên đã hết hạn, hãy vào lại phòng.' } };
         const r = Core.handle(room, slot, name, b, ctxFor(code, slot)); r.by = slot; return r;
       });
