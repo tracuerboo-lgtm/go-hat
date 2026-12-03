@@ -85,3 +85,10 @@
 /* bát nằm đè lên thú cưng */
 .petwrap { z-index: 1; } .propsF { z-index: 2; } .layer.fxl { z-index: 3; } .scene > .tint { z-index: 4; } .scene > .lightfx { z-index: 5; }
 .sleep-veil { z-index: 6; }
+
+/* bóng đổ tĩnh (không dùng filter: bát/thảm có phần chuyển động nên filter bị tính lại mỗi khung → giật) */
+.prop .dc, .dec.rugd .dc { filter: none; }
+.prop.bowl-food, .prop.bowl-water { contain: layout style; }
+.prop.bowl-food::after, .prop.bowl-water::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -6%; height: 22%; border-radius: 50%; background: radial-gradient(ellipse, rgba(58,31,58,.34), transparent 70%); z-index: -1; }
+.dec.rugd::after { content: ""; position: absolute; left: 3%; right: 3%; bottom: -4%; height: 16%; border-radius: 50%; background: radial-gradient(ellipse, rgba(58,31,58,.26), transparent 72%); z-index: -1; }
+.propsF .prop, .rugl .dec { transform: translateZ(0); }
