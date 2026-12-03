@@ -119,7 +119,7 @@
 .pgin, .scn, .cap { -webkit-font-smoothing: antialiased; }
 
 /* ===== Tranh màu nước: chuyển động nhẹ ~5 khung/giây (mỗi khung giữ 200ms) ===== */
-.scn-svg .sway, .scn-svg .sway2, .scn-svg .drift, .scn-svg .drift2, .scn-svg .bob, .scn-svg .bob2, .scn-svg .pulse, .scn-svg .flap, .scn-svg .tailw { transform-box: fill-box; }
+.scn-svg .sway, .scn-svg .sway2, .scn-svg .drift, .scn-svg .drift2, .scn-svg .bob, .scn-svg .bob2, .scn-svg .pulse, .scn-svg .flap, .scn-svg .tailw, .scn-svg .fly { transform-box: fill-box; }
 .scn-svg .sway { transform-origin: 50% 100%; animation: wbSway .8s steps(1) infinite; }
 .scn-svg .sway2 { transform-origin: 50% 100%; animation: wbSway .8s steps(1) -.4s infinite; }
 .scn-svg .drift { animation: wbDrift 1.6s steps(1) infinite; } .scn-svg .drift2 { animation: wbDrift 1.6s steps(1) -.8s infinite; }
@@ -279,3 +279,11 @@
 .pgnav .pprev { left: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3Cfilter id=%22wp1%22 x=%22-8%25%22 y=%22-8%25%22 width=%22116%25%22 height=%22116%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.035%22 numOctaves=%222%22 seed=%225%22/%3E%3CfeDisplacementMap in=%22SourceGraphic%22 scale=%221.8%22/%3E%3C/filter%3E%3ClinearGradient id=%22ap1%22 x1=%221%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffd6e0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f2a0b6%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22sp1%22 cx=%221%22 cy=%221%22 r=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%235a3a28%22 stop-opacity=%22.0%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%235a3a28%22 stop-opacity=%22.0%22/%3E%3Cstop offset=%221%22 stop-color=%22%235a3a28%22 stop-opacity=%22.0%22/%3E%3C/radialGradient%3E%3CclipPath id=%22cp1%22%3E%3Cpath d=%22M64 14 Q40 24 14 64 L64 64Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform=%22translate(64 0) scale(-1 1)%22 filter=%22url(%23wp1)%22%3E%3Cpath d=%22M64 20 Q44 30 22 64 L64 64Z%22 fill=%22%236a4a30%22 opacity=%22.16%22 transform=%22translate(-2 -2)%22/%3E%3Cpath d=%22M64 14 Q40 24 14 64 L64 64Z%22 fill=%22url(%23ap1)%22/%3E%3Cg clip-path=%22url(%23cp1)%22%3E%3Cpath d=%22M64 14 Q40 24 14 64%22 fill=%22none%22 stroke=%22%23d46a88%22 stroke-opacity=%22.5%22 stroke-width=%225%22/%3E%3C/g%3E%3Cpath d=%22M64 24 Q46 34 26 62%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.45%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 40 Q50 45 52 50 Q49 55 45 59%22 fill=%22none%22 stroke=%22%23fffaf0%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E"); transform-origin: 0 100%; }
 .pgnav .pprev:active, .pgnav .pnext:active { transform: scale(1.12); }
 .pgnav .pnext:disabled { opacity: .35; }
+
+/* bướm bay nhẹ */
+.scn-svg .fly { animation: wbFly1 5s ease-in-out infinite; }
+.scn-svg .fly.f2 { animation: wbFly2 6.5s ease-in-out -2s infinite; }
+.scn-svg .fly.f3 { animation: wbFly3 4.2s ease-in-out -1s infinite; }
+@keyframes wbFly1 { 0%,100% { transform: translate(0,0) } 25% { transform: translate(22px,-14px) } 50% { transform: translate(40px,4px) } 75% { transform: translate(16px,12px) } }
+@keyframes wbFly2 { 0%,100% { transform: translate(0,0) } 30% { transform: translate(-26px,-10px) } 60% { transform: translate(-12px,-22px) } 80% { transform: translate(8px,-6px) } }
+@keyframes wbFly3 { 0%,100% { transform: translate(0,0) } 33% { transform: translate(14px,-18px) } 66% { transform: translate(-18px,-8px) } }

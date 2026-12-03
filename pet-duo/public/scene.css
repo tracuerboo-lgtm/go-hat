@@ -96,4 +96,4 @@
 /* nhấc bé lên bằng cách ấn giữ */
 .petwrap > .pet-box { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .scene.holding .petwrap { z-index: 3; } .scene.holding { cursor: grabbing; }
-.scene.holding .pet-shadow { opacity: .35; }
+.pet-shadow { transition: opacity .12s; } .scene.holding .pet-shadow { opacity: 0; }

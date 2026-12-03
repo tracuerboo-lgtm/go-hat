@@ -32,17 +32,17 @@
   const Pa = (d, f) => `<path d="${d}" fill="${f}"/>`;
 
   /* ---- thú cưng vẽ tay đơn giản (trang trí) ---- */
-  const dog = (x, y, s, cls) => `<g transform="translate(${x} ${y}) scale(${s})">
-    <g class="${cls ? 'tailw' : ''}">${Pa('M44 98 Q82 90 78 52 Q70 70 46 70Z', c.dog)}</g>
-    ${E(0, 70, 52, 58, c.dog)}${E(0, 90, 32, 38, c.dog2)}${E(-22, 128, 16, 9, c.dog)}${E(22, 128, 16, 9, c.dog)}
-    ${E(0, -6, 46, 42, c.dog)}${E(-40, -14, 17, 30, c.ear, 12)}${E(40, -14, 17, 30, c.ear, -12)}
-    ${E(0, 10, 26, 19, c.dog2)}<g class="blk">${E(-17, -10, 5.5, 6.5, '#2e2230')}${E(17, -10, 5.5, 6.5, '#2e2230')}</g><g class="hap"><path d="M-24 -8 Q-17 -18 -10 -8 M10 -8 Q17 -18 24 -8" fill="none" stroke="#2e2230" stroke-width="3.4" stroke-linecap="round"/></g>${E(0, 2, 8, 6, '#2e2230')}${Pa('M-8 14 Q0 24 8 14 Q0 18 -8 14Z', '#8a4a4a')}${E(-28, 6, 8, 5, '#f2a0a8')}${E(28, 6, 8, 5, '#f2a0a8')}</g>`;
-  const cat = (x, y, s, cls) => `<g transform="translate(${x} ${y}) scale(${s})">
-    <g class="${cls ? 'tailw' : ''}">${Pa('M30 120 Q92 120 92 66 Q92 40 76 44 Q84 70 60 96 Q44 108 30 104Z', c.cat)}</g>
-    ${E(0, 70, 44, 52, c.cat)}${E(0, 88, 26, 32, c.cat2)}${E(-20, 120, 14, 8, c.cat2)}${E(20, 120, 14, 8, c.cat2)}
-    ${Pa('M-44 -22 L-38 -62 L-12 -40Z', c.cat)}${Pa('M44 -22 L38 -62 L12 -40Z', c.cat)}${Pa('M-37 -30 L-34 -52 L-20 -41Z', '#f2a0a8')}${Pa('M37 -30 L34 -52 L20 -41Z', '#f2a0a8')}
-    ${E(0, -10, 45, 38, c.cat)}${E(0, 2, 22, 15, c.cat2)}<g class="blk">${E(-17, -12, 5.5, 7, '#2e2230')}${E(17, -12, 5.5, 7, '#2e2230')}</g><g class="hap"><path d="M-24 -10 Q-17 -20 -10 -10 M10 -10 Q17 -20 24 -10" fill="none" stroke="#2e2230" stroke-width="3.4" stroke-linecap="round"/></g>${Pa('M-4 -2 L4 -2 L0 3Z', '#e0788a')}${E(-30, 0, 8, 5, '#f2a0a8')}${E(30, 0, 8, 5, '#f2a0a8')}
-    ${Pa('M-12 -22 Q0 -30 12 -22 Q0 -26 -12 -22Z', c.ear)}${Pa('M-5 -34 Q0 -44 5 -34 Q0 -38 -5 -34Z', c.ear)}</g>`;
+  const dog = (x, y, s, cls, v) => { const d = v ? { a: '#f7f3ec', b: '#ffffff', e: '#3b3440' } : { a: c.dog, b: c.dog2, e: c.ear }; return `<g transform="translate(${x} ${y}) scale(${s})">
+    <g class="${cls ? 'tailw' : ''}">${Pa('M44 98 Q82 90 78 52 Q70 70 46 70Z', d.a)}</g>
+    ${E(0, 70, 52, 58, d.a)}${E(0, 90, 32, 38, d.b)}${E(-22, 128, 16, 9, d.a)}${E(22, 128, 16, 9, d.a)}
+    ${E(0, -6, 46, 42, d.a)}${v ? E(-24, -22, 13, 12, d.e) + E(30, 70, 14, 16, d.e) + E(-30, 84, 12, 14, d.e) + E(14, 54, 9, 9, d.e) : ''}${E(-40, -14, 17, 30, d.e, 12)}${E(40, -14, 17, 30, d.e, -12)}
+    ${E(0, 10, 26, 19, d.b)}<g class="blk">${E(-17, -10, 5.5, 6.5, '#2e2230')}${E(17, -10, 5.5, 6.5, '#2e2230')}</g><g class="hap"><path d="M-24 -8 Q-17 -18 -10 -8 M10 -8 Q17 -18 24 -8" fill="none" stroke="#2e2230" stroke-width="3.4" stroke-linecap="round"/></g>${E(0, 2, 8, 6, '#2e2230')}${Pa('M-8 14 Q0 24 8 14 Q0 18 -8 14Z', '#8a4a4a')}${E(-28, 6, 8, 5, '#f2a0a8')}${E(28, 6, 8, 5, '#f2a0a8')}</g>`; };
+  const cat = (x, y, s, cls, v) => { const k = v ? { a: '#6d7586', b: '#f4f4f6' } : { a: c.cat, b: c.cat2 }; return `<g transform="translate(${x} ${y}) scale(${s})">
+    <g class="${cls ? 'tailw' : ''}">${Pa('M30 120 Q92 120 92 66 Q92 40 76 44 Q84 70 60 96 Q44 108 30 104Z', k.a)}</g>
+    ${E(0, 70, 44, 52, k.a)}${E(0, 88, 26, 32, k.b)}${E(-20, 120, 14, 8, k.b)}${E(20, 120, 14, 8, k.b)}
+    ${Pa('M-44 -22 L-38 -62 L-12 -40Z', k.a)}${Pa('M44 -22 L38 -62 L12 -40Z', k.a)}${Pa('M-37 -30 L-34 -52 L-20 -41Z', '#f2a0a8')}${Pa('M37 -30 L34 -52 L20 -41Z', '#f2a0a8')}
+    ${E(0, -10, 45, 38, k.a)}${E(0, 2, 22, 15, k.b)}<g class="blk">${E(-17, -12, 5.5, 7, '#2e2230')}${E(17, -12, 5.5, 7, '#2e2230')}</g><g class="hap"><path d="M-24 -10 Q-17 -20 -10 -10 M10 -10 Q17 -20 24 -10" fill="none" stroke="#2e2230" stroke-width="3.4" stroke-linecap="round"/></g>${Pa('M-4 -2 L4 -2 L0 3Z', '#e0788a')}${E(-30, 0, 8, 5, '#f2a0a8')}${E(30, 0, 8, 5, '#f2a0a8')}
+    ${Pa('M-12 -22 Q0 -30 12 -22 Q0 -26 -12 -22Z', c.ear)}${Pa('M-5 -34 Q0 -44 5 -34 Q0 -38 -5 -34Z', c.ear)}</g>`; };
 
   const rabbit = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
     ${E(0, 70, 46, 54, c.bun)}${E(0, 88, 28, 34, c.bun2)}${E(-20, 122, 15, 8, c.bun)}${E(20, 122, 15, 8, c.bun)}${E(42, 104, 12, 12, c.bun2)}
@@ -64,7 +64,8 @@
   const sign = (x, y, w, h, t, fs, post) => o(`${R(x + w / 2 - 5, y + h - 2, 10, post == null ? 26 : post, c.trunk)}${R(x, y, w, h, '#fffaf0', 9)}<text x="${x + w / 2}" y="${y + h / 2 + fs * .34}" text-anchor="middle" ${FONT} font-size="${fs}" fill="#4a3a58">${t}</text>`);
   const flowers = (x, y, cls) => o([0, 20, 40].map((dx, i) => `<g transform="translate(${x + dx} ${y - (i % 2) * 8})">${R(-1.5, 0, 3, 20, c.tree2)}<g class="${cls || (i === 1 ? 'sway2' : 'sway')}">${[0, 72, 144, 216, 288].map(a => E(0, -6, 4.5, 6.5, FL[i], a)).join('')}${E(0, 0, 3.4, 3.4, c.gold)}</g></g>`).join(''));
   const heart = (x, y, s, f, cls) => o(`<g transform="translate(${x} ${y}) scale(${s})">${Pa('M0 30 C-34 6 -26 -22 -10 -22 C-3 -22 0 -16 0 -12 C0 -16 3 -22 10 -22 C26 -22 34 6 0 30Z', f)}${E(-10, -8, 4, 6, '#fff', -30)}</g>`, cls || 'bob');
-  const butterfly = (x, y, f) => o(`<g transform="translate(${x} ${y})"><g class="flap">${E(-8, -3, 9, 7, f, -20)}${E(8, -3, 9, 7, f, 20)}${E(-6, 6, 6, 5, f, 20)}${E(6, 6, 6, 5, f, -20)}</g>${R(-1.2, -6, 2.4, 14, '#4a3a58', 1)}</g>`);
+  let bfn = 0;
+  const butterfly = (x, y, f) => `<g class="fly f${(bfn++ % 3) + 1}">` + o(`<g transform="translate(${x} ${y})"><g class="flap">${E(-8, -3, 9, 7, f, -20)}${E(8, -3, 9, 7, f, 20)}${E(-6, 6, 6, 5, f, 20)}${E(6, 6, 6, 5, f, -20)}</g>${R(-1.2, -6, 2.4, 14, '#4a3a58', 1)}</g>`) + '</g>';
   const shopBody = (x, y, w) => { const k = w / 220; return `<g transform="translate(${x} ${y}) scale(${k})">${o(R(0, 36, 220, 190, c.shop) + Pa('M-8 40 L110 -6 L228 40Z', c.roof) + [0, 1, 2, 3].map(i => Pa(`M${i * 55} 36 h55 v34 q-27.5 14 -55 0Z`, i % 2 ? c.awn2 : c.awn1)).join('') + R(18, 100, 70, 126, c.door, 35) + R(110, 90, 92, 72, '#fff2c8', 8) + E(78, 170, 4, 4, c.gold))}</g>`; };
 
   const S = {};
@@ -112,7 +113,7 @@
     ${o(cat(130, 392, .52, 1))}${o(dog(340, 396, .5, 1))}${bush(30, 470, 1, c.tree)}${flowers(380, 480, 'sway2')}${butterfly(250, 330, deep('#f6a0b8'))}`);
   S.play = (zone) => wrap(`${R(0, 0, 470, 700, c.sky)}${o(E(110, 92, 30, 30, c.sun), 'pulse')}${cloud(220, 60, 1)}${cloud(330, 150, .7, 'drift2')}${o(Pa('M0 330 Q100 270 220 320 T470 300 V440 H0Z', c.hill))}${tree(60, 300, 1.2)}${tree(420, 310, 1.1, 'sway2')}
     ${o(R(0, 430, 470, 270, c.grass))}
-    ${o(dog(150, 380, .8, 1))}${o(cat(330, 392, .7, 1))}${o(zone === 'cat' ? cat(70, 416, .42, 1) : dog(70, 414, .4, 1))}${o(zone === 'cat' ? cat(410, 424, .42, 1) : dog(410, 422, .4, 1))}
+    ${o(dog(150, 380, .8, 1))}${o(cat(330, 392, .7, 1))}${o(cat(78, 416, .42, 1, 1))}${o(dog(392, 422, .4, 1, 1))}
     ${o(E(235, 462, 22, 22, c.red) + `<path d="M213 462 Q235 450 257 462" stroke="#fff" stroke-width="4" fill="none"/>`, 'bob')}${flowers(150, 490)}${flowers(330, 490, 'sway2')}${butterfly(250, 340, deep('#f6a0b8'))}${butterfly(80, 380, deep('#ffd45e'))}`);
   S.write = () => wrap(`${R(0, 0, 470, 700, c.wood)}<g>${Array.from({ length: 8 }, (_, i) => `<path d="M0 ${i * 90} H470" stroke="#c9a05a" stroke-width="3" opacity=".45"/>`).join('')}</g>
     <g transform="translate(0 -110)">${o(Pa('M60 300 L235 270 L410 300 L410 560 L235 590 L60 560Z', '#fffdf5') + Pa('M235 270 L235 590', 'none') + `<path d="M235 272 V588" stroke="#d9b98a" stroke-width="3"/>` + `<path d="M100 340 H215 M100 380 H215 M100 420 H215 M255 340 H370 M255 380 H370 M255 420 H370" stroke="#b9c8e0" stroke-width="3"/>`)}
