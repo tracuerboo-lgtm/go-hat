@@ -38,15 +38,17 @@
     store.get('petduo.recent', []).slice(0, 4).forEach(r => {
       const btn = document.createElement('button');
       btn.innerHTML = '<span class="pet-box">' + petSvg(r.cfg, { view: 'head', anim: false }) + '</span><span>' + esc(r.petName) + ' <small style="margin:0">· bạn là ' + esc(r.me) + '</small></span><small>' + esc(r.room) + '</small>';
-      btn.onclick = () => joinRoom(r.room, r.me, true); box.appendChild(btn);
+      btn.onclick = () => { if (ONLINE() && !$('#myPass').value) { $('#homeErr').textContent = 'Nhập mật khẩu phòng ' + r.room + ' rồi bấm lại nhé.'; $('#myPass').focus(); return; } joinRoom(r.room, r.me, true); }; box.appendChild(btn);
     });
     $('#homeErr').textContent = '';
   }
-  $('#btnNew').onclick = () => { if (!nameIn.value.trim() && !store.get('petduo.name', '')) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; } myName(); window.PDBook.start(); };
+  const ONLINE = () => document.documentElement.dataset.online === '1', pass = () => ($('#jnPass').value || $('#myPass').value || '');
+  $('#btnNew').onclick = () => { if (!nameIn.value.trim() && !store.get('petduo.name', '')) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; } if (ONLINE() && $('#myPass').value.length < 4) { $('#homeErr').textContent = 'Đặt mật khẩu cho phòng mới (ít nhất 4 ký tự).'; $('#myPass').focus(); return; } myName(); window.PDBook.start(); };
   $('#btnJoin').onclick = async () => {
     const code = $('#joinCode').value.trim().toUpperCase();
     if (!nameIn.value.trim() && !store.get('petduo.name', '')) { $('#homeErr').textContent = 'Nhập tên của bạn trước nhé.'; nameIn.focus(); return; }
     myName(); if (code.length < 4) { $('#homeErr').textContent = 'Nhập mã phòng (5 ký tự).'; return; }
+    if (ONLINE() && !$('#myPass').value) { $('#homeErr').textContent = 'Nhập mật khẩu của phòng.'; $('#myPass').focus(); return; }
     const r = await get('peek?room=' + encodeURIComponent(code));
     if (r.error) { $('#homeErr').textContent = r.error; return; }
     const mine = r.playerNames.find(n => n.toLowerCase() === myName().toLowerCase());
@@ -62,20 +64,20 @@
     $('#jnPet').innerHTML = petSvg(info.pet, { anim: false }); $('#jnTitle').textContent = info.pet.name;
     const other = info.hostRole === 'tummy' ? 'heart' : 'tummy', nm = (r) => r === 'tummy' ? '🍖 Quản gia bụng' : '💗 Bạn đồng hành';
     $('#jnRole').innerHTML = rejoin ? 'Bạn đã ở trong phòng này. Vào lại thôi!' : `${esc(info.hostName)} đang nuôi bé với vai <b>${nm(info.hostRole)}</b>.<br>Bạn sẽ giữ vai <b>${nm(other)}</b>.`;
-    $('#jnName').value = myName(); $('#jnErr').textContent = ''; show('join');
+    $('#jnName').value = myName(); $('#jnPass').value = $('#myPass').value; $('#jnErr').textContent = ''; show('join');
   }
   $('#btnJoinGo').onclick = async () => {
     const n = $('#jnName').value.trim(); if (!n) { $('#jnErr').textContent = 'Nhập tên nhé.'; return; }
     store.set('petduo.name', n); nameIn.value = n; const err = await joinRoom(joinTarget.code, n); if (err) $('#jnErr').textContent = err;
   };
   async function joinRoom(code, name, silent) {
-    const r = await api('join', { room: code, name });
+    const r = await api('join', { room: code, name, password: pass() });
     if (r.error) { if (silent) toast(r.error, 'bad'); return r.error; }
     if (!r.rejoin && !silent && joinTarget && joinTarget.pet) await window.PDBook.guest(joinTarget.pet);
     enterGame({ room: r.room, token: r.token, slot: r.slot, name }); return null;
   }
   async function createRoom(pet, role, home) {
-    const r = await api('create', { pet, name: myName(), role, home });
+    const r = await api('create', { pet, name: myName(), role, home, password: $('#myPass').value });
     if (r.error) return r;
     enterGame({ room: r.room, token: r.token, slot: r.slot, name: myName() });
     toast('Bé đã về nhà! Gửi mã phòng ' + r.room + ' cho bạn đồng hành nhé 💌', 'good', 5200); return { ok: true };

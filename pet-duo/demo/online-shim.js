@@ -27,6 +27,28 @@
   const NODB = { error: 'Chưa kết nối được kho dữ liệu chung. Hãy mở bằng tài khoản có quyền "Contributor" (dùng trang và ghi dữ liệu chung).' };
   const ctxFor = (code, slot) => ({ now: Date.now(), speed: SPEED, gspeed: SPEED, online: (sl) => sl === slot || ((cache[code] && cache[code].live[sl]) || 0) > Date.now() - 90e3 });
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  document.documentElement.dataset.online = '1';
+
+  /* ---------- mật khẩu phòng: dữ liệu phòng được MÃ HÓA (AES-GCM) bằng khóa sinh từ mật khẩu ---------- */
+  const enc8 = new TextEncoder(), dec8 = new TextDecoder();
+  const b64 = (buf) => { let s2 = ''; new Uint8Array(buf).forEach(x => { s2 += String.fromCharCode(x); }); return btoa(s2); };
+  const unb64 = (t) => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const keys = {};     // code -> CryptoKey
+  const PWK = (code) => 'petduo.pw.' + code;
+  async function deriveKey(code, pw) {
+    const base = await crypto.subtle.importKey('raw', enc8.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc8.encode('petduo:v2:' + code), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function keyFor(code) {
+    if (keys[code]) return keys[code];
+    let pw = null; try { pw = sessionStorage.getItem(PWK(code)); } catch (e) { pw = null; }
+    if (!pw) return null; keys[code] = await deriveKey(code, pw); return keys[code];
+  }
+  async function setPassword(code, pw) { keys[code] = await deriveKey(code, pw); try { sessionStorage.setItem(PWK(code), pw); } catch (e) { /* bỏ qua */ } }
+  async function seal(code, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, keys[code], enc8.encode(JSON.stringify(obj))); return { iv: b64(iv), ct: b64(ct) }; }
+  async function open(code, d) { if (!d || !d.ct) throw new Error('old'); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, keys[code], unb64(d.ct)); return JSON.parse(dec8.decode(pt)); }
+  const metaOf = (room) => ({ pet: Object.assign({}, room.pet, { wear: room.equip.wear }), hostName: room.players[0].name, hostRole: room.players[0].role, full: !!room.players[1], playerNames: room.players.filter(Boolean).map(p => p.name) });
+  const BADPW = 'Sai mật khẩu hoặc tên đăng nhập của phòng này.';
 
   function viewFor(code, slot) {
     const c = cache[code]; if (!c || !c.room) return null;
@@ -40,9 +62,12 @@
   function watch(code) {
     if (watching[code] || !db) return; const w = watching[code] = {};
     cache[code] = cache[code] || { room: null, ev: null, live: {} };
-    w.unsub = db.doc('rooms/' + code).onSnapshot(snap => {
+    let seq = 0;
+    w.unsub = db.doc('rooms/' + code).onSnapshot(async snap => {
+      const my = ++seq;
       if (!snap.exists) { cache[code].gone = true; emitAll(code); return; }
-      const d = snap.data(); cache[code].room = JSON.parse(d.json); cache[code].gone = false;
+      const d = snap.data(); let room; try { await keyFor(code); room = await open(code, d); } catch (e) { return; }
+      if (my !== seq) return; cache[code].room = room; cache[code].gone = false;
       const ev = d.ev; let extra = null;
       if (ev && ev.id !== lastEv[code]) { const first = lastEv[code] === undefined; lastEv[code] = ev.id; if (!first && ev.by !== mySlot(code)) extra = ev.e; }
       emitAll(code, extra);
@@ -84,8 +109,9 @@
       let lk; try { lk = await ref.acquire({ holder: uid + ':' + rid(), ttlMs: 1000 }); } catch (e) { return { json: { error: 'Không ghi được dữ liệu chung. Thử lại nhé.' } }; }
       if (!lk.acquired) { await sleep(160 + Math.random() * 200); continue; }
       const snap = await ref.get(); if (!snap.exists) return { json: { error: 'Phòng này không còn nữa.' } };
-      const d = snap.data(), room = JSON.parse(d.json), res = fn(room, d);
-      if (res && res.save) { const ev = res.event ? { id: Date.now() + '-' + rid(), by: res.by, e: res.event } : (d.ev || null); await ref.set({ json: JSON.stringify(room), ev }); if (cache[code]) { cache[code].room = clone(room); } }
+      const d = snap.data(); let room; try { await keyFor(code); room = await open(code, d); } catch (e) { return { json: { error: BADPW } }; }
+      const res = fn(room, d);
+      if (res && res.save) { const ev = res.event ? { id: Date.now() + '-' + rid(), by: res.by, e: res.event } : (d.ev || null); const sealed = await seal(code, room); await ref.set({ v: 2, iv: sealed.iv, ct: sealed.ct, meta: metaOf(room), ev }); if (cache[code]) { cache[code].room = clone(room); } }
       return res;
     }
     return { json: { error: 'Đang có người thao tác cùng lúc, thử lại nhé.' } };
@@ -102,17 +128,22 @@
     if (name === 'create') {
       let code; for (let i = 0; i < 6; i++) { code = newCode(); const s = await db.doc('rooms/' + code).get(); if (!s.exists) break; }
       const role = b.role === 'heart' ? 'heart' : 'tummy';
+      const pw = String(b.password || ''); if (pw.length < 4) return reply({ error: 'Mật khẩu phòng cần ít nhất 4 ký tự.' });
       const room = Core.newRoom({ code, pet: Core.cleanPet(b.pet), name: cleanName(b.name), role, token: uid, home: b.home, now: Date.now() });
-      await db.doc('rooms/' + code).set({ json: JSON.stringify(room), ev: null }); return reply({ room: code, token: uid, slot: 0 });
+      await setPassword(code, pw); const sealed = await seal(code, room);
+      await db.doc('rooms/' + code).set({ v: 2, iv: sealed.iv, ct: sealed.ct, meta: metaOf(room), ev: null }); return reply({ room: code, token: uid, slot: 0 });
     }
     if (name === 'peek') {
       const code = (url.searchParams.get('room') || '').toUpperCase().trim(); const s = await db.doc('rooms/' + code).get();
-      if (!s.exists) return reply({ error: 'Không tìm thấy phòng.' }); const r = JSON.parse(s.data().json);
-      return reply({ pet: Object.assign({}, r.pet, { wear: r.equip.wear }), hostName: r.players[0].name, hostRole: r.players[0].role, full: !!r.players[1], playerNames: r.players.filter(Boolean).map(p => p.name) });
+      if (!s.exists || !s.data().meta) return reply({ error: 'Không tìm thấy phòng.' });
+      return reply(s.data().meta);
     }
     if (name === 'join') {
       const code = String(b.room || '').toUpperCase().trim(), nm = cleanName(b.name); const s = await db.doc('rooms/' + code).get();
       if (!s.exists) return reply({ error: 'Không tìm thấy phòng này. Kiểm tra lại mã nhé.' });
+      const pw = String(b.password || ''); if (!pw) return reply({ error: 'Nhập mật khẩu của phòng nhé.' });
+      await setPassword(code, pw);
+      try { await open(code, s.data()); } catch (e) { try { sessionStorage.removeItem(PWK(code)); } catch (e2) { /* bỏ qua */ } delete keys[code]; return reply({ error: BADPW }); }
       const res = await mutate(code, (room) => {
         const idx = room.players.findIndex(p => p && p.name.toLowerCase() === nm.toLowerCase());
         if (idx >= 0) { room.players[idx].token = uid; return { save: true, json: { room: code, token: uid, slot: idx, rejoin: true } }; }

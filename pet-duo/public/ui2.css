@@ -139,3 +139,5 @@ section h4 { margin: 12px 0 6px; font-family: var(--font-h); font-weight: 800; f
 
 .mission.goal.ready { border-color: #e8a317; background: linear-gradient(180deg, #fffbe6, #fff2bf); animation: goalready 1.4s ease-in-out infinite alternate; } @keyframes goalready { to { box-shadow: 0 4px 0 var(--brown), 0 0 14px #ffd24d; } }
 .mission .toytag { color: #c2561c; } .tabs2 .dotn { position: static; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f4607e; color: #fff; font-style: normal; font-size: 11px; vertical-align: 2px; }
+
+.pwrow { display: none; } :root[data-online='1'] .pwrow { display: block; }
