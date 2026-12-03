@@ -40,28 +40,54 @@
   }
 
   /* ---------- CỬA HÀNG ---------- */
-  const SHOP_TABS = [['decor', '🏠 Nhà'], ['wear', '👕 Quần áo'], ['bowl', '🥣 Bát'], ['toy', '🧸 Đồ chơi'], ['gift', '🎁 Quà']];
-  function openShop(tab) {
-    tab = tab || 'decor';
+  /* ---- CỬA HÀNG kiểu Audition: thanh danh mục bên trái, hạng mục nhỏ ở trên, có mặc thử ---- */
+  const SHOP_CATS = [
+    ['wear', '👗', 'Thời trang', [['head', 'Mũ', '🎩'], ['face', 'Kính', '🕶️'], ['body', 'Quần áo', '👕'], ['neck', 'Đồ đeo cổ', '🎀'], ['back', 'Phụ kiện lưng', '🎒']]],
+    ['decor', '🏠', 'Nội thất', [['wallL', 'Tường trái', '🖼️'], ['wallR', 'Tường phải', '🪞'], ['ceil', 'Trần nhà', '💡'], ['floorL', 'Góc trái', '🪴'], ['floorR', 'Góc phải', '🛋️'], ['rug', 'Thảm', '🟫']]],
+    ['bowl', '🥣', 'Bát', [['food', 'Bát ăn', '🍖'], ['water', 'Bát uống', '💧']]],
+    ['toy', '🧸', 'Đồ chơi', null],
+    ['gift', '🎁', 'Quà', null],
+  ];
+  function openShop(tab, subStart) {
+    let cat = SHOP_CATS.some(c => c[0] === tab) ? tab : 'decor'; const subs = {}; SHOP_CATS.forEach(c => { subs[c[0]] = c[3] ? c[3][0][0] : 'all'; }); if (subStart) subs[cat] = subStart;
+    const tryOn = {};   // mặc thử (chưa mua cũng xem được)
     openPanel('Cửa hàng', body => {
-      const draw = () => {
-        $('#mCoins', panel).textContent = S.coins;
-        const items = C.items.filter(i => i.cat === tab && !i.drop);
-        body.innerHTML = `<div class="tabs2">${SHOP_TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
-          <div class="grid-items">${items.map(it => {
-            const have = owned(it.id), cons = it.consumable, afford = S.coins >= it.price;
-            let btn;
-            if (it.free) btn = `<button class="btn mini" disabled>Tặng sẵn</button>`;
-            else if (have && !cons) btn = `<button class="btn mini alt" disabled>Đã có</button>`;
-            else btn = `<button class="btn mini ${afford ? '' : 'poor'}" data-buy="${it.id}">${COIN}${it.price}</button>`;
-            return `<div class="item">${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : (it.slot && it.cat !== 'gift' ? `<small>${esc(slotName(it))}</small>` : '')}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
-          }).join('')}</div>`;
-        $$('[data-t]', body).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
-        $$('[data-buy]', body).forEach(b => b.onclick = async () => { const r = await act('buy', { item: b.dataset.buy }, 'Đã mua! 🛍️'); if (!r.error) { PD.sfx && PD.sfx('buy'); } });
+      body.innerHTML = '<div class="shop2"><nav class="srail" id="sRail"></nav><div class="spane"><div class="stry" id="sTry" hidden></div><div class="ssub" id="sSub"></div><div class="sgrid" id="sGrid"></div></div></div>';
+      const rail = $('#sRail', body), tryEl = $('#sTry', body), subEl = $('#sSub', body), grid = $('#sGrid', body);
+      const drawRail = () => { rail.innerHTML = SHOP_CATS.map(([k, ic, nm]) => `<button data-c="${k}" class="${k === cat ? 'on' : ''}"><i>${ic}</i><span>${nm}</span></button>`).join(''); };
+      const drawTry = () => {
+        if (cat !== 'wear') { tryEl.hidden = true; return; } tryEl.hidden = false;
+        const w = Object.assign({}, S.equip.wear); Object.keys(tryOn).forEach(sl => { w[sl] = { id: tryOn[sl], c: '#e0524d' }; });
+        const n = Object.keys(tryOn).length;
+        tryEl.innerHTML = `<div class="pv">${P.renderPet(petCfg(w), { anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
       };
-      api.redraw = draw; draw();
+      const drawSub = () => {
+        const c = SHOP_CATS.find(x => x[0] === cat), list = c[3];
+        subEl.hidden = !list; subEl.innerHTML = list ? list.map(([k, nm, ic]) => `<button data-s="${k}" class="${k === subs[cat] ? 'on' : ''}">${ic} ${nm}</button>`).join('') : '';
+      };
+      const drawGrid = () => {
+        const items = C.items.filter(i => i.cat === cat && !i.drop && (subs[cat] === 'all' || i.slot === subs[cat]));
+        grid.innerHTML = items.length ? items.map(it => {
+          const have = owned(it.id), cons = it.consumable, afford = S.coins >= it.price; let btn;
+          if (it.free) btn = `<button class="btn mini" disabled>Tặng sẵn</button>`;
+          else if (have && !cons) btn = `<button class="btn mini alt" disabled>Đã có</button>`;
+          else btn = `<button class="btn mini ${afford ? '' : 'poor'}" data-buy="${it.id}">${COIN}${it.price}</button>`;
+          const on = cat === 'wear' && tryOn[it.slot] === it.id;
+          return `<div class="item ${on ? 'try' : ''}" ${cat === 'wear' ? `data-try="${it.id}" data-slot="${it.slot}"` : ''}>${itemArt(it)}<b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${cons ? `<small class="own">Đang có: ${count(it.id)}</small>` : ''}${btn}</div>`;
+        }).join('') : '<p class="hint">Chưa có món nào ở mục này.</p>';
+      };
+      const all = () => { $('#mCoins', panel).textContent = S.coins; drawRail(); drawTry(); drawSub(); drawGrid(); };
+      body.addEventListener('click', async (e) => {
+        const c = e.target.closest('[data-c]'); if (c) { cat = c.dataset.c; all(); body.scrollTop = 0; return; }
+        const sb = e.target.closest('[data-s]'); if (sb) { subs[cat] = sb.dataset.s; drawSub(); drawGrid(); return; }
+        if (e.target.closest('#tryClear')) { Object.keys(tryOn).forEach(k => delete tryOn[k]); drawTry(); drawGrid(); return; }
+        const buy = e.target.closest('[data-buy]'); if (buy) { if (buy.disabled) return; buy.disabled = true; const r = await act('buy', { item: buy.dataset.buy }, 'Đã mua! 🛍️'); if (!r.error) { PD.sfx && PD.sfx('buy'); } else buy.disabled = false; return; }
+        const tr = e.target.closest('[data-try]'); if (tr) { const sl = tr.dataset.slot; if (tryOn[sl] === tr.dataset.try) delete tryOn[sl]; else tryOn[sl] = tr.dataset.try; PD.sfx && PD.sfx('pop'); drawTry(); drawGrid(); }
+      });
+      all(); api.redraw = () => { $('#mCoins', panel).textContent = S.coins; drawTry(); drawGrid(); };
     }, 'shop');
   }
+
   function slotName(it) { const f = (arr) => (arr.find(x => x[0] === it.slot) || [0, ''])[1]; return it.cat === 'decor' ? 'Ô: ' + f(C.DECOR_SLOTS) : it.cat === 'wear' ? 'Đeo: ' + f(C.WEAR_SLOTS) : it.cat === 'bowl' ? (it.slot === 'food' ? 'Bát ăn' : 'Bát nước') : ''; }
 
   /* ---------- TỦ ĐỒ ---------- */
@@ -154,33 +180,45 @@
   function openMissions(startTab) {
     let tab = startTab || 'day';
     openPanel('Nhiệm vụ', body => {
-      const draw = () => {
-        $('#mCoins', panel).textContent = S.coins;
+      body.innerHTML = '<div class="tabs2" id="mtabs"></div><div id="pDay" class="mpane"></div><div id="pGoal" class="mpane"><p class="hint" id="gHint"></p><div id="gl"></div></div>';
+      const tabsEl = $('#mtabs', body), pDay = $('#pDay', body), pGoal = $('#pGoal', body), gl = $('#gl', body), gHint = $('#gHint', body);
+      const mrHtml = (claimed, done, attr, id, reward) => claimed ? '<em>Đã nhận ✔</em>' : `<button class="btn mini ${done ? '' : 'alt'}" ${done ? '' : 'disabled'} ${attr}="${id}">${COIN}${reward}</button>`;
+      const goalRow = g => { const done = g.progress >= g.target; return `<div class="mission goal ${g.claimed ? 'claimed' : ''} ${done && !g.claimed ? 'ready' : ''}" data-gid="${g.id}"><div><b>${esc(g.label)}</b>${g.toy ? '<small class="toytag">🧸 Thưởng thêm đồ chơi hiếm</small>' : ''}<div class="bar"><i style="width:${g.progress / g.target * 100}%"></i></div></div><div class="mr"><span>${g.progress}/${g.target}</span>${mrHtml(g.claimed, done, 'data-goal', g.id, g.reward)}</div></div>`; };
+      const drawTabs = () => {
         const claimN = (S.goals || []).filter(g => g.progress >= g.target && !g.claimed).length, dayN = S.missions.filter(m => m.progress >= m.target && !m.claimed).length;
-        const tabs = `<div class="tabs2">${[['day', '📋 Hôm nay', dayN], ['goal', '🏆 Hành trình', claimN]].map(([k, n, c]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}${c ? ` <i class="dotn">${c}</i>` : ''}</button>`).join('')}</div>`;
-        let inner;
-        if (tab === 'day') {
-          inner = `<p class="hint">Nhiệm vụ làm mới mỗi ngày. Hai người cùng làm, xu chung nhé!</p>` + S.missions.map(m => {
-            const done = m.progress >= m.target, role = m.role === 'tummy' ? '🍖 Quản gia bụng' : m.role === 'heart' ? '💗 Bạn đồng hành' : '🤝 Cả hai';
-            return `<div class="mission ${m.claimed ? 'claimed' : ''}"><div><b>${esc(m.label)}</b><small>${role}</small><div class="bar"><i style="width:${m.progress / m.target * 100}%"></i></div></div><div class="mr"><span>${m.progress}/${m.target}</span>${m.claimed ? '<em>Đã nhận ✔</em>' : `<button class="btn mini ${done ? '' : 'alt'}" ${done ? '' : 'disabled'} data-claim="${m.id}">${COIN}${m.reward}</button>`}</div></div>`;
-          }).join('') + `<p class="hint">Xu từ mini game hôm nay: ${S.gameCoins}/${S.gameCap}</p>`;
-        } else {
-          const G = (S.goals || []).slice(), rank = g => (g.claimed ? 2 : g.progress >= g.target ? 0 : 1);
-          G.sort((a, b) => rank(a) - rank(b));
-          const doneN = G.filter(g => g.claimed).length;
-          inner = `<p class="hint">Nhiệm vụ hành trình không reset: làm dần trong suốt quá trình nuôi bé. Đã xong <b>${doneN}/${G.length}</b>.</p>` + G.map(g => {
-            const done = g.progress >= g.target;
-            return `<div class="mission goal ${g.claimed ? 'claimed' : ''} ${done && !g.claimed ? 'ready' : ''}"><div><b>${esc(g.label)}</b>${g.toy ? '<small class="toytag">🧸 Thưởng thêm đồ chơi hiếm</small>' : ''}<div class="bar"><i style="width:${g.progress / g.target * 100}%"></i></div></div><div class="mr"><span>${g.progress}/${g.target}</span>${g.claimed ? '<em>Đã nhận ✔</em>' : `<button class="btn mini ${done ? '' : 'alt'}" ${done ? '' : 'disabled'} data-goal="${g.id}">${COIN}${g.reward}</button>`}</div></div>`;
-          }).join('');
-        }
-        body.innerHTML = tabs + inner;
-        $$('[data-t]', body).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
-        $$('[data-claim]', body).forEach(b => b.onclick = async () => { const r = await act('claim', { mission: b.dataset.claim }); if (!r.error) PD.toast(`+${r.coins} xu! 🎯`, 'good'); });
-        let busy = false; const claimGoal = async (b) => {if (busy) return; busy = true; b.disabled = true; const r = await act('goal', { goal: b.dataset.goal }); if (!r.error) { PD.sfx && PD.sfx('coin'); PD.toast(`+${r.coins} xu! 🏆${r.toy ? ' Nhận thêm đồ chơi hiếm: ' + ((C.BY_ID[r.toy] || {}).name || '') + '!' : ''}`, 'good', 4200); } ; busy = false; };
-        $$('[data-goal]', body).forEach(b => b.onclick = (e) => { e.stopPropagation(); claimGoal(b); });
-        $$('.mission.goal.ready', body).forEach(card => card.onclick = () => { const b = card.querySelector('[data-goal]'); if (b && !b.disabled) claimGoal(b); });
+        tabsEl.innerHTML = [['day', '📋 Hôm nay', dayN], ['goal', '🏆 Hành trình', claimN]].map(([k, n, c]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}${c ? ` <i class="dotn">${c}</i>` : ''}</button>`).join('');
+        pDay.hidden = tab !== 'day'; pGoal.hidden = tab !== 'goal';
       };
-      api.redraw = draw; draw();
+      const drawDay = () => {
+        pDay.innerHTML = `<p class="hint">Nhiệm vụ làm mới mỗi ngày. Hai người cùng làm, xu chung nhé!</p>` + S.missions.map(m => {
+          const done = m.progress >= m.target, role = m.role === 'tummy' ? '🍖 Quản gia bụng' : m.role === 'heart' ? '💗 Bạn đồng hành' : '🤝 Cả hai';
+          return `<div class="mission ${m.claimed ? 'claimed' : ''}"><div><b>${esc(m.label)}</b><small>${role}</small><div class="bar"><i style="width:${m.progress / m.target * 100}%"></i></div></div><div class="mr"><span>${m.progress}/${m.target}</span>${mrHtml(m.claimed, done, 'data-claim', m.id, m.reward)}</div></div>`;
+        }).join('') + `<p class="hint">Xu từ mini game hôm nay: ${S.gameCoins}/${S.gameCap}</p>`;
+      };
+      // danh sách hành trình dựng sẵn một lần (chia nhỏ từng đợt cho khỏi khựng), sau đó chỉ cập nhật tại chỗ
+      let built = false, gTok = 0;
+      const setHint = () => { const G = S.goals || []; gHint.innerHTML = `Nhiệm vụ hành trình không reset: làm dần trong suốt quá trình nuôi bé. Đã xong <b>${G.filter(g => g.claimed).length}/${G.length}</b>.`; };
+      const buildGoals = () => {
+        const my = ++gTok, G = (S.goals || []).slice(), rank = g => (g.claimed ? 2 : g.progress >= g.target ? 0 : 1); G.sort((x, y) => rank(x) - rank(y)); setHint(); gl.innerHTML = ''; let i = 0;
+        const step = (n) => { if (my !== gTok || !panel) return; gl.insertAdjacentHTML('beforeend', G.slice(i, i + n).map(goalRow).join('')); i += n; if (i < G.length) requestAnimationFrame(() => step(12)); else built = true; };
+        if (tab === 'goal') step(14); else requestAnimationFrame(() => step(12));
+      };
+      const updGoals = () => {
+        if (!built) return; setHint();
+        (S.goals || []).forEach(g => { const el = gl.querySelector(`[data-gid="${g.id}"]`); if (!el) return; const done = g.progress >= g.target;
+          el.classList.toggle('claimed', !!g.claimed); el.classList.toggle('ready', done && !g.claimed); el.querySelector('.bar i').style.width = (g.progress / g.target * 100) + '%'; el.querySelector('.mr').innerHTML = `<span>${g.progress}/${g.target}</span>${mrHtml(g.claimed, done, 'data-goal', g.id, g.reward)}`; });
+      };
+      const redraw = () => { $('#mCoins', panel).textContent = S.coins; drawTabs(); drawDay(); updGoals(); };
+      let busy = false;
+      const claimGoal = async (b) => { if (busy) return; busy = true; b.disabled = true; const r = await act('goal', { goal: b.dataset.goal }); if (!r.error) { PD.sfx && PD.sfx('coin'); PD.toast(`+${r.coins} xu! 🏆${r.toy ? ' Nhận thêm đồ chơi hiếm: ' + ((C.BY_ID[r.toy] || {}).name || '') + '!' : ''}`, 'good', 4200); } else b.disabled = false; busy = false; };
+      body.addEventListener('click', async (e) => {
+        const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; drawTabs(); return; }
+        const cl = e.target.closest('[data-claim]'); if (cl) { if (cl.disabled) return; cl.disabled = true; const r = await act('claim', { mission: cl.dataset.claim }); if (!r.error) PD.toast(`+${r.coins} xu! 🎯`, 'good'); else cl.disabled = false; return; }
+        const gb = e.target.closest('[data-goal]'); if (gb) { if (!gb.disabled) claimGoal(gb); return; }
+        const card = e.target.closest('.mission.goal.ready'); if (card) { const b = card.querySelector('[data-goal]'); if (b && !b.disabled) claimGoal(b); }
+      });
+      $('#mCoins', panel).textContent = S.coins; drawTabs(); drawDay(); buildGoals();
+      api.redraw = redraw;
     }, 'missions');
   }
 

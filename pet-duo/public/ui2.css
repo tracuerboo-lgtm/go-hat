@@ -174,3 +174,13 @@ body.modal-open #s-game *, body.modal-open #s-game *::before, body.modal-open #s
 body.modal-open .lightfx { display: none; }
 body.modal-open #s-game .scene { visibility: hidden; }
 .modal-card { box-shadow: 0 -4px 12px rgba(0,0,0,.25); }
+
+/* ---- cửa hàng kiểu Audition ---- */
+.shop2 { display: flex; gap: 8px; align-items: flex-start; } .srail { width: 66px; flex: none; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; }
+.srail button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px; border: 3px solid var(--brown); border-radius: 16px; background: #fff; color: var(--brown); font: 800 11px var(--font-b, inherit); box-shadow: 0 3px 0 var(--brown); cursor: pointer; touch-action: manipulation; } .srail button i { font-style: normal; font-size: 24px; line-height: 1.1; }
+.srail button.on { background: linear-gradient(180deg, #ffe08a, #ffc94a); transform: translateY(2px); box-shadow: 0 1px 0 var(--brown); }
+.spane { flex: 1; min-width: 0; } .ssub { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; } .ssub::-webkit-scrollbar { display: none; } .ssub[hidden], .stry[hidden] { display: none; }
+.ssub button { flex: none; padding: 6px 12px; border: 3px solid var(--brown); border-radius: 99px; background: #fff; color: var(--brown); font: 800 13px var(--font-b, inherit); cursor: pointer; touch-action: manipulation; } .ssub button.on { background: var(--teal, #3b9bb5); color: #fff; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .sgrid .item { margin: 0; cursor: pointer; } .sgrid .item.try { outline: 4px solid #ffc94a; outline-offset: -2px; background: #fff8de; }
+.stry { display: flex; gap: 10px; align-items: center; background: #fff; border: 3.5px solid var(--brown); border-radius: 18px; padding: 6px 10px; margin-bottom: 8px; } .stry .pv { width: 120px; flex: none; } .stry .pv svg { width: 100%; display: block; } .stry .pvi { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .stry .pvi small { color: var(--muted); font-weight: 700; font-size: 12px; }
+.mpane[hidden] { display: none; }
