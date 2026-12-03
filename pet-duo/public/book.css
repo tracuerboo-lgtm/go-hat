@@ -91,3 +91,5 @@
 
 .hp-card .home-editor .hprev { margin: 0 -16px 6px; padding: 6px 16px 8px; background: #fff4dc; }
 .bk-desk.hp { overflow-y: auto; }
+
+.hp-card .home-editor .hprev { margin: 0 -16px 8px !important; padding: 6px 16px 8px; }
