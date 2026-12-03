@@ -7,7 +7,8 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COIN = '<span class="coin"></span>';
   const COLORS = ['#e0524d', '#f28c3c', '#ffc94a', '#6cc57a', '#3b9bb5', '#8a6fd6', '#f4a6b8', '#ffffff', '#4a2c2a'];
-  let S = null, PD = null, panel = null, pressed = false, pend = false;
+  let S = null, PD = null, panel = null, pressed = false, pend = false, scrolling = false, lastSig = '', scrollT = 0;
+  const sigOf = (s) => { try { return JSON.stringify([s.coins, s.inv, s.equip, s.home, s.missions, s.goals, s.gameCoins, s.you, s.pet && [s.pet.name, s.pet.breed, s.pet.coat, s.pet.wear]]); } catch (e) { return String(Math.random()); } };
   const owned = (id) => { const it = C.BY_ID[id]; return !!it && (it.free || ((S.inv && S.inv[id]) || 0) > 0); };
   const count = (id) => (S.inv && S.inv[id]) || 0;
   const petCfg = (wear) => Object.assign({}, S.pet, { wear: wear || S.equip.wear });
@@ -17,12 +18,14 @@
     closePanel(); api.redraw = null;
     panel = document.createElement('div'); panel.className = 'modal';
     panel.innerHTML = `<div class="modal-card ${cls || ''}"><header><h2>${esc(title)}</h2><span class="wallet">${COIN}<b id="mCoins">${S.coins}</b></span><button class="icon-btn" id="mClose">✕</button></header><div class="modal-body" id="mBody"></div></div>`;
-    document.body.appendChild(panel); pressed = false; pend = false; $('#mClose', panel).onclick = closePanel;
-    const rel = () => { if (!pressed) return; pressed = false; if (pend) { pend = false; setTimeout(() => { if (panel && !pressed && api.redraw) api.redraw(); }, 450); } };
+    document.body.appendChild(panel); document.body.classList.add('modal-open'); pressed = false; pend = false; scrolling = false; lastSig = sigOf(S); $('#mClose', panel).onclick = closePanel;
+    const rel = () => { if (!pressed) return; pressed = false; if (pend) setTimeout(after, 450); };
+    const after = () => { if (pend && panel && !pressed && !scrolling && api.redraw) { pend = false; lastSig = sigOf(S); api.redraw(); } };
+    $('#mBody', panel).addEventListener('scroll', () => { scrolling = true; clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; after(); }, 220); }, { passive: true });
     panel.addEventListener('pointerdown', () => { pressed = true; }); panel.addEventListener('pointerup', rel); panel.addEventListener('pointercancel', rel); panel.addEventListener('pointerleave', rel); panel.addEventListener('pointerdown', e => { if (e.target === panel) closePanel(); });
     build($('#mBody', panel)); return panel;
   }
-  function closePanel() { if (panel) { panel.remove(); panel = null; } if (api.onClose) api.onClose(); }
+  function closePanel() { if (panel) { panel.remove(); panel = null; document.body.classList.remove('modal-open'); } if (api.onClose) api.onClose(); }
   const call = (route, body) => PD.call(route, body);
   async function act(route, body, okMsg) { const r = await call(route, body); if (r.error) PD.toast(r.error, 'bad'); else if (okMsg) PD.toast(okMsg, 'good'); return r; }
 
@@ -192,7 +195,7 @@
   }
 
   /* ---------- đồng bộ khi trạng thái đổi ---------- */
-  function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) { if (pressed) pend = true; else api.redraw(); } } }
+  function onState(st) { S = st; if (panel) { const c = $('#mCoins', panel); if (c) c.textContent = st.coins; if (api.redraw) { const sg = sigOf(st); if (sg === lastSig) return; if (pressed || scrolling) { pend = true; return; } lastSig = sg; api.redraw(); } } }
   const api = { init(pd, st) { PD = pd; S = st; }, onState, openShop, openWardrobe, openHome, openMissions, openGames, openProfile, closePanel, homeEditor, redraw: null, onClose: null };
   root.Shop = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -24,13 +24,13 @@
     whack: { id: 'whack', icon: 'play', name: 'Bắt chuột nghịch ngợm', how: 'Chạm vào chuột thật nhanh khi nó chui lên. Đừng đánh thức bé mèo đang ngủ nhé!', sec: 30, stars: [10, 18, 26] },
   };
 
-  function stop() { if (root.PDMusic) root.PDMusic.duck(false); cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; over = true; if (ov) { ov.remove(); ov = null; } }
+  function stop() { if (root.PDMusic) root.PDMusic.duck(false); cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; over = true; if (ov) { ov.remove(); ov = null; } document.body.classList.remove('modal-open'); }
 
   /* ánh sáng chung: tia nắng chéo, bụi sáng bay lên, quầng sáng + tối góc */
   const lights = (n) => `<div class="gfx"><i class="glow"></i><i class="shaft s1"></i><i class="shaft s2"></i><i class="shaft s3"></i>${Array.from({ length: n || 14 }, (_, i) => `<b style="--x:${rnd(4, 96).toFixed(0)}%;--d:${rnd(7, 15).toFixed(1)}s;--s:${rnd(3, 7).toFixed(1)}px;--w:${(-rnd(0, 12)).toFixed(1)}s"></b>`).join('')}<i class="vig"></i></div>`;
 
   function shell(meta, bg) {
-    stop(); over = false; if (root.PDMusic) root.PDMusic.duck(true); ov = document.createElement('div'); ov.className = 'gx';
+    stop(); over = false; if (root.PDMusic) root.PDMusic.duck(true); document.body.classList.add('modal-open'); ov = document.createElement('div'); ov.className = 'gx';
     ov.innerHTML = `<div class="gx-card" data-g="${meta.id}">
       <div class="gx-ribbon"><span>${meta.name}</span></div><button class="gx-x" id="gQuit" aria-label="Thoát">✕</button>
       <div class="gx-hud"><span class="gx-pill">${IC.svg('star')}<i id="gScore">0</i></span><span class="gx-pill">${IC.svg('clock')}<i id="gTime">${meta.sec || 0}</i>s</span></div>
