@@ -676,7 +676,7 @@
       ${defs}
       <ellipse class="pet-shadow" cx="200" cy="402" rx="${f1(160 * sc)}" ry="${f1(19 * sc)}" fill="url(#gs_${uid})"/>
       <g class="pet-all" style="transform-origin:200px 396px"><g transform="translate(200 396) scale(${sc}) translate(-200 -396)">
-        ${tailG}<g transform="translate(200 330) scale(1.15) translate(-200 -330)">${accBack(cfg).replace(/%UID%/g, uid)}</g>${bodyG}${headG}${fx}
+        ${opt.view === 'head' ? '' : tailG}<g transform="translate(200 330) scale(1.15) translate(-200 -330)">${accBack(cfg).replace(/%UID%/g, uid)}</g>${bodyG}${headG}${fx}
       </g></g>
     </svg>`;
   }
