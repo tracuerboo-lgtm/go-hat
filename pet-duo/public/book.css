@@ -192,3 +192,16 @@
 .deskwrap .chips { gap: 4px; margin: 6px 0 2px; } .deskwrap .chips button { font-size: .8em; padding: 1px 7px 1px 3px; border-width: 2.5px; box-shadow: 0 2px 0 var(--brown); }
 .deskwrap .cert .photo { width: 40%; } .deskwrap .lines, .deskwrap .lines2 { font-size: .85em; gap: 4px; } .deskwrap .dice { width: 30px; height: 30px; font-size: 14px; border-width: 2.5px; }
 .deskwrap .rowb { margin: 6px 0 0; }
+
+/* ===== Một trang lớn: bỏ bớt chuyển động, chỉnh viền chọn ===== */
+.scn-svg .sway, .scn-svg .sway2, .scn-svg .bob, .scn-svg .bob2, .scn-svg .pulse, .scn-svg .tailw { animation: none !important; }
+.leaf .endp svg { width: 100%; height: 100%; display: block; }
+/* viền chọn cửa: ôm đúng hình vòm của cánh cửa */
+.hit { border-radius: 50% 50% 4% 4% / 35.5% 35.5% 2% 2%; -webkit-tap-highlight-color: transparent; }
+.hit:hover, .hit:focus-visible, .hit:active { background: rgba(255,255,255,.28); outline: none; box-shadow: 0 0 0 4px rgba(245,185,77,.95), 0 0 16px 2px rgba(245,185,77,.55); }
+/* viền chọn lồng: nằm gọn trong ô, không bị cắt */
+.cage .cin { inset: 4px 4px 18px; }
+.cage .cbars { inset: 4px 4px 18px; }
+.cage.pick .cin { box-shadow: none; }
+.cage.pick::after { content: ""; position: absolute; inset: 1px 1px 15px; border: 3.5px solid #f5b94d; border-radius: 16px 16px 8px 8px; box-shadow: 0 0 10px rgba(245,185,77,.6); pointer-events: none; z-index: 3; }
+.cagebtns .btn, .pick-sheet .btn { -webkit-text-stroke: 0; text-shadow: 0 1px 0 rgba(0,0,0,.4); letter-spacing: 0; }

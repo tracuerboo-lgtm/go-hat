@@ -35,10 +35,10 @@
       pg({ html: () => scn(SCN.S.street(), 'Chiều nay, thành phố yên ắng hơn thường lệ…'), next: true }),
       pg({ html: () => scn(SCN.S.think(), 'Bạn đã nghĩ về điều này suốt cả tháng nay: một người bạn nhỏ để cùng về nhà mỗi tối.'), next: true }),
       pg({ html: () => scn(SCN.S.shopfront(), 'Và rồi bạn dừng lại trước một tiệm thú cưng nhỏ xíu, ánh đèn vàng ấm áp. Leng keng! Bạn đẩy cửa bước vào.'), next: true }),
-      pg({ html: () => scn(SCN.S.counter(), 'Trong tiệm thơm mùi bánh quy và nắng sớm. Chuông cửa vẫn còn khe khẽ rung…') }),
-      pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(62, 250, 160, 380)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(248, 250, 160, 380)}" aria-label="Khu Mèo"></button>`),
+      pg({ html: () => scn(SCN.S.counter(), 'Trong tiệm thơm mùi bánh quy và nắng sớm. Chuông cửa vẫn còn khe khẽ rung…'), next: true }),
+      pg({ html: () => scn(SCN.S.hall(), '<b>Tiệm Thú Cưng:</b> “Chào mừng bạn! Hôm nay bạn muốn làm quen với bạn nhỏ nào?”<br><small>Chạm vào cánh cửa để chọn khu.</small>', `<button class="hit" id="goDog" style="${hit(62, 250, 160, 310)}" aria-label="Khu Chó"></button><button class="hit" id="goCat" style="${hit(248, 250, 160, 310)}" aria-label="Khu Mèo"></button>`),
         mount(el, b) { $('#goDog', el).onclick = () => { st.zone = 'dog'; sfx.pop(); b.refresh(); b.next(); }; $('#goCat', el).onclick = () => { st.zone = 'cat'; sfx.pop(); b.refresh(); b.next(); }; } }),
-      pg({ html: () => scn(SCN.S.play(st.zone || 'cat'), 'Phía sau cánh cửa là khu vui chơi nhộn nhịp. Bạn nhỏ nào cũng muốn làm quen với bạn.') }),
+      pg({ html: () => scn(SCN.S.play(st.zone || 'cat'), 'Phía sau cánh cửa là khu vui chơi nhộn nhịp. Bạn nhỏ nào cũng muốn làm quen với bạn.'), next: true }),
       pg({ html: () => cagesHtml(st), mount: (el, b) => cagesMount(el, b, st) }),
     ];
     const how = [
@@ -50,7 +50,7 @@
       mount(el, b) { const draw = () => $$('.rolebtn', el).forEach(x => x.classList.toggle('on', x.dataset.r === st.role)); $$('.rolebtn', el).forEach(x => x.onclick = () => { st.role = x.dataset.r; sfx.pop(); draw(); b.setNext(true); }); draw(); b.setNext(!!st.role); }, needs: () => !!st.role });
     const namePg = pg({ html: () => nameHtml(st), mount: (el, b) => nameMount(el, b, st) });
     const guestEnd = pg({ html: () => scn(SCN.S.how1(cfg()), 'Sẵn sàng rồi! Cùng chăm bé nào.', '<button class="btn big" id="gGo" style="position:absolute;left:10%;right:10%;bottom:24%;z-index:5">📕 Gập sách, vào nhà bé</button>'), mount: (el, b) => { $('#gGo', el).onclick = () => b.closeBook(); } });
-    const writeIntro = pg({ html: () => scn(SCN.S.write(), 'Chọn xong bé rồi, bạn mở quyển sổ nhận nuôi và cầm bút lên…') });
+    const writeIntro = pg({ html: () => scn(SCN.S.write(), 'Chọn xong bé rồi, bạn mở quyển sổ nhận nuôi và cầm bút lên…'), next: true });
     return mode === 'guest' ? how.concat([guestEnd]) : story.concat(how, [role, writeIntro, namePg]);
   }
 
@@ -121,14 +121,13 @@
       $('#bkExit').onclick = () => { cancelled = true; root.PDMusic.stop(); PD.show('home'); resolve(null); };
       $('#bkSnd').onclick = (e) => { soundOn = !soundOn; PD.store.set('petduo.sound', soundOn); root.PDMusic.setOn(soundOn); e.currentTarget.textContent = soundOn ? '🔊' : '🔇'; };
 
-      /* kích thước: hai trang cạnh nhau, trang giữ tỉ lệ 0.52–0.67 (cảnh vẽ 470x700 được cắt hai bên nếu trang hẹp) */
+      /* kích thước: một trang lớn, tỉ lệ 0.52–0.67 (cảnh vẽ 470x700 được cắt hai bên nếu trang hẹp); trang đã lật ló ra bên trái */
       const place = () => {
         const vw = root_.clientWidth || innerWidth, vh = root_.clientHeight || innerHeight;
-        const pw = Math.max(120, Math.min(330, (vw - 34) / 2)); let a = Math.min(.67, Math.max(.52, pw / Math.max(200, vh - 150))); const ph = pw / a;
-        const visW = Math.min(470, 700 * a);
+        const pw = Math.max(200, Math.min(340, vw - 56)), ph = Math.min(Math.max(vh - 150, pw / .67), pw / .52), a = pw / ph, visW = Math.min(470, 700 * a);
         bk.style.setProperty('--pw', pw + 'px'); bk.style.setProperty('--ph', ph + 'px'); bk.style.setProperty('--vw', visW.toFixed(1)); bk.style.setProperty('--cl', ((470 - visW) / 2).toFixed(1));
-        bk.style.fontSize = Math.max(10.5, pw / 330 * 13) + 'px';
-        shift.style.transform = `translateX(${opened ? (pw / 2).toFixed(1) : 0}px)`;
+        bk.style.fontSize = Math.max(11, pw / 330 * 14) + 'px';
+        shift.style.transform = 'none';
       };
       addEventListener('resize', place);
 
@@ -139,18 +138,18 @@
       const frames = (k) => new Promise(r => { const f = (i) => (i <= 0 ? r() : requestAnimationFrame(() => f(i - 1))); f(k); });
       const ctl = { next() { go(1, true); }, prev() { go(-1); }, setNext(on) { const f = mounting || (leafK(s) && $('.front', leafK(s))); const n = f && $('.pnext', f); if (n) n.disabled = !on; }, refresh() { [...cache.keys()].forEach(k => { if (k > s) cache.delete(k); }); if (opened) mount(); }, closeBook };
 
-      function face(i, back) {
-        const p = pages[i], f = document.createElement('div'); f.className = 'face ' + (back ? 'back' : 'front');
-        if (!p) { f.innerHTML = '<i class="shade"></i>'; return f; }
-        f.innerHTML = `<div class="pgin">${p.html()}</div><footer class="pgnav">${i > 0 ? '<button class="pprev" aria-label="Trang trước">‹</button>' : '<span></span>'}<span class="pno">${i + 1}/${pages.length}</span>${!back && i < pages.length - 1 ? '<button class="pnext" aria-label="Lật trang">›</button>' : '<span></span>'}</footer><i class="shade"></i>`;
+      function face(i) {
+        const p = pages[i], f = document.createElement('div'); f.className = 'face front';
+        f.innerHTML = `<div class="pgin">${p.html()}</div><footer class="pgnav">${i > 0 ? '<button class="pprev" aria-label="Trang trước">‹</button>' : '<span></span>'}<span class="pno">${i + 1}/${pages.length}</span>${i < pages.length - 1 ? '<button class="pnext" aria-label="Lật trang">›</button>' : '<span></span>'}</footer><i class="shade"></i>`;
         const pn = $('.pnext', f), pv = $('.pprev', f); if (pn) pn.onclick = () => ctl.next(); if (pv) pv.onclick = () => ctl.prev();
         if (p.mount) { mounting = f; try { p.mount($('.pgin', f), ctl); } catch (e) { console.error(e); } mounting = null; }
         if (pn && !p.next && !p.needs) pn.disabled = true; if (pn && p.needs) pn.disabled = !p.needs();
         return f;
       }
+      const verso = () => { const f = document.createElement('div'); f.className = 'face back'; f.innerHTML = '<div class="endp"><svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid slice"><g fill="#f4c9d2" opacity=".6">' + [[28, 40, -20], [70, 78, 15], [36, 118, -8]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.28)"><ellipse cx="0" cy="26" rx="34" ry="28"/><ellipse cx="-34" cy="-12" rx="13" ry="17"/><ellipse cx="-12" cy="-30" rx="13" ry="17"/><ellipse cx="14" cy="-30" rx="13" ry="17"/><ellipse cx="36" cy="-12" rx="13" ry="17"/></g>`).join('') + '</g></svg></div><i class="shade"></i>'; return f; };
       const newLeaf = () => { const l = document.createElement('div'); l.className = 'leaf'; l._p = 0; l._z = 0; return l; };
-      function leafK(k) { if (cache.has(k)) return cache.get(k); const l = newLeaf(); l._k = k; if (pages[2 * k]) l.appendChild(face(2 * k, false)); cache.set(k, l); return l; }
-      const ensureBack = (l) => { if (l._back || l._cover) return; l._back = true; l.appendChild(face(2 * l._k + 1, true)); };
+      function leafK(k) { if (cache.has(k)) return cache.get(k); const l = newLeaf(); l._k = k; if (pages[k]) l.appendChild(face(k)); l.appendChild(verso()); cache.set(k, l); return l; }
+      const ensureBack = () => { };
       const coverLeaf = newLeaf(); coverLeaf._cover = true; coverLeaf.classList.add('cover'); coverLeaf.innerHTML = `<div class="face front"><div class="pgin">${coverHtml()}</div><i class="shade"></i></div><div class="face back"><div class="endp"></div><i class="shade"></i></div>`;
 
       function mount() {
@@ -160,8 +159,8 @@
         else {
           add(coverLeaf, -.3, 1);
           if (s > 0) { const f = leafK(s - 1); ensureBack(f); add(f, .2, 1); }
-          if (2 * (s + 1) < pages.length) add(leafK(s + 1), .1, 0, true);
-          if (2 * s < pages.length) add(leafK(s), .3, 0);
+          if (s + 1 < pages.length) add(leafK(s + 1), .1, 0, true);
+          if (s < pages.length) add(leafK(s), .3, 0);
         }
         [...cache.keys()].forEach(k => { if (opened && (k < s - 1 || k > s + 1)) cache.delete(k); });
         bk.classList.toggle('opened', opened); place();
@@ -172,11 +171,11 @@
         if (busy || !opened || cancelled) return;
         if (d > 0) {
           if (!force && !canNext()) return; if (!leafK(s).firstChild) return; busy = true; sfx.flip(); const top = leafK(s); ensureBack(top); await frames(2);
-          top._z = 1; s++; place(); root.PDMusic.play(tuneFor(2 * s)); await tween(top, 0, 1, DUR); mount();
+          top._z = 1; s++; place(); root.PDMusic.play(tuneFor(s)); await tween(top, 0, 1, DUR); mount();
         } else {
           if (s <= 0) return; busy = true; sfx.flip(); const back = leafK(s - 1); ensureBack(back); back._z = 1; back.classList.remove('under'); back.style.zIndex = 20;
           if (s >= 2) { const ex = leafK(s - 2); ensureBack(ex); ex._z = 0; ex.style.zIndex = 4; setP(ex, 1); stack.insertBefore(ex, stack.firstChild); }
-          s--; place(); root.PDMusic.play(tuneFor(2 * s)); await frames(1); await tween(back, 1, 0, DUR); mount();
+          s--; place(); root.PDMusic.play(tuneFor(s)); await frames(1); await tween(back, 1, 0, DUR); mount();
         }
         window.scrollTo(0, 0); busy = false;
       }
@@ -212,7 +211,7 @@
         if (!d.leaf) { if (!opened && e.type === 'pointerup' && !busy) openNow(); return; }
         const fwd = d.dir > 0, commit = fwd ? d.p > .3 : d.p < .7, to = commit ? (fwd ? 1 : 0) : (fwd ? 0 : 1); busy = true; sfx.flip();
         if (d.leaf === coverLeaf) { bk.classList.toggle('opened', commit); if (commit) { opened = true; place(); opened = false; } }
-        else if (commit) { if (fwd) { s++; } else { s--; } place(); root.PDMusic.play(tuneFor(2 * s)); }
+        else if (commit) { if (fwd) { s++; } else { s--; } place(); root.PDMusic.play(tuneFor(s)); }
         await tween(d.leaf, d.p, to, DUR * Math.abs(to - d.p) * .9 + 160);
         if (d.leaf === coverLeaf) { opened = commit; if (commit) { hint.innerHTML = ''; s = 0; } }
         mount(); busy = false;
