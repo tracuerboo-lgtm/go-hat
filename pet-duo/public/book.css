@@ -234,3 +234,7 @@
 .leaf .front::before { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(circle at 11px 11%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at 11px 29%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at 11px 47%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at 11px 65%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at 11px 83%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px); }
 .leaf .back::before { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(circle at calc(100% - 11px) 11%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at calc(100% - 11px) 29%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at calc(100% - 11px) 47%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at calc(100% - 11px) 65%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px), radial-gradient(circle at calc(100% - 11px) 83%, #6d6046 0 2.2px, #a99c82 3px, #d8cdb5 4.2px, transparent 4.9px); }
 .leaf.cover .front::before, .leaf.cover .back::before { display: none; }
+
+/* Bỏ vòng vàng và lỗ đục theo ý anh; giữ nếp gấp mờ ở gáy */
+.bk-rings { display: none !important; }
+.leaf .front::before, .leaf .back::before { display: none !important; }
