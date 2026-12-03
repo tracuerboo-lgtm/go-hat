@@ -38,7 +38,7 @@
 /* --- chuyển động nền (nhún nhẹ như nhân vật hoạt hình) --- */
 .pet:not(.static) .body-g { animation: breathe 2.8s ease-in-out infinite; transform-origin: 200px 392px; }
 .pet:not(.static) .head-g { animation: headbob 2.8s ease-in-out infinite; }
-.pet:not(.static) .tail-g { animation: wag 2.4s ease-in-out infinite; transform-origin: 284px 362px; }
+.pet:not(.static) .tail-g { animation: wag 2.4s ease-in-out infinite; transform-origin: 250px 384px; }
 .pet:not(.static) .eye-open { animation: blink 4.6s infinite; }
 .pet:not(.static) .prop { animation: spin .5s linear infinite; }
 .pet.ex-happy:not(.static) .tail-g, .pet.ex-love:not(.static) .tail-g, .pet.ex-eat:not(.static) .tail-g { animation-duration: .5s; }

@@ -339,12 +339,12 @@
 
   /* thân + đầu liền một khối hình quả trứng mập (giống nhân vật mẫu); k = độ bè ngang */
   function headPath(hs) {
-    const hx = 128 * hs[0], ht = 200 - 92 * hs[1], hb = 200 + 92 * hs[1];
-    return `M${f1(200 - hx)} 214 C${f1(200 - hx)} ${f1(ht + 32)} ${f1(200 - hx * .56)} ${f1(ht)} 200 ${f1(ht)} C${f1(200 + hx * .56)} ${f1(ht)} ${f1(200 + hx)} ${f1(ht + 32)} ${f1(200 + hx)} 214 C${f1(200 + hx)} ${f1(hb - 22)} ${f1(200 + hx * .55)} ${f1(hb)} 200 ${f1(hb)} C${f1(200 - hx * .55)} ${f1(hb)} ${f1(200 - hx)} ${f1(hb - 22)} ${f1(200 - hx)} 214Z`;
+    const hx = 128 * hs[0], ht = 200 - 92 * hs[1], hb = 200 + 92 * hs[1], ys = 232;
+    return `M${f1(200 - hx)} ${ys} C${f1(200 - hx)} ${f1(ht + 38)} ${f1(200 - hx * .66)} ${f1(ht)} 200 ${f1(ht)} C${f1(200 + hx * .66)} ${f1(ht)} ${f1(200 + hx)} ${f1(ht + 38)} ${f1(200 + hx)} ${ys} C${f1(200 + hx)} ${f1(hb - 14)} ${f1(200 + hx * .52)} ${f1(hb)} 200 ${f1(hb)} C${f1(200 - hx * .52)} ${f1(hb)} ${f1(200 - hx)} ${f1(hb - 14)} ${f1(200 - hx)} ${ys}Z`;
   }
   function bodyPath(k) {
     const X = (x) => f1(200 - (200 - x) * k);
-    return `M${X(104)} 270 C${X(84)} 310 ${X(90)} 388 200 392 C${X(310)} 388 ${X(316)} 310 ${X(296)} 270 C${X(270)} 256 ${X(130)} 256 ${X(104)} 270Z`;
+    return `M${X(124)} 268 C${X(112)} 300 ${X(94)} 340 ${X(96)} 374 Q${X(98)} 394 ${X(124)} 394 Q${X(143)} 402 ${X(162)} 394 Q${X(200)} 404 ${X(238)} 394 Q${X(257)} 402 ${X(276)} 394 Q${X(302)} 394 ${X(304)} 374 C${X(306)} 340 ${X(288)} 300 ${X(276)} 268 C${X(250)} 254 ${X(150)} 254 ${X(124)} 268Z`;
   }
 
   // tai (toạ độ bên trái; bên phải lật gương). back = vẽ sau thân; front = vẽ trước thân
@@ -368,18 +368,18 @@
   // đuôi (vẽ bên phải rồi lật sang trái cho giống mẫu)
   function tailSpec(b) {
     switch (b.tail) {
-      case 'long': return { d: 'M284 362 C336 376 362 332 346 292', w: 15 };
-      case 'plume': return { d: 'M284 366 C346 384 372 328 346 282', w: 30 };
-      case 'rat': return { d: 'M286 372 C336 392 368 350 354 312', w: 9 };
-      case 'short': return { d: 'M286 366 C312 372 326 358 320 340', w: 22 };
-      case 'curl': return { d: 'M284 358 C334 358 346 308 314 294 C292 288 286 306 300 310', w: 18 };
-      case 'curlFluffy': return { d: 'M284 360 C346 360 364 304 322 280 C294 266 280 298 302 308', w: 34 };
-      case 'stub': return { d: 'M292 374 L306 372', w: 22 };
-      case 'pom': return { d: 'M288 368 C306 364 314 354 316 342', w: 12, pom: [316, 330, 20] };
-      case 'whip': return { d: 'M286 366 C328 372 352 346 352 308', w: 12 };
-      case 'otter': return { d: 'M286 372 C322 384 348 372 356 352', w: 20 };
-      case 'saber': return { d: 'M286 366 C336 372 358 328 352 290', w: 17 };
-      default: return { d: 'M286 366 C312 372 326 358 320 340', w: 24 };
+      case 'long': return { d: 'M236 386 C300 404 350 376 338 330', w: 30 };
+      case 'plume': return { d: 'M236 386 C304 406 356 370 338 318', w: 40 };
+      case 'rat': return { d: 'M238 388 C296 404 344 384 344 340', w: 15 };
+      case 'short': return { d: 'M238 386 C298 400 330 384 326 354', w: 32 };
+      case 'curl': return { d: 'M244 382 C302 396 340 360 318 338 C304 326 290 340 302 350', w: 22 };
+      case 'curlFluffy': return { d: 'M244 382 C304 396 344 356 318 332 C300 318 286 340 302 352', w: 34 };
+      case 'stub': return { d: 'M262 388 L284 386', w: 26 };
+      case 'pom': return { d: 'M250 388 C292 392 308 378 310 364', w: 14, pom: [310, 350, 20] };
+      case 'whip': return { d: 'M238 388 C300 402 352 384 350 342', w: 15 };
+      case 'otter': return { d: 'M244 390 C296 400 334 394 344 372', w: 22 };
+      case 'saber': return { d: 'M238 388 C304 402 350 366 344 318', w: 22 };
+      default: return { d: 'M238 386 C298 400 330 384 326 354', w: 32 };
     }
   }
 
@@ -510,10 +510,10 @@
     const BODY_D = bodyPath(kx), HEAD_D = headPath([b.headScale[0] * gk.head, b.headScale[1] * gk.head]);
 
     /* ----- khuôn mặt: bé xíu, đặt thấp, cách xa nhau ----- */
-    const eyeY = isCat ? 214 : 210, gap = b.eyeGap * 1.4, er = b.eyeR * 1.05 * gk.eye, eyeX = [200 - gap, 200 + gap];
+    const eyeY = isCat ? 228 : 212, gap = b.eyeGap * (isCat ? .9 : 1.25), er = b.eyeR * 1.05 * gk.eye, eyeX = [200 - gap, 200 + gap];
     const muz = b.muzzle, flat = muz === 'flat';
-    const noseY = isCat ? (flat ? 230 : muz === 'catShort' ? 232 : 234) : (flat ? 228 : muz === 'long' ? 234 : muz === 'short' ? 232 : 230);
-    const mouthY = noseY + (isCat ? 12 : flat ? 16 : muz === 'long' ? 22 : 17);
+    const noseY = isCat ? 240 : (flat ? 228 : muz === 'long' ? 234 : muz === 'short' ? 232 : 230);
+    const mouthY = noseY + (isCat ? 13 : flat ? 16 : muz === 'long' ? 22 : 17);
     const noseCol = isCat ? (hairless ? '#e48b98' : (lum(base) < .22 ? '#8a5a64' : '#e58c98')) : (lum(base) < .2 && c.muzzleColor !== 'accent' ? '#4b3a3e' : '#2b1a1a');
 
     /* ----- đuôi ----- */
@@ -529,13 +529,13 @@
     else if (c.pattern === 'bicolor') tail += TP('0 78 22', light, T.w);
     tail += `<path d="${T.d}" fill="none" stroke="url(#ov_${uid})" stroke-width="${T.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (T.pom) tail += `<path d="${furEdge(T.pom[0], T.pom[1], T.pom[2], T.pom[2], 9, 6, 'bump')}" fill="${base}" ${S(5)}/>`;
-    const tailG = `<g transform="translate(400 0) scale(-1 1)"><g transform="translate(284 368) scale(.82) translate(-284 -368)"><g class="tail-g">${tail}</g></g></g>`;
+    const tailG = `<g class="tail-g">${tail}</g>`;
 
     /* ----- tai ----- */
-    const es = [b.earScale[0] * gk.ear, b.earScale[1] * gk.ear], spec = earSpec(b.ears);
+    const EK = isCat ? .74 : 1, EPx = isCat ? 140 : 150, EPy = isCat ? 134 : 150, es = [b.earScale[0] * gk.ear * EK, b.earScale[1] * gk.ear * EK], spec = earSpec(b.ears);
     const innerCol = hairless ? '#f1aab0' : (pointsDark || (c.pattern === 'bicolor' && b.id === 'husky') ? mix(accent, '#f2a9b3', .35) : mix(base, '#f6a2ae', .72));
     const mirror = (inner) => [false, true].map(m => `<g transform="${m ? 'translate(400 0) scale(-1 1)' : ''} translate(150 130) scale(${m ? 1.08 : .94}) translate(-150 -130)">${inner(m)}</g>`).join('');
-    const earBack = !spec.back ? '' : mirror((m) => `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)">
+    const earBack = !spec.back ? '' : mirror((m) => `<g transform="translate(${EPx} ${EPy}) scale(${es[0]} ${es[1]}) translate(${-EPx} ${-EPy})">
         <path d="${spec.back[0]}" fill="${pointsDark ? accent : (c.pattern === 'saddle' && !isCat ? accent : (c.pattern === 'patches' && !m ? accent : base))}" ${S(5.5)}/><path d="${spec.back[0]}" fill="url(#ov_${uid})"/>
         ${spec.back[1] ? `<path d="${spec.back[1]}" fill="${innerCol}"/>` : ''}
         ${spec.tuft ? `<path d="${spec.tuft}" stroke="${OL}" stroke-width="4" stroke-linecap="round" fill="none"/>` : ''}
@@ -543,9 +543,9 @@
     const earFront = !spec.front ? '' : mirror((m) => {
       if (spec.front[0] === '__poodle__') return `<path d="${furEdge(84, 204, 40, 62, 11, 7, 'bump')}" fill="${base}" ${S(5.5)}/><path d="${furEdge(84, 204, 24, 42, 8, 5, 'bump')}" fill="${shade(base, -.08)}" opacity=".6"/>`;
       const f = b.ears === 'rose' ? (c.muzzleColor === 'accent' ? accent : base) : (c.pattern === 'points' ? accent : (b.id === 'beagle' ? '#8a4f24' : (c.pattern === 'saddle' ? accent : (b.id === 'dalmatian' ? accent : (c.pattern === 'patches' && !m ? accent : base)))));
-      return `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)"><path d="${spec.front[0]}" fill="${f}" ${S(5.5)}/><path d="${spec.front[0]}" fill="url(#ov_${uid})"/>${spec.front[1] ? `<path d="${spec.front[1]}" fill="${shade(f, .18)}" opacity=".7"/>` : ''}${b.ears === 'fold' ? `<path d="M104 152 Q122 120 176 118" stroke="${shade(base, -.25)}" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}</g>`;
+      return `<g transform="translate(${EPx} ${EPy}) scale(${es[0]} ${es[1]}) translate(${-EPx} ${-EPy})"><path d="${spec.front[0]}" fill="${f}" ${S(5.5)}/><path d="${spec.front[0]}" fill="url(#ov_${uid})"/>${spec.front[1] ? `<path d="${spec.front[1]}" fill="${shade(f, .18)}" opacity=".7"/>` : ''}${b.ears === 'fold' ? `<path d="M104 152 Q122 120 176 118" stroke="${shade(base, -.25)}" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}</g>`;
     });
-    const earHalo = mirror(() => `<g transform="translate(150 150) scale(${es[0]} ${es[1]}) translate(-150 -150)">${spec.back ? `<path d="${spec.back[0]}" ${HALO}/>` : ''}${spec.front ? (spec.front[0] === '__poodle__' ? '' : `<path d="${spec.front[0]}" ${HALO}/>`) : ''}</g>`) + (spec.front && spec.front[0] === '__poodle__' ? mirror(() => `<path d="${furEdge(84, 204, 40, 62, 11, 7, 'bump')}" ${HALO}/>`) : '');
+    const earHalo = mirror(() => `<g transform="translate(${EPx} ${EPy}) scale(${es[0]} ${es[1]}) translate(${-EPx} ${-EPy})">${spec.back ? `<path d="${spec.back[0]}" ${HALO}/>` : ''}${spec.front ? (spec.front[0] === '__poodle__' ? '' : `<path d="${spec.front[0]}" ${HALO}/>`) : ''}</g>`) + (spec.front && spec.front[0] === '__poodle__' ? mirror(() => `<path d="${furEdge(84, 204, 40, 62, 11, 7, 'bump')}" ${HALO}/>`) : '');
     const cheekTufts = true ? '' : !fluffy ? mirror(() => `<path d="M90 226 L76 230 L88 240 L78 250 L94 250Z" fill="${base}" ${S(4.2)}/>`) : mirror(() => `<path d="M86 226 L66 232 L84 244 L70 256 L92 256Z" fill="${base}" ${S(5)}/>`);
     const topPuff = curly ? [[170, 108, 30], [200, 98, 32], [230, 108, 30]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 9, 5, 'bump')}" fill="${base}" ${S(5.5)}/>`).join('') : '';
 
@@ -554,7 +554,7 @@
     const showBib = !hairless && c.pattern !== 'points' && c.pattern !== 'bicolor' && (b.marks || []).includes('chest');
     const bodyBump = curly ? [[78, 340, 22], [322, 340, 22], [124, 388, 20], [276, 388, 20]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 8, 5, 'bump')}" fill="${base}" ${S(5)}/>`).join('') : '';
     const chestTuft = fluffy ? `<path d="M150 292 L166 334 L186 306 L200 346 L214 306 L234 334 L250 292Z" fill="${c.pattern === 'points' && !c.ragdoll ? base : light}" ${S(5)}/>` : '';
-    const armX = 70 * kx, armY = shortLegs ? 350 : 346, fe = 54 * kx;
+    const armX = 38 * kx, armY = 336, fe = 66 * kx;
     const wearBody = accBody(cfg).replace(/cb_%UID%/g, 'cbs_' + uid).replace(/%UID%/g, uid);
     const pat = patternAll(c, b, rnd, eyeY, gap);
     const rf = mulberry(hashStr(b.id + 'fur' + (cfg.coat || '')));
@@ -563,7 +563,7 @@
     const aR = shortLegs ? 20 : 24;
     const bodyG = `
       <g class="body-g" style="transform-origin:200px 392px">
-        <g>${curly ? [[78, 340, 22], [322, 340, 22], [124, 388, 20], [276, 388, 20]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 8, 5, 'bump')}" ${HALO}/>`).join('') : ''}<path d="${BODY_D}" ${HALO}/><ellipse cx="${200 - fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" ${HALO}/><ellipse cx="${200 + fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" ${HALO}/></g>
+        <g>${curly ? [[78, 340, 22], [322, 340, 22], [124, 388, 20], [276, 388, 20]].map(([x, y, r]) => `<path d="${furEdge(x, y, r, r, 8, 5, 'bump')}" ${HALO}/>`).join('') : ''}<path d="${BODY_D}" ${HALO}/><ellipse cx="${200 - fe}" cy="392" rx="${shortLegs ? 30 : 28}" ry="12" ${HALO}/><ellipse cx="${200 + fe}" cy="392" rx="${shortLegs ? 30 : 28}" ry="12" ${HALO}/></g>
         ${bodyBump}
         <path d="${BODY_D}" fill="${base}"/>
         <g clip-path="url(#cbd_${uid})">
@@ -576,34 +576,33 @@
           <ellipse cx="156" cy="336" rx="56" ry="36" fill="url(#hl_${uid})" opacity=".8"/>
           </g>
         <g transform="translate(200 330) scale(1.15) translate(-200 -330)">${wearBody}</g>
-        <ellipse class="foot f1" cx="${200 - fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="${limbCol}" ${TL(limbCol)}/><ellipse class="foot f2" cx="${200 + fe}" cy="388" rx="${shortLegs ? 36 : 34}" ry="17" fill="${limbCol}" ${TL(limbCol)}/>
-        <path d="M${200 - fe - 8} 392v-8M${200 - fe + 8} 392v-8M${200 + fe - 8} 392v-8M${200 + fe + 8} 392v-8" stroke="${shade(limbCol, -.3)}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-        <g class="arm a1"><ellipse cx="${200 - armX}" cy="${armY}" rx="15" ry="${aR}" transform="rotate(6 ${200 - armX} ${armY})" fill="${limbCol}" ${TL(limbCol)}/></g>
-        <g class="arm a2"><ellipse cx="${200 + armX}" cy="${armY}" rx="15" ry="${aR}" transform="rotate(-6 ${200 + armX} ${armY})" fill="${limbCol}" ${TL(limbCol)}/></g>
+        <ellipse class="foot f1" cx="${200 - fe}" cy="392" rx="${shortLegs ? 30 : 28}" ry="12" fill="${limbCol}"/><ellipse class="foot f2" cx="${200 + fe}" cy="392" rx="${shortLegs ? 30 : 28}" ry="12" fill="${limbCol}"/>
+        <g class="arm a1"><path d="M${200 - armX} 338 Q${200 - armX - 5} 368 ${200 - armX} 394" fill="none" stroke="${shade(limbCol === base ? base : limbCol, -.32)}" stroke-width="3.6" stroke-linecap="round"/></g>
+        <g class="arm a2"><path d="M${200 + armX} 338 Q${200 + armX + 5} 368 ${200 + armX} 394" fill="none" stroke="${shade(limbCol === base ? base : limbCol, -.32)}" stroke-width="3.6" stroke-linecap="round"/></g>
         <g transform="translate(200 296) scale(1.15 1) translate(-200 -296)">${accNeck(cfg).replace(/%UID%/g, uid)}</g>
       </g>`;
 
     /* ----- mặt ----- */
     let muzzleSvg;
-    if (isCat) muzzleSvg = `<ellipse cx="200" cy="${noseY + 9}" rx="${muz === 'catLong' ? 27 : 25}" ry="16" fill="${hairless ? shade(base, .1) : (c.pattern === 'points' ? mix(accent, base, .2) : light)}" opacity="${c.pattern === 'bicolor' ? 0 : .95}"/>`;
+    if (isCat) muzzleSvg = `<ellipse cx="200" cy="${noseY + 7}" rx="${muz === 'catLong' ? 29 : 27}" ry="20" fill="${hairless ? shade(base, .1) : (c.pattern === 'points' ? mix(accent, base, .2) : light)}" opacity="${c.pattern === 'bicolor' ? 0 : .95}"/>`;
     else {
       const mm = { normal: [200, 248, 44, 30], long: [200, 254, 38, 36], short: [200, 246, 42, 26], flat: [200, 244, 46, 26] }[muz] || [200, 248, 44, 30];
       const mf = c.muzzleColor === 'accent' ? accent : (c.muzzleColor === 'base' ? shade(base, .1) : (c.pattern === 'saddle' ? accent : light));
       muzzleSvg = `<ellipse cx="${mm[0]}" cy="${mm[1]}" rx="${mm[2]}" ry="${mm[3]}" fill="${mf}" ${S(4.5)}/>`;
     }
-    const eyeOpen = (cx) => { const rx = f1(er * 1.0), ry = f1(er * 1.22); return `<g class="eye-open" style="transform-origin:${cx}px ${eyeY}px"><ellipse cx="${cx}" cy="${eyeY}" rx="${rx}" ry="${ry}" fill="#3a2325"/><ellipse cx="${f1(cx - rx * .3)}" cy="${f1(eyeY - ry * .38)}" rx="${f1(rx * .34)}" ry="${f1(ry * .3)}" fill="#fff"/><circle cx="${f1(cx + rx * .35)}" cy="${f1(eyeY + ry * .4)}" r="${f1(rx * .16)}" fill="#fff" opacity=".7"/></g>`; };
+    const eyeOpen = (cx) => { const r = f1(er * 1.14); return `<g class="eye-open" style="transform-origin:${cx}px ${eyeY}px"><circle cx="${cx}" cy="${eyeY}" r="${r}" fill="#2e1c1e"/><circle cx="${f1(cx - r * .3)}" cy="${f1(eyeY - r * .34)}" r="${f1(r * .26)}" fill="#fff" opacity=".9"/></g>`; };
     const eyeHappy = (cx) => `<path d="M${f1(cx - er * 1.1)} ${eyeY + 5} Q${cx} ${f1(eyeY - er * 1.3)} ${f1(cx + er * 1.1)} ${eyeY + 5}" stroke="#2b1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
     const eyeSleep = (cx) => `<path d="M${f1(cx - er * 1.05)} ${eyeY - 1} Q${cx} ${f1(eyeY + er * 1.0)} ${f1(cx + er * 1.05)} ${eyeY - 1}" stroke="#2b1a1a" stroke-width="4.6" fill="none" stroke-linecap="round"/>`;
     const brow = (cx, side) => `<g class="brow brow-${side}" style="transform-origin:${cx}px ${eyeY - er - 10}px"><path d="M${cx - 13} ${f1(eyeY - er - 10)} Q${cx} ${f1(eyeY - er - 16)} ${cx + 13} ${f1(eyeY - er - 10)}" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
     const browDots = ((b.marks || []).includes('brows') && c.pattern === 'bicolor') ? eyeX.map(cx => `<ellipse cx="${cx}" cy="${eyeY - er - 18}" rx="11" ry="7" fill="${c.tan || light}" ${S(3)}/>`).join('') : '';
-    const blush = eyeX.map((cx, i) => { const sg = i ? 1 : -1, bx = cx + sg * 26, by = eyeY + 24; const w = isCat && b.whiskers ? [-14, 4, 22].map(an => { const r = an * Math.PI / 180, x0 = bx + sg * 4, y0 = by + (an - 4) * .25 - 2; return `<path d="M${f1(x0)} ${f1(y0)} l${f1(sg * Math.cos(r) * 24)} ${f1(Math.sin(r) * 24)}" stroke="#5a3a33" stroke-width="2.8" stroke-linecap="round" fill="none"/>`; }).join('') : ''; return `<ellipse cx="${bx}" cy="${by}" rx="19" ry="12" fill="#f5a3a8" opacity=".82"/>${w}`; }).join('');
+    const blush = eyeX.map((cx, i) => { const sg = i ? 1 : -1, bx = cx + sg * (isCat ? 36 : 28), by = eyeY + (isCat ? 11 : 22), rx = isCat ? 23 : 17, ry = isCat ? 17 : 10; const w = isCat && b.whiskers ? [[-9, -13], [0, 0], [9, 12]].map(([dy, da]) => `<path d="M${f1(bx - sg * 12)} ${f1(by + dy * .6)} L${f1(bx + sg * 32)} ${f1(by + dy * .6 + da * .55)}" stroke="#4b3532" stroke-width="2.7" stroke-linecap="round" fill="none"/>`).join('') : ''; return `<ellipse cx="${bx}" cy="${by}" rx="${rx}" ry="${ry}" fill="${isCat ? '#eaa1a6' : '#f5a3a8'}" opacity="${isCat ? .9 : .8}"/>${w}`; }).join('');
 
     let noseSvg, mouthSvg;
     const mc = (lum(c.muzzleColor === 'accent' ? accent : light) < .25) ? '#f3e8e4' : '#2b1a1a';
     if (isCat) {
-      noseSvg = `<path d="M194 ${noseY - 3} Q200 ${noseY - 6} 206 ${noseY - 3} Q204 ${noseY + 3} 200 ${noseY + 5} Q196 ${noseY + 3} 194 ${noseY - 3}Z" fill="${hairless || lum(base) > .3 ? '#f08a9b' : noseCol}"/>`;
+      noseSvg = `<ellipse cx="200" cy="${noseY}" rx="5.2" ry="3.6" fill="${hairless ? '#e48b98' : '#5b3a36'}"/>`;
       mouthSvg = `
-        <g class="ms ms-smile"><path d="M200 ${noseY + 7} V${mouthY - 1} M200 ${mouthY - 1} Q191 ${mouthY + 9} 182 ${mouthY + 1} M200 ${mouthY - 1} Q209 ${mouthY + 9} 218 ${mouthY + 1}" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+        <g class="ms ms-smile"><path d="M190 ${mouthY - 3} Q195 ${mouthY + 7} 200 ${mouthY - 1} Q205 ${mouthY + 7} 210 ${mouthY - 3}" stroke="#d9505e" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
         <g class="ms ms-open"><path d="M187 ${mouthY - 2} Q200 ${mouthY + 24} 213 ${mouthY - 2}Z" fill="#8a2a38" stroke="#2b1a1a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="200" cy="${mouthY + 12}" rx="7" ry="4.6" fill="#f27a8c"/></g>
         <g class="ms ms-frown"><path d="M200 ${noseY + 7} V${mouthY} M200 ${mouthY} Q191 ${mouthY - 8} 182 ${mouthY + 2} M200 ${mouthY} Q209 ${mouthY - 8} 218 ${mouthY + 2}" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
         <g class="ms ms-flat"><path d="M200 ${noseY + 7} V${mouthY} M190 ${mouthY + 4} H210" stroke="#2b1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
