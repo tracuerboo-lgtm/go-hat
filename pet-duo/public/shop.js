@@ -32,7 +32,9 @@
   /* ---------- xem trước ---------- */
   // góc nhìn gần theo từng hạng mục: mũ → đỉnh đầu, kính → mắt, đồ cổ → cổ, quần áo/lưng → cả bé
   const WEAR_VIEW = { head: '82 66 236 166', face: '120 186 160 110', neck: '95 266 210 144', body: 'full', back: 'full' };
-  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[slot] || WEAR_VIEW.body, anim: false })}</div>`; }
+  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${wearArt(w, slot)}</div>`; }
+  // ảnh phóng to: một lớp nhòe nhẹ nằm dưới + một lớp nét mờ dần ở mép → mép chuyển mềm, không cắt cứng
+  function wearArt(w, slot) { const v = WEAR_VIEW[slot] || WEAR_VIEW.body, mk = () => P.renderPet(petCfg(w), { view: v, anim: false }); return (slot === 'body' || slot === 'back' || !WEAR_VIEW[slot]) ? mk() : `<div class="zf"><div class="zb">${mk()}</div><div class="zs">${mk()}</div></div>`; }
   function itemArt(it) {
     if (it.cat === 'decor') return `<div class="thumb decor">${H.decorSvg(it.id)}</div>`;
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
@@ -63,7 +65,7 @@
         if (cat !== 'wear') { tryEl.hidden = true; return; } tryEl.hidden = false;
         const w = Object.assign({}, S.equip.wear); Object.keys(tryOn).forEach(sl => { w[sl] = { id: tryOn[sl], c: '#e0524d' }; });
         const n = Object.keys(tryOn).length;
-        tryEl.innerHTML = `<div class="pv wv-${subs.wear}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[subs.wear] || WEAR_VIEW.body, anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
+        tryEl.innerHTML = `<div class="pv wv-${subs.wear}">${wearArt(w, subs.wear)}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
       };
       const drawSub = () => {
         const c = SHOP_CATS.find(x => x[0] === cat), list = c[3];

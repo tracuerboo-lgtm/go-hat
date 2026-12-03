@@ -194,10 +194,13 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .stry .pv.wv-body, .stry .pv.wv-back { width: 120px; }
 .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) { height: 96px; } .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) .pet { height: 92px; width: 100%; }
 .stry .pv svg { overflow: hidden; height: auto; border-radius: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff6e6, #ecd9bd); }
-/* ảnh phóng to bị cắt ở mép → mờ dần ở 4 cạnh cho mềm */
-.thumb.wv-head .pet, .thumb.wv-face .pet, .thumb.wv-neck .pet, .stry .pv.wv-head svg, .stry .pv.wv-face svg, .stry .pv.wv-neck svg {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-  mask-composite: intersect;
-}
+/* ảnh phóng to: lớp nhòe nhẹ (zb) + lớp nét mờ dần ở mép (zs) */
+.zf { position: relative; width: 100%; height: 100%; min-height: 84px; border-radius: 12px; overflow: hidden; }
+.zf .zb, .zf .zs { position: absolute; inset: 0; display: grid; place-items: center; }
+.zf .zb svg, .zf .zs svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+.zf .zb { filter: blur(3.5px); transform: scale(1.04);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); mask-composite: intersect; }
+.zf .zs { -webkit-mask-image: linear-gradient(to right, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%), linear-gradient(to bottom, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%), linear-gradient(to bottom, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%); mask-composite: intersect; }
+.thumb .zf .pet, .stry .pv .zf svg { height: 100%; width: 100%; }

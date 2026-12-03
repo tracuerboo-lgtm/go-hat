@@ -570,13 +570,16 @@ body.modal-open #s-game .scene { visibility: hidden; }
 .stry .pv.wv-body, .stry .pv.wv-back { width: 120px; }
 .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) { height: 96px; } .thumb[class*="wv-"]:not(.wv-body):not(.wv-back) .pet { height: 92px; width: 100%; }
 .stry .pv svg { overflow: hidden; height: auto; border-radius: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff6e6, #ecd9bd); }
-/* ảnh phóng to bị cắt ở mép → mờ dần ở 4 cạnh cho mềm */
-.thumb.wv-head .pet, .thumb.wv-face .pet, .thumb.wv-neck .pet, .stry .pv.wv-head svg, .stry .pv.wv-face svg, .stry .pv.wv-neck svg {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-  mask-composite: intersect;
-}
+/* ảnh phóng to: lớp nhòe nhẹ (zb) + lớp nét mờ dần ở mép (zs) */
+.zf { position: relative; width: 100%; height: 100%; min-height: 84px; border-radius: 12px; overflow: hidden; }
+.zf .zb, .zf .zs { position: absolute; inset: 0; display: grid; place-items: center; }
+.zf .zb svg, .zf .zs svg { width: 100%; height: 100%; max-width: none; max-height: none; }
+.zf .zb { filter: blur(3.5px); transform: scale(1.04);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%); mask-composite: intersect; }
+.zf .zs { -webkit-mask-image: linear-gradient(to right, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%), linear-gradient(to bottom, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%), linear-gradient(to bottom, transparent 4%, rgba(0,0,0,.12) 10%, rgba(0,0,0,.5) 19%, rgba(0,0,0,.88) 29%, #000 36%, #000 64%, rgba(0,0,0,.88) 71%, rgba(0,0,0,.5) 81%, rgba(0,0,0,.12) 90%, transparent 96%); mask-composite: intersect; }
+.thumb .zf .pet, .stry .pv .zf svg { height: 100%; width: 100%; }
 /* ===== Quyển sách mở đầu ===== */
 #s-intro.active { display: block; }
 .bk-desk { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #b9a09f 0 40%, #8d767a 100%); }
@@ -3335,7 +3338,9 @@ body.modal-open #s-game .scene { visibility: hidden; }
   /* ---------- xem trước ---------- */
   // góc nhìn gần theo từng hạng mục: mũ → đỉnh đầu, kính → mắt, đồ cổ → cổ, quần áo/lưng → cả bé
   const WEAR_VIEW = { head: '82 66 236 166', face: '120 186 160 110', neck: '95 266 210 144', body: 'full', back: 'full' };
-  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[slot] || WEAR_VIEW.body, anim: false })}</div>`; }
+  function wearPreview(slot, id, color) { const w = Object.assign({}, S.equip.wear); if (id) w[slot] = { id, c: color || '#e0524d' }; else delete w[slot]; return `<div class="thumb wv-${slot}">${wearArt(w, slot)}</div>`; }
+  // ảnh phóng to: một lớp nhòe nhẹ nằm dưới + một lớp nét mờ dần ở mép → mép chuyển mềm, không cắt cứng
+  function wearArt(w, slot) { const v = WEAR_VIEW[slot] || WEAR_VIEW.body, mk = () => P.renderPet(petCfg(w), { view: v, anim: false }); return (slot === 'body' || slot === 'back' || !WEAR_VIEW[slot]) ? mk() : `<div class="zf"><div class="zb">${mk()}</div><div class="zs">${mk()}</div></div>`; }
   function itemArt(it) {
     if (it.cat === 'decor') return `<div class="thumb decor">${H.decorSvg(it.id)}</div>`;
     if (it.cat === 'wear') return wearPreview(it.slot, it.id, '#e0524d');
@@ -3366,7 +3371,7 @@ body.modal-open #s-game .scene { visibility: hidden; }
         if (cat !== 'wear') { tryEl.hidden = true; return; } tryEl.hidden = false;
         const w = Object.assign({}, S.equip.wear); Object.keys(tryOn).forEach(sl => { w[sl] = { id: tryOn[sl], c: '#e0524d' }; });
         const n = Object.keys(tryOn).length;
-        tryEl.innerHTML = `<div class="pv wv-${subs.wear}">${P.renderPet(petCfg(w), { view: WEAR_VIEW[subs.wear] || WEAR_VIEW.body, anim: false })}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
+        tryEl.innerHTML = `<div class="pv wv-${subs.wear}">${wearArt(w, subs.wear)}</div><div class="pvi"><b>Phòng thử đồ</b><small>Chạm vào món để mặc thử lên bé${n ? ` · đang thử ${n} món` : ''}.</small>${n ? '<button class="btn mini alt" id="tryClear">Bỏ đồ thử</button>' : ''}</div>`;
       };
       const drawSub = () => {
         const c = SHOP_CATS.find(x => x[0] === cat), list = c[3];
