@@ -19,7 +19,12 @@
   const clamp = (v) => Math.max(0, Math.min(100, v));
 
   /* ---------------- chuyển màn hình ---------------- */
+  async function loadStats() {   // đếm số bé đã được nhận nuôi (và số người đang chơi nếu máy chủ biết)
+    const el = $('#adoptInfo'); if (!el) return; const r = await get('stats');
+    if (r && typeof r.adopted === 'number') { el.hidden = false; el.innerHTML = `🐾 Đã có <b>${r.adopted.toLocaleString('vi-VN')}</b> bé thú cưng được nhận nuôi` + (r.online ? ` · <b>${r.online}</b> người đang chơi` : ''); }
+  }
   function show(id) {
+    if (id === 'home') loadStats();
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + id));
     window.scrollTo(0, 0); document.body.classList.toggle('in-game', id === 'game'); if (id !== 'game') document.title = 'Chung Một Bé';
   }
@@ -33,6 +38,7 @@
   const nameIn = $('#myName'); nameIn.value = store.get('petduo.name', '');
   function myName() { const n = nameIn.value.trim() || store.get('petduo.name', '') || 'Bạn'; if (nameIn.value.trim()) store.set('petduo.name', n); return n; }
   function renderHome() {
+    loadStats();
     $('#homePets').innerHTML = '<div class="pet-box">' + petSvg(P.defaultConfig('meo-ta', 2), { view: 'head', anim: false }) + '</div><div class="pet-box">' + petSvg(P.defaultConfig('shiba', 0), { view: 'head', anim: false }) + '</div>';
     const box = $('#recent'); box.innerHTML = '';
     store.get('petduo.recent', []).slice(0, 4).forEach(r => {

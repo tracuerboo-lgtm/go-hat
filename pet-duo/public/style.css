@@ -128,3 +128,5 @@ h1::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; hei
 h1::before { content: ''; position: absolute; right: -10px; top: -4px; width: 26px; height: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 4 L24 15 L36 16 L27 24 L30 36 L20 29 L10 36 L13 24 L4 16 L16 15Z' fill='%23ffd24d' stroke='%234a2c2a' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: h1tw 1.8s ease-in-out infinite; -webkit-text-stroke: 0; }
 @keyframes h1bob { 50% { transform: rotate(-3deg) translateY(-3px); } } @keyframes h1tw { 50% { transform: scale(.7) rotate(25deg); opacity: .8; } }
 .cov h1 { font-size: 38px; animation: none; transform: rotate(-2deg); }
+
+.adopt[hidden] { display: none; } .adopt { display: inline-block; margin: 0 0 12px; padding: 5px 12px; border-radius: 999px; background: #fff3d6; border: 2.5px solid var(--brown); font-weight: 800; font-size: 13px; color: var(--brown); } .adopt b { color: var(--rose); }

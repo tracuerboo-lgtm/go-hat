@@ -88,6 +88,10 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => { const set = clients.get(room.code); if (set) { set.delete(c); if (!set.size) clients.delete(room.code); } room.players[slot].lastSeen = now(); save(); broadcast(room); });
       return;
     }
+    if (req.method === 'GET' && url.pathname === '/api/stats') {   // tổng số bé đã được nhận nuôi + số người đang online
+      let online = 0; clients.forEach(set => { online += set.size; });
+      return json(res, 200, { adopted: rooms.size, online });
+    }
     if (req.method === 'POST' && url.pathname === '/api/create') {
       const b = await body(req);
       const role = b.role === 'heart' ? 'heart' : 'tummy', code = newCode(), token = rid(12);

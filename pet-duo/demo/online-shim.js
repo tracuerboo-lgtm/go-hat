@@ -141,16 +141,35 @@
   const reply = (o) => ({ ok: true, json: () => Promise.resolve(o) });
   const ROUTES = ['action', 'chat', 'poke', 'rename', 'buy', 'equip', 'home', 'claim', 'goal', 'profile', 'game'];
   const cleanName = (n) => (typeof n === 'string' ? n.trim().slice(0, 14) : '') || 'Bạn';
+  // đếm số phòng đã tạo (dùng khi bộ đếm chung chưa có): thử get() của collection, không có thì đọc 1 lần qua onSnapshot
+  async function countRooms() {
+    const col = db.collection('rooms'), size = (q) => (q && q.size != null ? q.size : (q && q.docs ? q.docs.length : -1));
+    if (typeof col.get === 'function') { try { const n = size(await col.get()); if (n >= 0) return n; } catch (e) { /* thử cách khác */ } }
+    return new Promise(res => { let un = null, done = false; const fin = (n) => { if (done) return; done = true; try { un && un(); } catch (e) { /* bỏ qua */ } res(n); }; try { un = col.onSnapshot(q => fin(size(q)), () => fin(-1)); } catch (e) { fin(-1); } setTimeout(() => fin(-1), 4000); });
+  }
   async function apiInner(path, opt) {
     const url = new URL(path, 'http://x'); let b = {}; try { b = opt && opt.body ? JSON.parse(opt.body) : {}; } catch (e) { b = {}; }
     const name = url.pathname.replace('/api/', ''); const ok = await ready; if (!ok) return reply(NODB);
+    if (name === 'stats') {   // tổng số bé đã được nhận nuôi (đếm chung trong kho dữ liệu)
+      try {
+        const r = db.doc('stats/adopted'), s = await r.get(); let n = s.exists && s.data() && typeof s.data().n === 'number' ? s.data().n : -1;
+        if (n < 0) { n = await countRooms(); if (n < 0) return reply({}); try { await r.set({ n }); } catch (e) { /* chỉ đọc */ } }
+        return reply({ adopted: n });
+      } catch (e) { return reply({}); }
+    }
     if (name === 'create') {
       let code; for (let i = 0; i < 6; i++) { code = newCode(); const s = await db.doc('rooms/' + code).get(); if (!s.exists) break; }
       const role = b.role === 'heart' ? 'heart' : 'tummy';
       const pw = String(b.password || ''); if (pw.length < 4) return reply({ error: 'Mật khẩu phòng cần ít nhất 4 ký tự.' });
       const room = Core.newRoom({ code, pet: Core.cleanPet(b.pet), name: cleanName(b.name), role, token: uid, home: b.home, now: Date.now() });
       await setPassword(code, pw); const sealed = await seal(code, room);
-      await db.doc('rooms/' + code).set({ v: 2, iv: sealed.iv, ct: sealed.ct, meta: metaOf(room), ev: null }); return reply({ room: code, token: uid, slot: 0 });
+      await db.doc('rooms/' + code).set({ v: 2, iv: sealed.iv, ct: sealed.ct, meta: metaOf(room), ev: null });
+      try {   // cộng 1 vào bộ đếm số bé được nhận nuôi (lỗi thì bỏ qua, không ảnh hưởng việc tạo phòng)
+        const r = db.doc('stats/adopted'), s = await r.get(); let n = s.exists && s.data() && typeof s.data().n === 'number' ? s.data().n + 1 : -1;
+        if (n < 0) n = Math.max(1, await countRooms());
+        await r.set({ n });
+      } catch (e) { /* bỏ qua */ }
+      return reply({ room: code, token: uid, slot: 0 });
     }
     if (name === 'peek') {
       const code = (url.searchParams.get('room') || '').toUpperCase().trim(); const s = await db.doc('rooms/' + code).get();

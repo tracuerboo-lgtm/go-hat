@@ -56,6 +56,7 @@
       save(); return reply({ room: 'DEMO1', token: 'me', slot: 0 });
     }
     if (name === 'join') { const n = String(b.name || '').trim().toLowerCase(); if (room && String(b.room || '').toUpperCase() === 'DEMO1' && room.players[0].name.toLowerCase() === n) return reply({ room: 'DEMO1', token: 'me', slot: 0, rejoin: true }); return reply({ error: 'Đây là bản chơi thử: chỉ có 1 phòng với bạn đồng hành là bot. Hãy bấm "Mở sách" để tạo bé mới.' }); }
+    if (name === 'stats') return reply({});
     if (name === 'peek') return reply({ error: 'Bản chơi thử không có phòng để vào. Hãy tạo bé mới nhé.' });
     if (ROUTES.includes(name)) {
       if (!room) return reply({ error: 'Phiên đã hết hạn.' });
