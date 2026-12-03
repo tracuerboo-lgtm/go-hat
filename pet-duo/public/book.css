@@ -264,3 +264,9 @@
 .scn.part .scn-svg { inset: 0 auto 0 50%; width: auto; max-width: 100%; height: 100%; aspect-ratio: 470 / var(--vb, 600); transform: translateX(-50%); border-radius: 0 0 14px 14px; -webkit-mask-image: linear-gradient(180deg, #000 94%, transparent); mask-image: linear-gradient(180deg, #000 94%, transparent); }
 .scn.part ~ .cap { left: 9%; right: 9%; top: calc(72% + 2px); bottom: 42px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .scn.part ~ .cap .ct { width: 100%; }
+
+/* Bóng ở gáy: vẽ thành một lớp phủ phủ lên cả tranh lẫn phần chữ (trước đây là bóng viền trong của nền giấy nên bị tranh che, chỉ lộ ra ở phần chữ thành một khối có mép cứng) */
+.leaf .face, .leaf .front, .leaf .back { box-shadow: none; }
+.leaf .face::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgba(110,75,40,.3) 0, rgba(110,75,40,.12) 9px, rgba(110,75,40,0) 24px); }
+.leaf .back::after { background: linear-gradient(270deg, rgba(110,75,40,.3) 0, rgba(110,75,40,.12) 9px, rgba(110,75,40,0) 24px); }
+.bk-gut { display: none !important; }
