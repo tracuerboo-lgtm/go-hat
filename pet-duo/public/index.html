@@ -20,6 +20,16 @@
 <!-- lớp đổ bóng dùng chung cho đồ vật trong nhà -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="dcOv" x1=".1" y1=".05" x2=".92" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#3a1f3a" stop-opacity="0"/><stop offset="1" stop-color="#3a1f3a" stop-opacity=".42"/></linearGradient>
+  <filter id="icoJelly" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+ <feColorMatrix type="saturate" values="1.3" result="sat"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="bl"/>
+ <feSpecularLighting in="bl" surfaceScale="7" specularConstant="1.3" specularExponent="16" lighting-color="#fff" result="sp"><feDistantLight azimuth="230" elevation="30"/></feSpecularLighting>
+ <feComposite in="sp" in2="SourceAlpha" operator="in" result="spc"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="ib"/><feComposite in="SourceAlpha" in2="ib" operator="out" result="rim"/>
+ <feFlood flood-color="#fff" flood-opacity=".55"/><feComposite in2="rim" operator="in" result="rimw"/>
+ <feComposite in="sat" in2="spc" operator="arithmetic" k1="0" k2="1" k3=".9" k4="0" result="lit"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="sb"/><feOffset in="sb" dy="3" result="so"/><feFlood flood-color="#c0457a" flood-opacity=".32"/><feComposite in2="so" operator="in" result="shadow"/>
+ <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/><feMergeNode in="rimw"/></feMerge></filter>
 </defs></svg>
 
 <main id="app">

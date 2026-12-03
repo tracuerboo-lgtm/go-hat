@@ -1,4 +1,4 @@
-/* Bộ icon riêng của game (thay emoji của hệ điều hành): viền nâu, màu phẳng + đổ bóng nhẹ.
+/* Bộ icon riêng của game (thay emoji của hệ điều hành): viền nâu, kiểu kẹo thạch 3D (filter icoJelly).
    Dùng:  ICON.svg('feed')  hoặc đặt emoji trong chữ, bộ quan sát DOM sẽ tự đổi emoji → icon của game. */
 (function (root) {
   'use strict';
@@ -54,7 +54,7 @@
     book: () => rect(7, 8, 34, 33, 4, '#2f93ad') + rect(11, 12, 26, 25, 3, '#fff6e0') + `<path d="M24 12 V37" stroke="${O}" stroke-width="2.6"/>`,
     check: () => `<path d="M9 25 l10 10 l20 -22" stroke="${O}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 25 l10 10 l20 -22" stroke="#6cc57a" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
-  const svg = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 48 48" aria-hidden="true">${(I[name] || I.sparkle)()}</svg>`;
+  const svg = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#icoJelly)">${(I[name] || I.sparkle)()}</g></svg>`;   // phong cách B: kẹo thạch 3D (bộ lọc khai báo 1 lần trong index.html)
 
   /* emoji → tên icon */
   const MAP = {
