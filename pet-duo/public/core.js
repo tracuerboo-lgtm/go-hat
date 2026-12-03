@@ -122,6 +122,7 @@
       case 'stage': return growthOf(room, t, gs).idx;
       case 'days': return Math.floor(growthOf(room, t, gs).g * C.GROW.days);
       case 'bond': return bondLevel(room.bond);
+      case 'wealth': return room.coins;
       case 'toys': return C.items.filter(i => i.drop && (room.inv[i.id] || 0) > 0).length;
       case 'care': return ['feed', 'water', 'bath', 'brush', 'play', 'cuddle', 'walk'].reduce((s, k2) => s + (cn[k2] || 0), 0);
       default: return cn[m] || 0;
@@ -301,7 +302,7 @@
     const d = ensureDay(room, ctx.now), score = Math.max(0, Math.min(1000, Math.floor(+b.score || 0)));
     let gain = Math.min(g.max, Math.round(score * g.rate));
     gain = Math.max(0, Math.min(gain, C.GAME_DAILY_CAP - d.gameCoins));
-    d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1; bump(room, 'game');
+    d.gameCoins += gain; room.coins += gain; d.counts.game = (d.counts.game || 0) + 1; bump(room, 'game'); bump(room, 'g_' + b.game); lifeOf(room).counts.gcoins = (lifeOf(room).counts.gcoins || 0) + gain;
     pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} chơi ${g.name}: ${score} điểm, nhận ${gain} xu 🎮` });
     let toy = null; const ti = b.toy && C.BY_ID[b.toy];
     if (ti && ti.drop && !owned(room, ti.id)) { room.inv[ti.id] = 1; toy = ti.id; pushLog(room, ctx.now, { who: room.players[slot].name, slot, text: `${room.players[slot].name} nhặt được đồ chơi mới: ${ti.name} 🧸` }); }
@@ -316,15 +317,15 @@
       case 'action': { const r = doAction(room, slot, String(b.action), ctx); return done(r, { type: 'action', slot, action: String(b.action), anim: r.anim, variant: r.variant }); }
       case 'chat': {
         const text = String(b.text || '').trim().slice(0, 200); if (!text) return { json: { ok: true } };
-        room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text }); if (room.chat.length > 200) room.chat.shift();
+        bump(room, 'chat'); room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text }); if (room.chat.length > 200) room.chat.shift();
         return { json: { ok: true }, event: { type: 'chat', slot }, save: true }; }
       case 'poke': {
         room.chat.push({ t: ctx.now, slot, who: room.players[slot].name, text: String(b.text || '👋').slice(0, 80), poke: true }); if (room.chat.length > 200) room.chat.shift();
         return { json: { ok: true }, event: { type: 'poke', slot, text: String(b.text || '').slice(0, 80) }, save: true }; }
       case 'rename': { room.pet.name = String(b.name || '').trim().slice(0, 16) || room.pet.name; return { json: { ok: true }, event: { type: 'rename' }, save: true }; }
       case 'buy': { const r = buy(room, slot, String(b.item), ctx); return done(r, { type: 'buy', slot, item: r.item }); }
-      case 'equip': { const r = equip(room, slot, b, ctx); return done(r, { type: 'equip', slot, kind: b.kind }); }
-      case 'home': { const r = setHome(room, slot, b.home, false, ctx); return done(r, { type: 'home', slot }); }
+      case 'equip': { const r = equip(room, slot, b, ctx); if (!r.error) bump(room, 'equip'); return done(r, { type: 'equip', slot, kind: b.kind }); }
+      case 'home': { const r = setHome(room, slot, b.home, false, ctx); if (!r.error) bump(room, 'home'); return done(r, { type: 'home', slot }); }
       case 'goal': { const r = claimGoal(room, slot, String(b.goal), ctx); return done(r, { type: 'claim', slot }); }
       case 'claim': { const r = claim(room, slot, String(b.mission), ctx); return done(r, { type: 'claim', slot }); }
       case 'game': { const r = gameResult(room, slot, b, ctx); return done(r, { type: 'game', slot }); }
